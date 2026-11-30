@@ -6,8 +6,8 @@
 #include <juce_audio_basics/juce_audio_basics.h>
 
 /** Reads a group's mix (the members a slice following the group plays, at their levels) straight
-    from the kit buffer, so zero-crossing snap, transient detection and the AUDIO export hear what
-    the group plays without keeping a mixed copy. Header-only and allocation-free; any thread that
+    from the kit buffer, so zero-crossing snap, transient detection and lazy chop hear what the
+    group plays without keeping a mixed copy. Header-only and allocation-free; any thread that
     holds the buffer can use it (the audio thread with the active sample, others with a snapshot). */
 struct GroupMix
 {

@@ -46,7 +46,7 @@ A **group** is two or more samples of the same length (within 10 ms) that share 
 - A slice follows the group mix until it gets its own members; then it plays only those, at the group's levels.
 - A lane's `M` changes only the slices that follow the group mix. A sample added to the group plays only in those slices too.
 - Taking a sample out gives it a copy of the group's slices when there's room; a group left with one sample ends.
-- `AUTO`, `ZX`, `LAZY`, Shift+click preview and the `AUDIO` export use the group's mix.
+- `AUTO`, `ZX`, `LAZY` and Shift+click preview use the group's mix; `AUDIO` gives each sample's own file and `SLICES` each sample's part of every slice.
 - Up to 16 samples per group and 32 groups. A missing sample plays silence while the rest of the group plays on.
 
 ## The inheritance / lock model

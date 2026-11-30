@@ -1,6 +1,8 @@
 #include "SampleLane.h"
 #include "IntersectLookAndFeel.h"
 #include "Callout.h"
+#include "ChipIcons.h"
+#include "ExternalFileDrag.h"
 #include "browser/BrowserTypes.h"
 #include "GroupUi.h"
 #include "TimelineMap.h"
@@ -79,47 +81,49 @@ std::vector<SampleLane::VisibleSample> SampleLane::buildVisibleSamples() const
         visible.label = visible.missing ? "! " + sample.fileName.toString()
                       : visible.isGroup ? GroupUi::groupName (ui, *group)
                                         : sample.fileName.toString();
-        const bool jobRunning = ! visible.isGroup && isStemJobRunningForSample (ui, sample.sampleId);
-        const int blockW = x2 - x1;
-        const int buttonH = juce::jmax (12, getHeight() - 6);
-        const int buttonY = (getHeight() - buttonH) / 2;
-        const int deleteW = juce::jmin (16, juce::jmax (12, blockW / 6));
-        const int cancelW = juce::jmin (54, juce::jmax (34, blockW / 2));
-        const int stemsW = visible.missing ? 0 : jobRunning ? cancelW : juce::jmin (44, juce::jmax (18, blockW / 3));
-        const int midiW = (jobRunning || visible.missing) ? 0 : juce::jmin (40, juce::jmax (18, blockW / 4));
-        const int audioW = (jobRunning || visible.missing) ? 0 : juce::jmin (44, juce::jmax (18, blockW / 5));
-        int right = x2 - 3;
-        visible.deleteBounds = { right - deleteW, buttonY, deleteW, buttonH };
-        right = visible.deleteBounds.getX() - 2;
-        if (visible.isGroup)
-        {
-            // A group: AUDIO (the group mix), MIX, MIDI, X. No STEMS.
-            visible.midiBounds = { right - midiW, buttonY, midiW, buttonH };
-            right = visible.midiBounds.getX() - 2;
-            visible.mixBounds = { right - midiW, buttonY, midiW, buttonH };
-            right = visible.mixBounds.getX() - 2;
-        }
-        else
-        {
-            visible.stemsBounds = { right - stemsW, buttonY, stemsW, buttonH };
-            right = visible.stemsBounds.getX() - 2;
-            visible.midiBounds = { right - midiW, buttonY, midiW, buttonH };
-            right = visible.midiBounds.getX() - 2;
-        }
-        visible.audioBounds = { right - audioW, buttonY, audioW, buttonH };
-        const juce::Rectangle<int> inner { x1 + 1, buttonY, juce::jmax (1, blockW - 2), buttonH };
-        visible.deleteBounds = visible.deleteBounds.getIntersection (inner);
-        visible.stemsBounds = visible.stemsBounds.getIntersection (inner);
-        visible.mixBounds = visible.mixBounds.getIntersection (inner);
-        visible.midiBounds = visible.midiBounds.getIntersection (inner);
-        // The newest chip yields first: on a block too narrow for all of them, AUDIO is left out
-        // rather than squeezing the others.
-        if (! inner.contains (visible.audioBounds))
-            visible.audioBounds = {};
+        visible.jobRunning = ! visible.isGroup && isStemJobRunningForSample (ui, sample.sampleId);
+        layoutChips (visible, getHeight());
         out.push_back (std::move (visible));
     }
 
     return out;
+}
+
+void SampleLane::layoutChips (VisibleSample& v, int laneHeight)
+{
+    const int blockW = v.x2 - v.x1;
+    const int buttonH = juce::jmax (12, laneHeight - 6);
+    const int buttonY = (laneHeight - buttonH) / 2;
+    const int chipW = buttonH + 4;
+    constexpr int gap = 2;
+    constexpr int groupGap = 4;   // between the exports, the tool and remove
+    const int deleteW = juce::jmin (16, juce::jmax (12, blockW / 6));
+    const juce::Rectangle<int> inner { v.x1 + 1, buttonY, juce::jmax (1, blockW - 2), buttonH };
+    const auto chipEndingAt = [&] (int right, int width) { return juce::Rectangle<int> (right - width, buttonY, width, buttonH); };
+
+    v.deleteBounds = chipEndingAt (v.x2 - 3, deleteW).getIntersection (inner);
+    if (v.missing)
+        return;   // only removal applies; clicking the block relinks it
+
+    auto& tool = v.isGroup ? v.mixBounds : v.stemsBounds;   // CANCEL takes STEMS' place while it runs
+    tool = chipEndingAt (v.x2 - 3 - deleteW - groupGap, chipW);
+    const int exportsRight = tool.getX() - groupGap;
+    tool = tool.getIntersection (inner);
+    if (v.jobRunning)
+        return;
+
+    // As many exports as fit: MIDI stays longest, then AUDIO, then SLICES. Laid out left to right.
+    const int fit = juce::jlimit (0, 3, (exportsRight - inner.getX() + gap) / (chipW + gap));
+    juce::Rectangle<int>* const exports[] = { &v.audioBounds, &v.slicesBounds, &v.midiBounds };
+    const bool shown[] = { fit >= 2, fit >= 3, fit >= 1 };
+    int right = exportsRight;
+    for (int i = 2; i >= 0; --i)
+    {
+        if (! shown[i])
+            continue;
+        *exports[i] = chipEndingAt (right, chipW);
+        right -= chipW + gap;
+    }
 }
 
 int SampleLane::hitTestSample (juce::Point<int> pos) const
@@ -192,11 +196,11 @@ void SampleLane::paint (juce::Graphics& g)
                 labelX = end + 1;
         }
 
-        const int buttonsLeft = ! sample.audioBounds.isEmpty() ? sample.audioBounds.getX()
-                              : ! sample.mixBounds.isEmpty()   ? sample.mixBounds.getX()
-                              : ! sample.midiBounds.isEmpty()  ? sample.midiBounds.getX()
-                              : ! sample.stemsBounds.isEmpty() ? sample.stemsBounds.getX()
-                                                               : sample.deleteBounds.getX();
+        int buttonsLeft = sample.deleteBounds.getX();
+        for (const auto* chip : { &sample.audioBounds, &sample.slicesBounds, &sample.midiBounds,
+                                  &sample.mixBounds, &sample.stemsBounds })
+            if (! chip->isEmpty())
+                buttonsLeft = juce::jmin (buttonsLeft, chip->getX());
         const int maxLabelRight = juce::jmin (buttonsLeft - 2, getWidth());
         const int availableLabelW = juce::jmax (1, maxLabelRight - labelX - 2);
         if (availableLabelW >= 8 && sample.isGroup)
@@ -218,62 +222,26 @@ void SampleLane::paint (juce::Graphics& g)
         }
     }
 
-    auto drawButton = [&] (const juce::Rectangle<int>& bounds,
-                           const juce::String& text,
-                           juce::Colour base,
-                           juce::Colour textColour)
+    // The chips: icons in the chip's text colour; CANCEL and remove on a quieter background.
+    const auto drawChip = [&] (const juce::Rectangle<int>& bounds, ChipIcons::Icon icon, bool quiet)
     {
-        g.setColour (base);
+        if (bounds.getWidth() < 6)
+            return;
+        g.setColour (quiet ? juce::Colours::black.withAlpha (0.18f) : getTheme().surface4.withAlpha (0.92f));
         g.fillRoundedRectangle (bounds.toFloat(), 2.0f);
-        g.setColour (textColour);
-        g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-        g.drawFittedText (text, bounds, juce::Justification::centred, 1, 0.9f);
+        const float side = (float) juce::jmin (bounds.getWidth(), bounds.getHeight()) - 4.0f;
+        ChipIcons::draw (g, icon, bounds.toFloat().withSizeKeepingCentre (side, side),
+                         getTheme().text2.withAlpha (quiet ? 0.86f : 0.92f));
     };
 
     for (const auto& sample : visible)
     {
-        const bool jobRunning = isStemJobRunningForSample (ui, sample.sampleId);
-        if (sample.missing)
-        {
-            // No audio: only removal applies; clicking the chip itself relinks.
-        }
-        else if (sample.isGroup)
-        {
-            // A group has no STEMS; its MIX chip is drawn with the export chips.
-        }
-        else if (jobRunning)
-        {
-            drawButton (sample.stemsBounds,
-                        "CANCEL",
-                        juce::Colours::black.withAlpha (0.18f),
-                        getTheme().text2.withAlpha (0.86f));
-        }
-        else
-        {
-            drawButton (sample.stemsBounds,
-                        sample.stemsBounds.getWidth() < 24 ? "S" : "STEMS",
-                        getTheme().surface4.withAlpha (0.92f),
-                        getTheme().text2.withAlpha (0.92f));
-        }
-        if (! sample.mixBounds.isEmpty())
-            drawButton (sample.mixBounds,
-                        sample.mixBounds.getWidth() < 24 ? "MX" : "MIX",
-                        getTheme().surface4.withAlpha (0.92f),
-                        getTheme().text2.withAlpha (0.92f));
-        if (! sample.midiBounds.isEmpty())
-            drawButton (sample.midiBounds,
-                        sample.midiBounds.getWidth() < 24 ? "M" : "MIDI",
-                        getTheme().surface4.withAlpha (0.92f),
-                        getTheme().text2.withAlpha (0.92f));
-        if (! sample.audioBounds.isEmpty())
-            drawButton (sample.audioBounds,
-                        sample.audioBounds.getWidth() < 30 ? "A" : "AUDIO",
-                        getTheme().surface4.withAlpha (0.92f),
-                        getTheme().text2.withAlpha (0.92f));
-        drawButton (sample.deleteBounds,
-                    "X",
-                    juce::Colours::black.withAlpha (0.18f),
-                    getTheme().text2.withAlpha (0.86f));
+        drawChip (sample.audioBounds, ChipIcons::Icon::audio, false);
+        drawChip (sample.slicesBounds, ChipIcons::Icon::slices, false);
+        drawChip (sample.midiBounds, ChipIcons::Icon::midi, false);
+        drawChip (sample.mixBounds, ChipIcons::Icon::mix, false);
+        drawChip (sample.stemsBounds, sample.jobRunning ? ChipIcons::Icon::cancel : ChipIcons::Icon::stems, sample.jobRunning);
+        drawChip (sample.deleteBounds, ChipIcons::Icon::remove, true);
     }
 
     // Draw stem separation progress bar on the source sample
@@ -377,7 +345,7 @@ void SampleLane::mouseDown (const juce::MouseEvent& e)
 
     if (it != visible.end())
     {
-        for (const auto chip : { ExportChip::audio, ExportChip::midi })
+        for (const auto chip : { ExportChip::audio, ExportChip::slices, ExportChip::midi })
         {
             if (! boundsOf (*it, chip).contains (pos))
                 continue;
@@ -430,10 +398,27 @@ void SampleLane::mouseDrag (const juce::MouseEvent& e)
             return;
 
         chipPress.dragStarted = true;
-        const auto& source = chipPress.chip == ExportChip::midi ? writeMidiForDrag : getAudioFileForDrag;
-        const auto file = source != nullptr ? source (chipPress.sampleId) : juce::File();
-        if (file.existsAsFile())
-            startExternalFileDrag (file);
+        juce::Array<juce::File> files;
+        switch (chipPress.chip)
+        {
+            case ExportChip::audio:
+                if (getAudioFilesForDrag != nullptr)
+                    files = getAudioFilesForDrag (chipPress.sampleId);
+                break;
+            case ExportChip::slices:
+                if (getSliceFilesForDrag != nullptr)
+                    files = getSliceFilesForDrag (chipPress.sampleId);
+                break;
+            case ExportChip::midi:
+                if (getMidiFileForDrag != nullptr)
+                    files.add (getMidiFileForDrag (chipPress.sampleId));
+                break;
+            case ExportChip::none:
+                break;
+        }
+        files.removeIf ([] (const juce::File& file) { return ! file.existsAsFile(); });
+        if (! files.isEmpty())
+            ExternalFileDrag::start (*this, files);
         return;
     }
 
@@ -471,7 +456,9 @@ void SampleLane::mouseUp (const juce::MouseEvent& e)
         if (press.dragStarted || it == visible.end() || ! boundsOf (*it, press.chip).contains (e.getPosition()))
             return;
 
-        const auto& onSave = press.chip == ExportChip::midi ? onMidiSaveRequested : onAudioSaveRequested;
+        const auto& onSave = press.chip == ExportChip::midi     ? onMidiSaveRequested
+                           : press.chip == ExportChip::slices ? onSlicesSaveRequested
+                                                              : onAudioSaveRequested;
         if (onSave != nullptr)
             onSave (press.sampleId);
         return;
@@ -497,21 +484,28 @@ void SampleLane::mouseUp (const juce::MouseEvent& e)
 
 juce::String SampleLane::getTooltip()
 {
+    // The chips are icons, so each one names what it does; the docs explain the rest.
     const auto pos = getMouseXYRelative();
+    const auto& ui = processor.getUiSliceSnapshot();
     for (const auto& sample : buildVisibleSamples())
     {
+        const auto* group = sample.isGroup ? ui.sampleGroups.groupAnchoredBy (sample.sampleId) : nullptr;
         if (sample.audioBounds.contains (pos))
-            return "Drag into your DAW for this sample's audio file, or click to save a copy";
+            return group == nullptr                          ? "Export audio"
+                 : GroupUi::stemSource (ui, *group) != nullptr ? "Export stems"
+                                                               : "Export samples";
+        if (sample.slicesBounds.contains (pos))
+            return "Export slices";
         if (sample.midiBounds.contains (pos))
-            return "Drag into your DAW for a MIDI clip of this sample's slices, or click to save a .mid file";
+            return "Export MIDI";
+        if (sample.mixBounds.contains (pos))
+            return "Group mix";
         if (sample.stemsBounds.contains (pos))
-            return isStemJobRunningForSample (processor.getUiSliceSnapshot(), sample.sampleId)
-                       ? "Cancel stem separation"
-                       : "Separate this sample into stems";
+            return sample.jobRunning ? "Cancel stem separation" : "Separate stems";
         if (sample.deleteBounds.contains (pos))
-            return "Remove this sample from the kit (Shift-click removes without asking)";
+            return group != nullptr ? "Remove group" : "Remove sample";
         if (sample.missing && sample.x1 <= pos.x && pos.x < sample.x2)
-            return "File not found - click to relink it";
+            return "Relink missing file";
     }
     return {};
 }
@@ -520,24 +514,12 @@ juce::Rectangle<int> SampleLane::boundsOf (const VisibleSample& sample, ExportCh
 {
     switch (chip)
     {
-        case ExportChip::audio: return sample.audioBounds;
-        case ExportChip::midi:  return sample.midiBounds;
+        case ExportChip::audio:  return sample.audioBounds;
+        case ExportChip::slices: return sample.slicesBounds;
+        case ExportChip::midi:   return sample.midiBounds;
         case ExportChip::none:  break;
     }
     return {};
-}
-
-void SampleLane::startExternalFileDrag (const juce::File& file)
-{
-    // Start the OS drag right here, while the pointer is still over this component (JUCE's
-    // documented requirement). JUCE's X11 drag source writes "file://" + path without
-    // percent-encoding, so hand it an encoded URI on Linux; other platforms want plain paths.
-   #if JUCE_LINUX || JUCE_BSD
-    const auto item = juce::URL (file).toString (false);
-   #else
-    const auto item = file.getFullPathName();
-   #endif
-    juce::DragAndDropContainer::performExternalDragDropOfFiles (juce::StringArray { item }, false, this);
 }
 
 void SampleLane::requestRemoveSample (int sampleId, bool skipConfirm)

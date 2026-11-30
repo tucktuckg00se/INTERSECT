@@ -10,6 +10,7 @@
 #include "state/SessionState.h"
 #include "ui/TimelineMap.h"
 #include "audio/GroupMix.h"
+#include "audio/KitExport.h"
 #include "ui/GroupUi.h"
 #include "params/ParamIds.h"
 #include "ui/SetBpmCallout.h"
@@ -1487,6 +1488,199 @@ void groupEditsWhilePlaying()
                      "every member is in the kit");
 }
 
+// --- Sample-lane exports (AUDIO, SLICES) ------------------------------------------------------
+
+// AUDIO on a group hands over the members' own files: muted and missing members stay out
+// (it used to be one mixdown named after the first stem, which looked like a single stem).
+void groupAudioExportListsTheMembers()
+{
+    SampleGroup group;
+    for (int id : { 11, 12, 13, 14 })
+        group.addMember (id);
+    group.mutedMask = 2u;   // member 2 (12) muted
+
+    std::vector<SampleData::SessionSample> samples (4);
+    for (int i = 0; i < 4; ++i)
+        samples[(size_t) i].sampleId = 11 + i;
+    samples[3].availability = SampleData::SessionSample::Availability::missing;   // 14
+
+    require (KitExport::groupMembersToExport (group, samples) == std::vector<int> { 11, 13 },
+             "the unmuted members that have a file, in member order");
+    group.mutedMask = 0b0101u;
+    require (KitExport::groupMembersToExport (group, samples) == std::vector<int> { 12 }, "mutes follow the group");
+}
+
+// A stems group's exports are named after its source ("song"), not after the first stem.
+void stemsGroupKnowsItsSource()
+{
+    TempDir temp;
+    const int n = (int) kRate;
+    const auto song = writeTone (temp.dir.getChildFile ("song.wav"), n, 97.0, 0.4f);
+    const auto vocals = writeTone (temp.dir.getChildFile ("song_vocals.wav"), n, 109.0, 0.4f);
+    const auto drums = writeTone (temp.dir.getChildFile ("song_drums.wav"), n, 61.0, 0.4f);
+    const auto other = writeTone (temp.dir.getChildFile ("other.wav"), n, 47.0, 0.4f);
+
+    Host host;
+    const auto ids = loadSamples (host, { song });
+    host.processor.addStemsToKit (ids[0], { vocals, drums }, { "vocals", "drums" }, true);
+    host.runUntil ([&] { return host.ui().numSessionSamples == 3 && host.ui().sampleGroups.count == 1; }, "the stems");
+    {
+        const auto& ui = host.ui();
+        const auto* source = GroupUi::stemSource (ui, ui.sampleGroups.groups[0]);
+        require (source != nullptr && source->sampleId == ids[0], "the stems group's source is the song");
+        require (GroupUi::groupName (ui, ui.sampleGroups.groups[0]).startsWith ("STEMS"), "and it is called STEMS");
+    }
+
+    host.processor.loadFilesAsync ({ other }, true);
+    host.runUntil ([&] { return host.ui().numSessionSamples == 4; }, "another sample");
+    const int otherId = host.ui().sessionSamples[3].sampleId;
+    pushGroup (host, IntersectProcessor::CmdGroupAddMembers, host.ui().sampleGroups.groups[0].anchorId(), { otherId });
+    host.runUntil ([&] { return host.ui().sampleGroups.groups[0].numMembers == 3; }, "a non-stem member");
+    {
+        const auto& ui = host.ui();
+        require (GroupUi::stemSource (ui, ui.sampleGroups.groups[0]) == nullptr, "a group with another sample has no stem source");
+        require (GroupUi::groupName (ui, ui.sampleGroups.groups[0]).startsWith ("GROUP"), "and it is called GROUP");
+    }
+}
+
+// SLICES (#65): one WAV per slice holding the slice's own frames, numbered like the slice lane.
+void sliceExportWritesEachSlice()
+{
+    require (KitExport::sliceFileName ("break", 3, 9) == "break_03.wav", "two digits at least");
+    require (KitExport::sliceFileName ("break", 7, 128) == "break_007.wav", "as many digits as the highest number");
+
+    TempDir temp;
+    const int n = (int) kRate;
+    Host host;
+    host.loadKit (writeTone (temp.dir.getChildFile ("break.wav"), n, 109.0, 0.4f), 3);
+    const auto& ui = host.ui();
+    const int sampleId = ui.sessionSamples[0].sampleId;
+    const auto kit = host.processor.sampleData.getSnapshot();
+
+    const auto spans = KitExport::slicesOf (ui.slices.data(), ui.numSlices, sampleId);
+    require (spans.size() == 3, "every slice");
+    require (KitExport::slicesOf (ui.slices.data(), ui.numSlices, sampleId + 99).empty(),
+             "another sample's slices aren't this one's");
+
+    const auto files = KitExport::sliceFiles (spans, 3, ui.sampleGroups, kit->sessionSamples, true);
+    require (files.size() == 3, "one file per slice");
+    for (int i = 0; i < 3; ++i)
+    {
+        const auto& s = ui.slices[(size_t) i];
+        const auto& f = files[(size_t) i];
+        require (f.number == i + 1 && f.fileName == KitExport::sliceFileName ("break", i + 1, 3),
+                 "numbered like the slice lane");
+        require (f.sampleId == sampleId && f.start == s.startSample && f.end == s.endSample, "the slice's own frames");
+    }
+
+    const auto written = KitExport::writeSliceFiles (temp.dir, files, *kit);
+    require (written.size() == 3 && written[0].getFileName() == "break_01.wav" && written[2].getFileName() == "break_03.wav",
+             "break_01.wav to break_03.wav");
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (written[1]));
+    const int length = files[1].end - files[1].start;
+    require (reader != nullptr && (int) reader->lengthInSamples == length && reader->numChannels == 2
+                 && juce::approximatelyEqual (reader->sampleRate, kRate),
+             "a readable stereo WAV of the slice at the kit's rate");
+    juce::AudioBuffer<float> back (2, length);
+    reader->read (&back, 0, length, 0, true, true);
+    for (int frame : { 0, 500, length - 1 })
+        require (std::abs (back.getSample (1, frame) - kit->buffer.getSample (1, files[1].start + frame)) < 1.0e-5f,
+                 "24-bit copy of the slice's audio");
+
+    // Dragging one slice out of the slice lane: the same file SLICES writes for it.
+    const auto one = KitExport::sliceFiles ({ spans[1] }, 3, ui.sampleGroups, kit->sessionSamples, true);
+    require (one.size() == 1 && one[0].fileName == "break_02.wav" && one[0].start == files[1].start
+                 && one[0].end == files[1].end,
+             "one slice: break_02.wav, same frames");
+}
+
+// A group slice exports one file per member it plays, each the member's own frames, without the
+// group's levels (dragging a stems-group slice used to drop one mixed file).
+void sliceExportOfAGroupGivesEachMember()
+{
+    TempDir temp;
+    const int n = (int) kRate;
+    const auto a = writeTone (temp.dir.getChildFile ("a.wav"), n, 109.0, 0.4f);
+    const auto b = writeTone (temp.dir.getChildFile ("b.wav"), n, 61.0, 0.4f);
+
+    Host host;
+    const auto ids = loadSamples (host, { a, b });
+    host.push (IntersectProcessor::CmdCreateSlice, 0, n / 2);
+    host.push (IntersectProcessor::CmdCreateSlice, n / 2, n);
+    host.runUntil ([&] { return host.ui().numSlices == 2; }, "the slices");
+    pushGroup (host, IntersectProcessor::CmdGroupCreate, ids[0], { ids[1] });
+    pushGroup (host, IntersectProcessor::CmdSetMemberGain, ids[1], {}, 0, -6.0f);
+    host.runUntil ([&] { return host.ui().sampleGroups.count == 1 && host.ui().sampleGroups.groups[0].gainDb[1] < -5.0f; },
+                   "the group");
+    host.setSliceParam (0, IntersectProcessor::FieldMemberMask, 2.0f);   // slice 1 plays member 2 (b) only
+    host.runUntil ([&] { return (host.ui().slices[0].lockMask & kLockMembers) != 0; }, "slice 1's own members");
+
+    const auto kit = host.processor.sampleData.getSnapshot();
+    const auto spans = KitExport::slicesOf (host.ui().slices.data(), host.ui().numSlices, ids[0]);
+    require (spans.size() == 2, "the group's slices");
+    const auto files = KitExport::sliceFiles (spans, 2, host.ui().sampleGroups, kit->sessionSamples, true);
+    require (files.size() == 3 && files[0].fileName == "a_02.wav" && files[1].fileName == "b_01.wav"
+                 && files[2].fileName == "b_02.wav",
+             "a_02, b_01, b_02: member by member, only what each slice plays");
+
+    const int aStart = kit->sessionSamples[0].startFrame, bStart = kit->sessionSamples[1].startFrame;
+    require (files[0].sampleId == ids[0] && files[0].start == aStart + n / 2 && files[0].end == aStart + n,
+             "a's part of slice 2");
+    require (files[1].sampleId == ids[1] && files[1].start == bStart && files[1].end == bStart + n / 2,
+             "b's part of slice 1, from b's own frames");
+
+    const auto written = KitExport::writeSliceFiles (temp.dir, files, *kit);
+    require (written.size() == 3, "three files");
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (written[1]));
+    require (reader != nullptr && (int) reader->lengthInSamples == n / 2, "b_01.wav is the slice's length");
+    juce::AudioBuffer<float> back (2, n / 2);
+    reader->read (&back, 0, n / 2, 0, true, true);
+    for (int frame : { 100, 4321 })
+        require (std::abs (back.getSample (0, frame) - kit->buffer.getSample (0, bStart + frame)) < 1.0e-5f,
+                 "b as it is, not at its -6 dB level");
+
+    pushGroup (host, IntersectProcessor::CmdSetMemberMute, ids[0], {}, 1);
+    host.runUntil ([&] { return host.ui().sampleGroups.groups[0].mutedMask == 1u; }, "a muted");
+    const auto muted = KitExport::sliceFiles (spans, 2, host.ui().sampleGroups, kit->sessionSamples, true);
+    require (muted.size() == 2 && muted[0].fileName == "b_01.wav" && muted[1].fileName == "b_02.wav",
+             "a muted member is left out of the slices that follow the group");
+}
+
+// Slice file names: each member's own file name; a repeated name gets _2; missing members stay out.
+void sliceFileNamesForMembers()
+{
+    std::vector<SampleData::SessionSample> samples (4);
+    const char* names[] = { "kick.wav", "KICK.flac", "my song.wav", "gone.wav" };
+    for (int i = 0; i < 4; ++i)
+    {
+        auto& s = samples[(size_t) i];
+        s.sampleId = 21 + i;
+        s.fileName = names[i];
+        s.startFrame = i * 1000;
+        s.numFrames = 1000;
+    }
+    samples[3].availability = SampleData::SessionSample::Availability::missing;
+
+    SampleGroupTable groups;
+    auto& group = groups.groups[0];
+    for (int id : { 21, 22, 23, 24 })
+        group.addMember (id);
+    groups.count = 1;
+
+    const std::vector<KitExport::SliceSpan> spans { { 4, 21, 100, 300, false, 0u } };
+    const auto safe = KitExport::sliceFiles (spans, 12, groups, samples, true);
+    require (safe.size() == 3, "every member but the missing one");
+    require (safe[0].fileName == "kick_04.wav" && safe[1].fileName == "KICK_2_04.wav", "a repeated name gets _2");
+    require (safe[2].fileName == "my_song_04.wav" && safe[2].start == 2100 && safe[2].end == 2300,
+             "safe names for temp files; the member's own frames");
+    const auto legal = KitExport::sliceFiles (spans, 12, groups, samples, false);
+    require (legal.size() == 3 && legal[2].fileName == "my song_04.wav", "legal names for a folder you pick");
+}
+
 int main (int argc, char* argv[])
 {
     const juce::ScopedJuceInitialiser_GUI juceInit;
@@ -1537,6 +1731,11 @@ int main (int argc, char* argv[])
         run ("group lengths read right", groupLengthsReadRight);
         run ("status messages clear themselves", statusMessagesClearThemselves);
         run ("SET BPM lengths read right", setBpmLengthsReadRight);
+        run ("AUDIO on a group lists its members' files", groupAudioExportListsTheMembers);
+        run ("a stems group knows its source", stemsGroupKnowsItsSource);
+        run ("SLICES writes each slice", sliceExportWritesEachSlice);
+        run ("SLICES on a group gives each member", sliceExportOfAGroupGivesEachMember);
+        run ("slice file names for members", sliceFileNamesForMembers);
     }
     else if (group == "stress")
     {

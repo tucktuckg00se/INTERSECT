@@ -5,7 +5,6 @@
 #include "GroupLanes.h"
 #include "GroupUi.h"
 #include "SampleLane.h"
-#include "../audio/GroupMix.h"
 
 namespace
 {
@@ -162,32 +161,4 @@ void GroupActions::attach (SampleLane& lane, GroupLaneControls& controls)
         if (duplicateSample)
             duplicateSample (sampleId);
     };
-}
-
-juce::File GroupActions::renderGroupMix (int anchorId, const juce::File& destination) const
-{
-    const auto snapshot = processor.sampleData.getSnapshot();
-    const auto* group = processor.getUiSliceSnapshot().sampleGroups.groupAnchoredBy (anchorId);
-    if (snapshot == nullptr || group == nullptr || destination == juce::File() || snapshot->decodedSampleRate <= 0.0)
-        return {};
-
-    const auto mix = GroupMix::forGroup (*group, snapshot->sessionSamples, snapshot->buffer);
-    if (! mix.isActive())
-    {
-        processor.showTransientStatusMessage ("Every member of this group is muted or missing", true);
-        return {};
-    }
-
-    const auto audio = mix.render (mix.anchorStart, mix.anchorStart + mix.anchorFrames);
-    destination.deleteFile();
-    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (destination);
-    const auto options = juce::AudioFormatWriterOptions{}.withSampleRate (snapshot->decodedSampleRate)
-                                                         .withNumChannels (2).withBitsPerSample (24);
-    auto writer = juce::WavAudioFormat().createWriterFor (stream, options);
-    if (writer == nullptr || ! writer->writeFromAudioSampleBuffer (audio, 0, audio.getNumSamples()))
-    {
-        processor.showTransientStatusMessage ("Couldn't write the group's audio", true);
-        return {};
-    }
-    return destination;
 }

@@ -43,7 +43,7 @@ Models can be downloaded from the stem view itself (or from **SET → Stems → 
 
 ## Step 1 — Open the stem view
 
-In the sample lane, each sample has its own `STEMS` button. Click it to open the stem view, which takes over the editing area the way the `FILES` browser does. Click `STEMS` again, press `CLOSE`, or press Esc to go back.
+In the sample lane, each sample has its own `STEMS` button (two stacked waveforms). Click it to open the stem view, which takes over the editing area the way the `FILES` browser does. Click `STEMS` again, press `CLOSE`, or press Esc to go back.
 
 While a separation is running on that sample, the button reads `CANCEL`.
 

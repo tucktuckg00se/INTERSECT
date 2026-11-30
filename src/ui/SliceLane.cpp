@@ -2,6 +2,7 @@
 #include "TimelineMap.h"
 #include "IntersectLookAndFeel.h"
 #include "WaveformView.h"
+#include "ExternalFileDrag.h"
 #include "../PluginProcessor.h"
 #include <algorithm>
 #include <array>
@@ -143,58 +144,80 @@ void SliceLane::paint (juce::Graphics& g)
     g.drawHorizontalLine (h - 1, 0.0f, (float) w);
 }
 
-void SliceLane::mouseDown (const juce::MouseEvent& e)
+std::vector<int> SliceLane::slicesAt (int x) const
 {
-    if (onInteraction != nullptr)
-        onInteraction();
-
+    std::vector<int> found;
     auto sampleSnap = processor.sampleData.getSnapshot();
-    int numFrames = sampleSnap ? sampleSnap->buffer.getNumSamples() : 0;
+    const int numFrames = sampleSnap ? sampleSnap->buffer.getNumSamples() : 0;
     if (numFrames <= 0)
-        return;
+        return found;
 
     const auto& ui = processor.getUiSliceSnapshot();
     const TimelineMap map (ui, numFrames);
     const auto view = map.viewFor (processor, getWidth());
-    int num = ui.numSlices;
-
-    // Collect all overlapping slice indices at click position
-    std::vector<int> overlapping;
-
-    for (int i = 0; i < num; ++i)
+    for (int i = 0; i < ui.numSlices; ++i)
     {
         const auto& s = ui.slices[(size_t) i];
         if (! s.active || s.parked) continue;
 
         const int x1 = map.kitToPixel (view, s.startSample);
         const int x2 = map.kitToPixel (view, s.endSample);
-
-        if (e.x >= x1 && e.x < x2)
-            overlapping.push_back (i);
+        if (x >= x1 && x < x2)
+            found.push_back (i);
     }
+    return found;
+}
 
-    if (! overlapping.empty())
+void SliceLane::mouseDown (const juce::MouseEvent& e)
+{
+    if (onInteraction != nullptr)
+        onInteraction();
+
+    pressedSlice = -1;
+    dragStarted = false;
+
+    const auto overlapping = slicesAt (e.x);
+    if (overlapping.empty())
+        return;
+
+    // Clicking the selected slice again cycles to the next one under the pointer.
+    const int current = processor.getUiSliceSnapshot().selectedSlice;
+    auto it = std::find (overlapping.begin(), overlapping.end(), current);
+    int target = overlapping.front();
+    if (it != overlapping.end())
     {
-        int current = ui.selectedSlice;
-        int target = current;
-
-        // If current selection is in the list, cycle to the next one
-        auto it = std::find (overlapping.begin(), overlapping.end(), current);
-        if (it != overlapping.end())
-        {
-            ++it;
-            if (it == overlapping.end())
-                it = overlapping.begin();
-            target = *it;
-        }
-        else
-        {
-            target = overlapping.front();
-        }
-
-        IntersectProcessor::Command cmd;
-        cmd.type = IntersectProcessor::CmdSelectSlice;
-        cmd.intParam1 = target;
-        processor.pushCommand (cmd);
+        ++it;
+        target = it == overlapping.end() ? overlapping.front() : *it;
     }
+
+    IntersectProcessor::Command cmd;
+    cmd.type = IntersectProcessor::CmdSelectSlice;
+    cmd.intParam1 = target;
+    processor.pushCommand (cmd);
+    pressedSlice = target;
+}
+
+void SliceLane::mouseDrag (const juce::MouseEvent& e)
+{
+    if (pressedSlice < 0 || dragStarted || e.getDistanceFromDragStart() < 4)
+        return;
+
+    dragStarted = true;   // written once per press, even if the drag is refused
+    if (getSliceFilesForDrag == nullptr)
+        return;
+    auto files = getSliceFilesForDrag (pressedSlice);
+    files.removeIf ([] (const juce::File& file) { return ! file.existsAsFile(); });
+    if (! files.isEmpty())
+        ExternalFileDrag::start (*this, files);
+}
+
+void SliceLane::mouseUp (const juce::MouseEvent&)
+{
+    pressedSlice = -1;
+    dragStarted = false;
+}
+
+juce::String SliceLane::getTooltip()
+{
+    return slicesAt (getMouseXYRelative().x).empty() ? juce::String() : juce::String ("Drag to export slice");
 }

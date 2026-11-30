@@ -22,6 +22,9 @@ namespace GroupUi
     /** A stem's stem name ("DRUMS"), any other sample's file name. */
     juce::String memberName (const Snapshot& ui, int sampleId);
 
+    /** The source sample when every member is a stem of it and it is still in the kit, else nullptr. */
+    const Snapshot::UiSessionSample* stemSource (const Snapshot& ui, const SampleGroup& group);
+
     /** "STEMS · song.wav" when every member is a stem of one source, else "GROUP · <first file>". */
     juce::String groupName (const Snapshot& ui, const SampleGroup& group);
 

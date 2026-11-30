@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **SLICES** exports every slice as its own WAV, for loading them into another sampler or a drum rack (#65). It's a new button on each sample in the sample lane: drag it into your DAW or sampler, or click it to save the files into a new folder. Each file is the slice's raw audio, without INTERSECT's pitch, stretch, envelope or filter, numbered like the slice lane (`break_01.wav`, `break_02.wav`...). On a group, each slice gives one file per sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`).
+- Drag a slice's block out of the slice lane to get just that slice's WAV (on a group, one per sample it plays).
+
+### Changed
+- The sample lane's buttons are icons instead of words: **AUDIO** is a waveform, **SLICES** two slice edges with a bar on top, **MIDI** note bars, **STEMS** two stacked waveforms and **MIX** three faders. Hover one to see what it does.
+- **AUDIO** on a group gives you each sample's own file instead of one mix, leaving out muted ones. Drag it into your DAW for a track per stem, or click it to save the files into a new folder. Before, a stems group exported its mix named after the first stem, so it looked like just one stem came out.
+
+### Fixed
+- A stems group's MIDI file was named after its first stem (`song_Drums.mid`) instead of the song.
+
 ## [0.20.1] - 2026-11-24
 
 ### Added

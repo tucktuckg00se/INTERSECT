@@ -17,14 +17,17 @@ public:
     std::function<void (const std::vector<juce::File>&)> onFilesDropped;
     /** STEMS was clicked on a sample with no job running: the editor opens (or closes) the stem view. */
     std::function<void (int sampleId)> onStemViewRequested;
-    /** MIDI dragged out of a sample: write that sample's slices to a .mid and return it ({} if none). */
-    std::function<juce::File (int sampleId)> writeMidiForDrag;
-    /** MIDI clicked on a sample: save that sample's slices as a .mid via a file chooser. */
-    std::function<void (int sampleId)> onMidiSaveRequested;
-    /** AUDIO dragged out of a sample: the audio file to hand to the drop target ({} if none). */
-    std::function<juce::File (int sampleId)> getAudioFileForDrag;
-    /** AUDIO clicked on a sample: save a copy of its audio file via a file chooser. */
+    // The export chips (ExportActions): a drag asks for the files to hand to the drop target
+    // (none: nothing to drag, already explained in the status line); a click asks to save them.
+    /** AUDIO: a sample's audio file, or a group's member files. */
+    std::function<juce::Array<juce::File> (int sampleId)> getAudioFilesForDrag;
     std::function<void (int sampleId)> onAudioSaveRequested;
+    /** SLICES: one WAV per slice. */
+    std::function<juce::Array<juce::File> (int sampleId)> getSliceFilesForDrag;
+    std::function<void (int sampleId)> onSlicesSaveRequested;
+    /** MIDI: a .mid of the slices. */
+    std::function<juce::File (int sampleId)> getMidiFileForDrag;
+    std::function<void (int sampleId)> onMidiSaveRequested;
     /** A missing sample's chip was clicked: relink it. */
     std::function<void (int sampleId)> onRelinkRequested;
     /** Right-click on a standalone sample / a group block: the group menus (GroupActions). */
@@ -60,11 +63,13 @@ private:
         int x1 = 0;
         int x2 = 0;
         bool selected = false;
-        bool missing = false;   // placeholder awaiting relink: no AUDIO, MIDI or STEMS
+        bool missing = false;   // placeholder awaiting relink: no AUDIO, SLICES, MIDI or STEMS
         bool isGroup = false;   // a group's block (sampleId = its anchor): MIX instead of STEMS
+        bool jobRunning = false;   // STEMS is running on it: CANCEL in STEMS' place, no exports
         juce::Colour colour;
         juce::String label;
         juce::Rectangle<int> audioBounds;
+        juce::Rectangle<int> slicesBounds;
         juce::Rectangle<int> midiBounds;
         juce::Rectangle<int> stemsBounds;
         juce::Rectangle<int> mixBounds;
@@ -72,7 +77,7 @@ private:
     };
 
     /** The export chips: a click saves a file, a drag hands it to the OS. */
-    enum class ExportChip { none, audio, midi };
+    enum class ExportChip { none, audio, slices, midi };
     struct ChipPress
     {
         int sampleId = -1;
@@ -81,10 +86,11 @@ private:
     };
 
     std::vector<VisibleSample> buildVisibleSamples() const;
+    /** Places a block's chips: the exports (AUDIO, SLICES, MIDI), its tool (STEMS, or MIX on a
+        group), then remove; a narrow block drops SLICES first, then AUDIO, then MIDI. */
+    static void layoutChips (VisibleSample& sample, int laneHeight);
     int hitTestSample (juce::Point<int> pos) const;
     static juce::Rectangle<int> boundsOf (const VisibleSample& sample, ExportChip chip);
-    /** Starts an OS file drag from this component (call from mouseDrag). */
-    void startExternalFileDrag (const juce::File& file);
 
     IntersectProcessor& processor;
     ChipPress chipPress;

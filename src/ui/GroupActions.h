@@ -18,10 +18,6 @@ public:
     /** Wires the sample lane's group callbacks and the lane controls' Duplicate to these actions. */
     void attach (SampleLane& lane, GroupLaneControls& controls);
 
-    /** AUDIO on a group: writes the group mix (unmuted members at their levels) to `destination`
-        as a WAV at the kit's rate. Returns the file, or {} if it couldn't. */
-    juce::File renderGroupMix (int anchorId, const juce::File& destination) const;
-
     /** Duplicate sample / Duplicate as separate sample: adds the file again with a copy of its slices. */
     std::function<void (int sampleId)> duplicateSample;
 

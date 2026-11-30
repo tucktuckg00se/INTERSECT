@@ -179,6 +179,7 @@ set(INTERSECT_CORE_SOURCES
     src/audio/SliceManager.cpp
     src/audio/SliceEdits.cpp
     src/audio/SampleGroups.cpp
+    src/audio/KitExport.cpp
     src/audio/VoicePool.cpp
     src/audio/GrainEngine.cpp
     src/audio/LazyChopEngine.cpp
@@ -208,6 +209,7 @@ set(INTERSECT_CORE_SOURCES
     src/ui/SampleLane.cpp
     src/ui/CalloutMenu.cpp
     src/ui/GroupActions.cpp
+    src/ui/ExportActions.cpp
     src/ui/GroupCallouts.cpp
     src/ui/GroupLanes.cpp
     src/ui/GroupUi.cpp

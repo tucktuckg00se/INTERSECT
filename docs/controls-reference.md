@@ -151,10 +151,13 @@ All three parameter cells support drag-to-edit (drag up/down) and double-click t
 | Drag sample in sample lane | Reorder session samples |
 | Drag a sample's `MIDI` button | Drop a MIDI clip of that sample's slices into your DAW |
 | Click a sample's `MIDI` button | Save that sample's slices as a `.mid` file |
-| Drag a sample's `AUDIO` button | Drop the sample's audio file (a group: a WAV of its mix) into your DAW or a folder |
-| Click a sample's `AUDIO` button | Save a copy of the sample's audio |
+| Drag a sample's `AUDIO` button | Drop the sample's audio file into your DAW or a folder (a group: each unmuted member's own file) |
+| Click a sample's `AUDIO` button | Save a copy of the sample's audio (a group: its members' files, into a new folder) |
+| Drag a sample's `SLICES` button | Drop one WAV per slice into your DAW or sampler (a group: one per member each slice plays) |
+| Click a sample's `SLICES` button | Save one WAV per slice into a new folder (a group: one per member each slice plays) |
 | Right-click a sample or group in the sample lane | Menu: `Group with...`, `Add to group`, `Duplicate sample`, `Remove...`; for a group `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup`, `Remove group...` |
 | Click a slice's block in the slice lane | Select slice |
+| Drag a slice's block out of the slice lane | Drop that slice as a WAV into your DAW or sampler (a group's slice: one per member it plays) |
 | Click empty waveform in `ADD` mode | Begin draw-slice gesture |
 | Drag `S` / `E` edge handles | Resize selected slice |
 | Drag inside selected slice | Move slice |

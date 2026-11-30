@@ -24,8 +24,8 @@ description: "Tour of every visible area of the INTERSECT editor — header bar,
 
 | Area | Function | Notes |
 | --- | --- | --- |
-| Sample lane | Compact session-sample overview above the slice lane | Reflects selection and zoom; drag to reorder samples; includes per-sample `AUDIO`, `MIDI`, `STEMS` / `CANCEL` and an `X` that removes the sample (a small question pops up first: `REMOVE` or `Return` confirms, `CANCEL` / `Esc` keeps it; hold `Shift` to skip the question). A [sample group]({{ site.baseurl }}{% link sample-groups.md %}) shows as one block with `AUDIO` (the group's mix), `MIX` (each member's mute, level and output), `MIDI` and `X` (removes the whole group). Right-click a sample or group for a menu (`Group with...`, `Add to group`, `Duplicate sample`, `Ungroup` and more) that opens in a small box like the other prompts |
-| Slice lane | Compact slice-region overview above the waveform | Click a block to select its slice. Reflects selection and zoom; a slice with its own group members gets an orange corner |
+| Sample lane | Compact session-sample overview above the slice lane | Reflects selection and zoom; drag to reorder samples; includes per-sample buttons drawn as icons (hover one to see what it does): `AUDIO`, `SLICES` and `MIDI` (see [Audio, slice and MIDI export](#audio-slice-and-midi-export)), `STEMS` (two stacked waveforms; a stop square cancels while it runs) and an `X` that removes the sample (a small question pops up first: `REMOVE` or `Return` confirms, `CANCEL` / `Esc` keeps it; hold `Shift` to skip the question). A [sample group]({{ site.baseurl }}{% link sample-groups.md %}) shows as one block with `AUDIO` (each member's own file), `SLICES`, `MIDI`, `MIX` (three faders: each member's mute, level and output) and `X` (removes the whole group). Right-click a sample or group for a menu (`Group with...`, `Add to group`, `Duplicate sample`, `Ungroup` and more) that opens in a small box like the other prompts |
+| Slice lane | Compact slice-region overview above the waveform | Click a block to select its slice; drag a block into your DAW or sampler for that slice's WAV (a group's slice: one per member it plays). Reflects selection and zoom; a slice with its own group members gets an orange corner |
 | Waveform | Main editing surface | Drag-and-drop loading/appending, drawing slices, editing the selected slice's edges, moving/duplicating it, Shift+click preview. A group shows one lane per member, with a header (number, `M`, and on hover the name, level, `x` and a menu) and `+ ADD SAMPLE` under the lanes; a standalone sample shows `+ GROUP` on hover |
 | Overlay hints | Contextual help and action prompts | Used by `ADD`, `AUTO`, and other actions |
 | Playback cursors | Voice-position display | Shows active playheads |
@@ -124,13 +124,17 @@ The first import downloads the tools it needs: yt-dlp (about 25–55 MB) from it
 
 Only import audio you have the rights to use.
 
-## Audio and MIDI export
+## Audio, slice and MIDI export
 
-Each sample in the sample lane has an `AUDIO` button (`A` when the sample is narrow; it is left out when the sample is too narrow for all its buttons). Drag it into your DAW or a folder to drop the sample's audio file, or click it to save a copy somewhere else. It is the file itself, unchanged; REX2 (`.rx2`) loops come out as a WAV of what INTERSECT plays, because most DAWs can't open REX files.
+Each sample in the sample lane has three export buttons, drawn as icons: `AUDIO` (a waveform), `SLICES` (two slice edges joined by a bar on top) and `MIDI` (note bars). Hover one to see what it does. When a sample is too narrow for all its buttons, `SLICES` is left out first, then `AUDIO`, then `MIDI`.
 
-For a group, `AUDIO` is a WAV of the group's mix: the unmuted members at their levels.
+Drag `AUDIO` into your DAW or a folder to drop the sample's audio file, or click it to save a copy somewhere else. It is the file itself, unchanged; REX2 (`.rx2`) loops come out as a WAV of what INTERSECT plays, because most DAWs can't open REX files.
 
-Each sample also has a `MIDI` button (`M` when the sample is narrow). Drag it into your DAW to drop a MIDI clip of that sample's slices, or click it to save a `.mid` file. Each slice becomes one note on its MIDI key, timed from its position in the sample at the sample's BPM, so playing the clip back through INTERSECT replays the original pattern. REX2 (`.rx2`) loops keep their original groove even though their slices carry extra tails.
+For a group, `AUDIO` gives each member's own file, so stems arrive in your DAW as separate files (most DAWs put each on its own track). Muted members are left out. A click asks for a folder and saves the files into a new folder inside it named after the group (for example `song stems`).
+
+`SLICES` gives one WAV per slice, for loading the slices into another sampler or a drum rack. Each file is the slice's raw audio, without INTERSECT's pitch, stretch, reverse, envelope or filter. The files are named after the sample and numbered like the slice lane (`break_01.wav`, `break_02.wav`...). On a group, each slice gives one file per member it plays, holding that member's own audio without the group's levels and named after the member's file (`song_Drums_03.wav`, `song_Bass_03.wav`); muted members are left out unless the slice has its own members. Drag it into your DAW or sampler, or click it to save the files into a new folder (`break slices`) inside the folder you pick. For a single slice, drag its block out of the slice lane: you get the same files `SLICES` writes for it.
+
+Drag it into your DAW to drop a MIDI clip of that sample's slices, or click it to save a `.mid` file. Each slice becomes one note on its MIDI key, timed from its position in the sample at the sample's BPM, so playing the clip back through INTERSECT replays the original pattern. REX2 (`.rx2`) loops keep their original groove even though their slices carry extra tails.
 
 ## Stem separation
 

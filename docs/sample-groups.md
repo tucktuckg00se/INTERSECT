@@ -48,7 +48,7 @@ The top sample owns the group's slices, and its sample settings are the group's 
 
 ## 4. Mix the group
 
-`MIX` on the group's block in the sample lane lists every sample in the group with its `M`, its level and its output: `Slice OUT` follows the slice's own `OUT`, or pick `Out 1`–`Out 16` to send a stem to its own track in your DAW. A sample on its own output adds a voice for each note. `x` takes a sample out of the group.
+`MIX` (three faders) on the group's block in the sample lane lists every sample in the group with its `M`, its level and its output: `Slice OUT` follows the slice's own `OUT`, or pick `Out 1`–`Out 16` to send a stem to its own track in your DAW. A sample on its own output adds a voice for each note. `x` takes a sample out of the group.
 
 Changes to mutes and levels apply from the next note, like the filter settings.
 
@@ -89,7 +89,7 @@ Items with `›` open their list in the same box; click the heading or press `Le
 
 ## 7. Export
 
-`AUDIO` on the group's block gives you a WAV of the group's mix (the unmuted samples at their levels): drag it into your DAW or a folder, or click it to save a copy. `MIDI` gives a clip of the group's slices, like any sample's.
+`AUDIO` on the group's block gives you each sample's own file, leaving out muted ones: drag it into your DAW for one file per stem, or click it to save them into a new folder. `SLICES` gives one WAV per slice for each sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`), each sample's own audio without the group's levels; dragging a slice's block out of the slice lane gives that slice's files. `MIDI` gives a clip of the group's slices, like any sample's.
 
 ## 8. Leaving a group, copies and limits
 

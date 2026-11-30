@@ -24,22 +24,23 @@ juce::String GroupUi::memberName (const Snapshot& ui, int sampleId)
     return sample->fileName.toString();
 }
 
-juce::String GroupUi::groupName (const Snapshot& ui, const SampleGroup& group)
+const GroupUi::Snapshot::UiSessionSample* GroupUi::stemSource (const Snapshot& ui, const SampleGroup& group)
 {
     int source = -1;
-    bool allStems = group.numMembers > 0;
-    for (int m = 0; m < group.numMembers && allStems; ++m)
+    for (int m = 0; m < group.numMembers; ++m)
     {
         const auto* sample = findSample (ui, group.memberIds[(size_t) m]);
-        allStems = sample != nullptr && sample->stemParentId >= 0
-                   && (source < 0 || source == sample->stemParentId);
-        if (allStems)
-            source = sample->stemParentId;
+        if (sample == nullptr || sample->stemParentId < 0 || (source >= 0 && source != sample->stemParentId))
+            return nullptr;
+        source = sample->stemParentId;
     }
+    return source >= 0 ? findSample (ui, source) : nullptr;
+}
 
-    if (allStems)
-        if (const auto* parent = findSample (ui, source))
-            return juce::String (juce::CharPointer_UTF8 ("STEMS \xc2\xb7 ")) + parent->fileName.toString();
+juce::String GroupUi::groupName (const Snapshot& ui, const SampleGroup& group)
+{
+    if (const auto* source = stemSource (ui, group))
+        return juce::String (juce::CharPointer_UTF8 ("STEMS \xc2\xb7 ")) + source->fileName.toString();
 
     const auto* anchor = findSample (ui, group.anchorId());
     return juce::String (juce::CharPointer_UTF8 ("GROUP \xc2\xb7 ")) + (anchor != nullptr ? anchor->fileName.toString() : juce::String());
