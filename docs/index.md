@@ -2,7 +2,7 @@
 title: Home
 layout: home
 nav_order: 1
-description: "INTERSECT is a sample slicer instrument plugin (VST3/AU/Standalone) with multi-sample sessions, per-slice locking, slice note ranges, multiple time/pitch algorithms, and MIDI-triggered slice playback."
+description: "INTERSECT is a sample slicer instrument plugin (VST3/AU/Standalone) with built-in stem separation, multi-sample sessions, per-slice locking, slice note ranges, multiple time/pitch algorithms, and MIDI-triggered slice playback."
 permalink: /
 ---
 

@@ -4,6 +4,20 @@ All notable changes to INTERSECT will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Planned
+
+Being worked on for upcoming releases; not in a release yet.
+
+### Added
+- DAW automation for each sample's **TIME/PITCH**, **FILTER**, **AMP** and **PLAYBACK** settings (#66). Each sample gets its own parameters, so automation always moves the same sample, whichever one is selected.
+- An output for a whole sample, so all its slices go to one output without setting **OUT** on each slice (#58).
+- One click to turn a whole sample into a single slice, for a one-shot or a stem you want to play across a note range (#58).
+- One click to make every slice play to the end of the sample, as you'd want with breakbeats (#38).
+
+### Fixed
+- GPU stem separation on AMD cards on Linux (MIGraphX) didn't run on older cards such as the RX 5700 XT (#67).
+- MVSep Mega 53 on a Mac's GPU (Core ML) can take about 28 minutes per segment on an M5 Ultra, where the CPU takes about 2.5 seconds (#68).
+
 ## [Unreleased]
 
 ## [0.20.2] - 2026-11-30

@@ -1,5 +1,5 @@
 title: INTERSECT
-description: Sample slicer instrument plugin (VST3/AU/Standalone) with multi-sample sessions, per-slice locking, and MIDI-triggered slice playback.
+description: Sample slicer instrument plugin (VST3/AU/Standalone) with built-in stem separation, multi-sample sessions, per-slice locking, and MIDI-triggered slice playback.
 
 remote_theme: just-the-docs/just-the-docs
 
