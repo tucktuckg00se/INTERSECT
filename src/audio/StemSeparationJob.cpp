@@ -256,6 +256,35 @@ juce::String describeGpuFailure (const juce::String& modelName, const juce::Stri
     return describeStemGpuFailure (modelName, details);
 }
 
+// AMD's libraries can crash on exit when ONNX Runtime unloads them first (issue #67), so once loaded they
+// stay until the program closes. The AMD runtime only exists on Linux.
+void keepAmdRuntimeLoaded()
+{
+   #if JUCE_LINUX
+    const auto provider = resolveActiveOrtLibraryFile (getDefaultOrtRootFolder())
+                              .getSiblingFile ("libonnxruntime_providers_migraphx.so");
+    if (::dlopen (provider.getFullPathName().toRawUTF8(), RTLD_NOW | RTLD_NOLOAD | RTLD_NODELETE) == nullptr)
+        stemLog ("couldn't keep the AMD runtime loaded: " + provider.getFullPathName());
+   #endif
+}
+
+// The AMD provider takes nothing at all when a model has more than 10 steps it doesn't support, and ONNX
+// Runtime then runs the whole model on the CPU without an error. Stop instead: never a silent CPU run.
+void requireModelOnAmdGpu (const Ort::Session& session)
+{
+    if (getAvailableGpuProviderName() != "MIGraphX")
+        return;
+
+    size_t gpuSteps = 0, cpuSteps = 0;
+    for (const auto& part : session.GetEpGraphAssignmentInfo())
+        (part.GetEpName() == "CPUExecutionProvider" ? cpuSteps : gpuSteps) += part.GetNodes().size();
+
+    stemLog ("AMD runtime took " + juce::String (gpuSteps) + " of " + juce::String (gpuSteps + cpuSteps) + " steps");
+    if (gpuSteps == 0)
+        throw std::runtime_error ("the AMD runtime doesn't support this model file (0 of "
+                                  + std::to_string (cpuSteps) + " steps)");
+}
+
 bool configureExecutionProvider (Ort::SessionOptions& options, StemComputeDevice requestedDevice, juce::String& errorMessage)
 {
     if (requestedDevice == StemComputeDevice::cpu)
@@ -268,11 +297,12 @@ bool configureExecutionProvider (Ort::SessionOptions& options, StemComputeDevice
         return false;
     }
 
+    (void) getOrtEnv();   // providers log while they start, which needs the environment to exist
     try
     {
-        // ORT's generic string-name AppendExecutionProvider only accepts a
-        // small whitelist (DML, QNN, XNNPACK, CoreML, ...). CUDA and MIGraphX
-        // are NOT in that list — they must go through their typed APIs.
+        // ORT's generic string-name AppendExecutionProvider only accepts some
+        // providers (DML, MIGraphX, QNN, XNNPACK, CoreML, ...). CUDA is NOT one
+        // of them: it must go through its typed API.
         if (providerName == "CUDA")
         {
             OrtCUDAProviderOptions cudaOptions;
@@ -281,11 +311,15 @@ bool configureExecutionProvider (Ort::SessionOptions& options, StemComputeDevice
         }
         else if (providerName == "MIGraphX")
         {
-            // A plain C struct with no defaults of its own: every field is set here, or the
-            // provider would read whatever was on the stack (issue #67).
-            OrtMIGraphXProviderOptions migraphxOptions {};
-            migraphxOptions.migraphx_mem_limit = SIZE_MAX;   // no limit, its documented default
-            options.AppendExecutionProvider_MIGraphX (migraphxOptions);
+            // By name, not through OrtMIGraphXProviderOptions: ONNX Runtime 1.24.2 turns that struct's
+            // missing cache folder into the text "" (with the quotes), then fails to save each model it
+            // prepares there, so no model would start (issue #67).
+            options.AppendExecutionProvider ("MIGraphX", { { "device_id", "0" } });
+            // The AMD runtime folds constants itself. ONNX Runtime doing it first would expand Mega 53's
+            // weights past its own 2 GB limit for handing a model over, and the AMD runtime then crashes.
+            options.AddConfigEntry ("optimization.disable_specified_optimizers", "ConstantFolding");
+            options.AddConfigEntry ("session.record_ep_graph_assignment_info", "1");   // for requireModelOnAmdGpu
+            keepAmdRuntimeLoaded();
         }
         else if (providerName == "DML")
         {
@@ -1033,7 +1067,11 @@ void StemSeparationJob::run()
         {
             stemBuffers.clear();
             inferenceError.clear();
+            const double loadStart = juce::Time::getMillisecondCounterHiRes();
             Ort::Session session (getOrtEnv(), modelPathStr.c_str(), options);
+            stemLog ("model ready in " + juce::String ((juce::Time::getMillisecondCounterHiRes() - loadStart) / 1000.0, 1) + " s");
+            if (jobComputeDevice == StemComputeDevice::gpu)
+                requireModelOnAmdGpu (session);
             OrtStemRunner runner (session);
             return runStemInference (runner, inferenceAudio, jobCatalogEntry, jobStemSelection, stemBuffers,
                                      shouldCancel, *this, progress, monitor, inferenceError);

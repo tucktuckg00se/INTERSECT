@@ -29,7 +29,7 @@ Being worked on for upcoming releases; not in a release yet.
 - With Signalsmith, a note without **FORMANT** could keep the formant shift of an earlier note.
 - In a kit with several samples, a slice's **TAIL** or loop **FADE** could run into the sample next to it.
 - With **TAIL** on, a note with a long release that reached the end of the sample jumped back to the end of its slice and played that part again.
-- GPU stem separation on AMD cards on Linux (MIGraphX) started with some of its settings undefined (#67).
+- GPU stem separation on AMD cards on Linux (MIGraphX) couldn't start any model (#67). A model file that the AMD runtime doesn't support now stops with a message; before, it would have run on the CPU without telling you.
 
 ## [0.20.2] - 2026-11-30
 
