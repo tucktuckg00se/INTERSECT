@@ -74,6 +74,9 @@ struct SampleParams
         projects saved before sample parameters were stored per sample. */
     static SampleParams fromLegacyApvts (const juce::AudioProcessorValueTreeState& apvts);
 
+    /** A field's limits in SAMPLE-tab / saved-state units. Empty for non-sample fields. */
+    static juce::Range<float> fieldRange (int field);
+
     /** Reads a field in SAMPLE-tab / saved-state units. Returns 0 for non-sample fields. */
     float getField (int field) const;
 

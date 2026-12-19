@@ -36,9 +36,11 @@ public:
     void push (const Snapshot& snap)
     {
         // When the current state already lives inside the ring (after undo/redo),
-        // keep that state as the undo baseline and drop only the redo tail.
+        // keep that state as the undo baseline and drop only the redo tail. Only the sample-level
+        // settings can have moved since without an undo step: the DAW's automation does that.
         if (current < size)
         {
+            undoStack[(size_t) physicalIndexForLogical (current)].sampleParams = snap.sampleParams;
             size = current + 1;
             current = size;
             return;

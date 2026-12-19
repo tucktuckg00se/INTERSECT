@@ -1,0 +1,580 @@
+defaultBpm | Sample BPM (legacy) | 20 to 999  | half 509.50 | default 120.00 | not automatable
+defaultPitch | Sample Pitch (legacy) | -48 to 48  | half 0.00 | default 0.00 | not automatable
+defaultCentsDetune | Sample Cents Detune (legacy) | -100 to 100  | half 0.00 | default 0.0 | not automatable
+defaultAlgorithm | Sample Algorithm (legacy) | 0 to 2  | half 1.00 | default Repitch | not automatable
+defaultRepitchMode | Sample Repitch Mode (legacy) | 0 to 1  | half 0.50 | default Linear | not automatable
+defaultAttack | Sample Attack (legacy) | 0 to 1000  | half 500.00 | default 5.0 | not automatable
+defaultRelease | Sample Release (legacy) | 0 to 5000  | half 2500.00 | default 20.0 | not automatable
+masterVolume | Master Gain (legacy) | -100 to 24  | half -38.00 | default 0.0 | not automatable
+defaultReverse | Sample Reverse (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultLoop | Sample Loop Mode (legacy) | 0 to 2  | half 1.00 | default Off | not automatable
+defaultStretchEnabled | Sample Stretch (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultMuteGroup | Sample Mute Group (legacy) | 0 to 32  | half 16.00 | default 0 | not automatable
+defaultDecay | Sample Decay (legacy) | 0 to 5000  | half 2500.00 | default 100.0 | not automatable
+defaultSustain | Sample Sustain (legacy) | 0 to 100  | half 50.00 | default 100.0 | not automatable
+defaultReleaseTail | Sample Release Tail (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultOneShot | Sample One Shot (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultTonality | Sample Tonality (legacy) | 0 to 8000  | half 4000.00 | default 0 | not automatable
+defaultFormant | Sample Formant (legacy) | -24 to 24  | half 0.00 | default 0.0 | not automatable
+defaultFormantComp | Sample Formant Comp (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultGrainMode | Sample Grain Mode (legacy) | 0 to 2  | half 1.00 | default Normal | not automatable
+defaultFilterEnabled | Filter Enabled (legacy) | 0 to 1  | half 0.50 | default Off | not automatable
+defaultFilterType | Filter Type (legacy) | 0 to 3  | half 1.50 | default LP | not automatable
+defaultFilterSlope | Filter Slope (legacy) | 0 to 1  | half 0.50 | default 12dB | not automatable
+defaultFilterCutoff | Filter Cutoff (legacy) | 20 to 20000  | half 1000.00 | default 8200 | not automatable
+defaultFilterReso | Filter Resonance (legacy) | 0 to 100  | half 50.00 | default 0.0 | not automatable
+defaultFilterDrive | Filter Drive (legacy) | 0 to 100  | half 50.00 | default 0.0 | not automatable
+defaultFilterAsym | Filter Drive Asymmetry (legacy) | 0 to 100  | half 50.00 | default 0.0 | not automatable
+defaultFilterKeyTrack | Filter Key Track (legacy) | 0 to 100  | half 50.00 | default 0.0 | not automatable
+defaultFilterEnvAttack | Filter Env Attack (legacy) | 0 to 10000  | half 5000.00 | default 0.0 | not automatable
+defaultFilterEnvDecay | Filter Env Decay (legacy) | 0 to 10000  | half 5000.00 | default 0.0 | not automatable
+defaultFilterEnvSustain | Filter Env Sustain (legacy) | 0 to 100  | half 50.00 | default 100.0 | not automatable
+defaultFilterEnvRelease | Filter Env Release (legacy) | 0 to 10000  | half 5000.00 | default 0.0 | not automatable
+defaultFilterEnvAmount | Filter Env Amount (legacy) | -96 to 96  | half 0.00 | default 0.0 | not automatable
+defaultCrossfade | Sample Crossfade (legacy) | 0 to 100  | half 50.00 | default 0 | not automatable
+maxVoices | Max Voices | 1 to 31  | half 16.00 | default 16 | 
+uiScale | UI Scale | 0.5 to 3  | half 1.75 | default 1.00 | 
+sample1_bpm | Sample 1 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample1_pitch | Sample 1 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample1_tune | Sample 1 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample1_stretch | Sample 1 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample1_algorithm | Sample 1 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample1_repitchMode | Sample 1 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample1_tonality | Sample 1 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample1_formant | Sample 1 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample1_formantComp | Sample 1 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample1_grain | Sample 1 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample1_filter | Sample 1 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample1_filterType | Sample 1 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample1_filterSlope | Sample 1 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample1_filterCutoff | Sample 1 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample1_filterReso | Sample 1 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample1_filterDrive | Sample 1 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample1_filterAsym | Sample 1 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample1_filterKey | Sample 1 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample1_filterAmount | Sample 1 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample1_filterAttack | Sample 1 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample1_filterDecay | Sample 1 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample1_filterSustain | Sample 1 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample1_filterRelease | Sample 1 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample1_attack | Sample 1 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample1_decay | Sample 1 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample1_sustain | Sample 1 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample1_release | Sample 1 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample1_tail | Sample 1 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample1_gain | Sample 1 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample1_reverse | Sample 1 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample1_loop | Sample 1 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample1_oneShot | Sample 1 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample1_fade | Sample 1 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample1_muteGroup | Sample 1 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample2_bpm | Sample 2 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample2_pitch | Sample 2 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample2_tune | Sample 2 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample2_stretch | Sample 2 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample2_algorithm | Sample 2 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample2_repitchMode | Sample 2 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample2_tonality | Sample 2 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample2_formant | Sample 2 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample2_formantComp | Sample 2 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample2_grain | Sample 2 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample2_filter | Sample 2 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample2_filterType | Sample 2 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample2_filterSlope | Sample 2 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample2_filterCutoff | Sample 2 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample2_filterReso | Sample 2 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample2_filterDrive | Sample 2 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample2_filterAsym | Sample 2 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample2_filterKey | Sample 2 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample2_filterAmount | Sample 2 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample2_filterAttack | Sample 2 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample2_filterDecay | Sample 2 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample2_filterSustain | Sample 2 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample2_filterRelease | Sample 2 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample2_attack | Sample 2 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample2_decay | Sample 2 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample2_sustain | Sample 2 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample2_release | Sample 2 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample2_tail | Sample 2 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample2_gain | Sample 2 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample2_reverse | Sample 2 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample2_loop | Sample 2 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample2_oneShot | Sample 2 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample2_fade | Sample 2 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample2_muteGroup | Sample 2 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample3_bpm | Sample 3 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample3_pitch | Sample 3 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample3_tune | Sample 3 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample3_stretch | Sample 3 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample3_algorithm | Sample 3 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample3_repitchMode | Sample 3 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample3_tonality | Sample 3 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample3_formant | Sample 3 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample3_formantComp | Sample 3 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample3_grain | Sample 3 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample3_filter | Sample 3 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample3_filterType | Sample 3 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample3_filterSlope | Sample 3 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample3_filterCutoff | Sample 3 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample3_filterReso | Sample 3 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample3_filterDrive | Sample 3 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample3_filterAsym | Sample 3 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample3_filterKey | Sample 3 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample3_filterAmount | Sample 3 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample3_filterAttack | Sample 3 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample3_filterDecay | Sample 3 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample3_filterSustain | Sample 3 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample3_filterRelease | Sample 3 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample3_attack | Sample 3 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample3_decay | Sample 3 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample3_sustain | Sample 3 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample3_release | Sample 3 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample3_tail | Sample 3 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample3_gain | Sample 3 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample3_reverse | Sample 3 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample3_loop | Sample 3 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample3_oneShot | Sample 3 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample3_fade | Sample 3 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample3_muteGroup | Sample 3 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample4_bpm | Sample 4 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample4_pitch | Sample 4 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample4_tune | Sample 4 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample4_stretch | Sample 4 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample4_algorithm | Sample 4 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample4_repitchMode | Sample 4 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample4_tonality | Sample 4 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample4_formant | Sample 4 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample4_formantComp | Sample 4 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample4_grain | Sample 4 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample4_filter | Sample 4 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample4_filterType | Sample 4 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample4_filterSlope | Sample 4 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample4_filterCutoff | Sample 4 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample4_filterReso | Sample 4 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample4_filterDrive | Sample 4 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample4_filterAsym | Sample 4 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample4_filterKey | Sample 4 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample4_filterAmount | Sample 4 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample4_filterAttack | Sample 4 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample4_filterDecay | Sample 4 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample4_filterSustain | Sample 4 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample4_filterRelease | Sample 4 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample4_attack | Sample 4 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample4_decay | Sample 4 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample4_sustain | Sample 4 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample4_release | Sample 4 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample4_tail | Sample 4 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample4_gain | Sample 4 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample4_reverse | Sample 4 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample4_loop | Sample 4 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample4_oneShot | Sample 4 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample4_fade | Sample 4 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample4_muteGroup | Sample 4 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample5_bpm | Sample 5 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample5_pitch | Sample 5 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample5_tune | Sample 5 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample5_stretch | Sample 5 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample5_algorithm | Sample 5 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample5_repitchMode | Sample 5 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample5_tonality | Sample 5 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample5_formant | Sample 5 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample5_formantComp | Sample 5 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample5_grain | Sample 5 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample5_filter | Sample 5 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample5_filterType | Sample 5 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample5_filterSlope | Sample 5 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample5_filterCutoff | Sample 5 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample5_filterReso | Sample 5 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample5_filterDrive | Sample 5 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample5_filterAsym | Sample 5 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample5_filterKey | Sample 5 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample5_filterAmount | Sample 5 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample5_filterAttack | Sample 5 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample5_filterDecay | Sample 5 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample5_filterSustain | Sample 5 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample5_filterRelease | Sample 5 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample5_attack | Sample 5 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample5_decay | Sample 5 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample5_sustain | Sample 5 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample5_release | Sample 5 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample5_tail | Sample 5 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample5_gain | Sample 5 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample5_reverse | Sample 5 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample5_loop | Sample 5 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample5_oneShot | Sample 5 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample5_fade | Sample 5 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample5_muteGroup | Sample 5 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample6_bpm | Sample 6 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample6_pitch | Sample 6 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample6_tune | Sample 6 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample6_stretch | Sample 6 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample6_algorithm | Sample 6 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample6_repitchMode | Sample 6 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample6_tonality | Sample 6 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample6_formant | Sample 6 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample6_formantComp | Sample 6 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample6_grain | Sample 6 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample6_filter | Sample 6 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample6_filterType | Sample 6 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample6_filterSlope | Sample 6 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample6_filterCutoff | Sample 6 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample6_filterReso | Sample 6 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample6_filterDrive | Sample 6 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample6_filterAsym | Sample 6 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample6_filterKey | Sample 6 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample6_filterAmount | Sample 6 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample6_filterAttack | Sample 6 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample6_filterDecay | Sample 6 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample6_filterSustain | Sample 6 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample6_filterRelease | Sample 6 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample6_attack | Sample 6 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample6_decay | Sample 6 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample6_sustain | Sample 6 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample6_release | Sample 6 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample6_tail | Sample 6 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample6_gain | Sample 6 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample6_reverse | Sample 6 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample6_loop | Sample 6 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample6_oneShot | Sample 6 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample6_fade | Sample 6 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample6_muteGroup | Sample 6 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample7_bpm | Sample 7 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample7_pitch | Sample 7 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample7_tune | Sample 7 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample7_stretch | Sample 7 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample7_algorithm | Sample 7 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample7_repitchMode | Sample 7 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample7_tonality | Sample 7 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample7_formant | Sample 7 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample7_formantComp | Sample 7 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample7_grain | Sample 7 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample7_filter | Sample 7 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample7_filterType | Sample 7 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample7_filterSlope | Sample 7 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample7_filterCutoff | Sample 7 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample7_filterReso | Sample 7 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample7_filterDrive | Sample 7 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample7_filterAsym | Sample 7 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample7_filterKey | Sample 7 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample7_filterAmount | Sample 7 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample7_filterAttack | Sample 7 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample7_filterDecay | Sample 7 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample7_filterSustain | Sample 7 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample7_filterRelease | Sample 7 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample7_attack | Sample 7 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample7_decay | Sample 7 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample7_sustain | Sample 7 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample7_release | Sample 7 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample7_tail | Sample 7 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample7_gain | Sample 7 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample7_reverse | Sample 7 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample7_loop | Sample 7 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample7_oneShot | Sample 7 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample7_fade | Sample 7 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample7_muteGroup | Sample 7 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample8_bpm | Sample 8 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample8_pitch | Sample 8 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample8_tune | Sample 8 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample8_stretch | Sample 8 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample8_algorithm | Sample 8 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample8_repitchMode | Sample 8 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample8_tonality | Sample 8 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample8_formant | Sample 8 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample8_formantComp | Sample 8 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample8_grain | Sample 8 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample8_filter | Sample 8 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample8_filterType | Sample 8 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample8_filterSlope | Sample 8 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample8_filterCutoff | Sample 8 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample8_filterReso | Sample 8 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample8_filterDrive | Sample 8 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample8_filterAsym | Sample 8 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample8_filterKey | Sample 8 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample8_filterAmount | Sample 8 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample8_filterAttack | Sample 8 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample8_filterDecay | Sample 8 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample8_filterSustain | Sample 8 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample8_filterRelease | Sample 8 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample8_attack | Sample 8 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample8_decay | Sample 8 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample8_sustain | Sample 8 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample8_release | Sample 8 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample8_tail | Sample 8 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample8_gain | Sample 8 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample8_reverse | Sample 8 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample8_loop | Sample 8 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample8_oneShot | Sample 8 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample8_fade | Sample 8 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample8_muteGroup | Sample 8 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample9_bpm | Sample 9 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample9_pitch | Sample 9 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample9_tune | Sample 9 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample9_stretch | Sample 9 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample9_algorithm | Sample 9 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample9_repitchMode | Sample 9 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample9_tonality | Sample 9 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample9_formant | Sample 9 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample9_formantComp | Sample 9 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample9_grain | Sample 9 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample9_filter | Sample 9 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample9_filterType | Sample 9 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample9_filterSlope | Sample 9 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample9_filterCutoff | Sample 9 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample9_filterReso | Sample 9 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample9_filterDrive | Sample 9 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample9_filterAsym | Sample 9 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample9_filterKey | Sample 9 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample9_filterAmount | Sample 9 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample9_filterAttack | Sample 9 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample9_filterDecay | Sample 9 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample9_filterSustain | Sample 9 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample9_filterRelease | Sample 9 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample9_attack | Sample 9 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample9_decay | Sample 9 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample9_sustain | Sample 9 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample9_release | Sample 9 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample9_tail | Sample 9 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample9_gain | Sample 9 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample9_reverse | Sample 9 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample9_loop | Sample 9 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample9_oneShot | Sample 9 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample9_fade | Sample 9 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample9_muteGroup | Sample 9 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample10_bpm | Sample 10 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample10_pitch | Sample 10 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample10_tune | Sample 10 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample10_stretch | Sample 10 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample10_algorithm | Sample 10 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample10_repitchMode | Sample 10 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample10_tonality | Sample 10 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample10_formant | Sample 10 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample10_formantComp | Sample 10 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample10_grain | Sample 10 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample10_filter | Sample 10 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample10_filterType | Sample 10 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample10_filterSlope | Sample 10 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample10_filterCutoff | Sample 10 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample10_filterReso | Sample 10 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample10_filterDrive | Sample 10 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample10_filterAsym | Sample 10 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample10_filterKey | Sample 10 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample10_filterAmount | Sample 10 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample10_filterAttack | Sample 10 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample10_filterDecay | Sample 10 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample10_filterSustain | Sample 10 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample10_filterRelease | Sample 10 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample10_attack | Sample 10 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample10_decay | Sample 10 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample10_sustain | Sample 10 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample10_release | Sample 10 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample10_tail | Sample 10 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample10_gain | Sample 10 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample10_reverse | Sample 10 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample10_loop | Sample 10 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample10_oneShot | Sample 10 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample10_fade | Sample 10 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample10_muteGroup | Sample 10 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample11_bpm | Sample 11 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample11_pitch | Sample 11 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample11_tune | Sample 11 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample11_stretch | Sample 11 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample11_algorithm | Sample 11 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample11_repitchMode | Sample 11 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample11_tonality | Sample 11 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample11_formant | Sample 11 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample11_formantComp | Sample 11 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample11_grain | Sample 11 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample11_filter | Sample 11 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample11_filterType | Sample 11 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample11_filterSlope | Sample 11 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample11_filterCutoff | Sample 11 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample11_filterReso | Sample 11 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample11_filterDrive | Sample 11 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample11_filterAsym | Sample 11 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample11_filterKey | Sample 11 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample11_filterAmount | Sample 11 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample11_filterAttack | Sample 11 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample11_filterDecay | Sample 11 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample11_filterSustain | Sample 11 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample11_filterRelease | Sample 11 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample11_attack | Sample 11 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample11_decay | Sample 11 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample11_sustain | Sample 11 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample11_release | Sample 11 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample11_tail | Sample 11 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample11_gain | Sample 11 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample11_reverse | Sample 11 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample11_loop | Sample 11 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample11_oneShot | Sample 11 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample11_fade | Sample 11 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample11_muteGroup | Sample 11 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample12_bpm | Sample 12 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample12_pitch | Sample 12 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample12_tune | Sample 12 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample12_stretch | Sample 12 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample12_algorithm | Sample 12 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample12_repitchMode | Sample 12 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample12_tonality | Sample 12 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample12_formant | Sample 12 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample12_formantComp | Sample 12 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample12_grain | Sample 12 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample12_filter | Sample 12 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample12_filterType | Sample 12 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample12_filterSlope | Sample 12 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample12_filterCutoff | Sample 12 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample12_filterReso | Sample 12 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample12_filterDrive | Sample 12 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample12_filterAsym | Sample 12 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample12_filterKey | Sample 12 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample12_filterAmount | Sample 12 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample12_filterAttack | Sample 12 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample12_filterDecay | Sample 12 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample12_filterSustain | Sample 12 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample12_filterRelease | Sample 12 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample12_attack | Sample 12 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample12_decay | Sample 12 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample12_sustain | Sample 12 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample12_release | Sample 12 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample12_tail | Sample 12 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample12_gain | Sample 12 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample12_reverse | Sample 12 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample12_loop | Sample 12 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample12_oneShot | Sample 12 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample12_fade | Sample 12 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample12_muteGroup | Sample 12 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample13_bpm | Sample 13 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample13_pitch | Sample 13 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample13_tune | Sample 13 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample13_stretch | Sample 13 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample13_algorithm | Sample 13 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample13_repitchMode | Sample 13 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample13_tonality | Sample 13 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample13_formant | Sample 13 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample13_formantComp | Sample 13 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample13_grain | Sample 13 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample13_filter | Sample 13 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample13_filterType | Sample 13 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample13_filterSlope | Sample 13 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample13_filterCutoff | Sample 13 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample13_filterReso | Sample 13 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample13_filterDrive | Sample 13 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample13_filterAsym | Sample 13 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample13_filterKey | Sample 13 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample13_filterAmount | Sample 13 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample13_filterAttack | Sample 13 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample13_filterDecay | Sample 13 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample13_filterSustain | Sample 13 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample13_filterRelease | Sample 13 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample13_attack | Sample 13 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample13_decay | Sample 13 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample13_sustain | Sample 13 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample13_release | Sample 13 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample13_tail | Sample 13 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample13_gain | Sample 13 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample13_reverse | Sample 13 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample13_loop | Sample 13 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample13_oneShot | Sample 13 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample13_fade | Sample 13 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample13_muteGroup | Sample 13 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample14_bpm | Sample 14 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample14_pitch | Sample 14 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample14_tune | Sample 14 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample14_stretch | Sample 14 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample14_algorithm | Sample 14 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample14_repitchMode | Sample 14 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample14_tonality | Sample 14 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample14_formant | Sample 14 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample14_formantComp | Sample 14 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample14_grain | Sample 14 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample14_filter | Sample 14 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample14_filterType | Sample 14 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample14_filterSlope | Sample 14 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample14_filterCutoff | Sample 14 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample14_filterReso | Sample 14 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample14_filterDrive | Sample 14 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample14_filterAsym | Sample 14 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample14_filterKey | Sample 14 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample14_filterAmount | Sample 14 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample14_filterAttack | Sample 14 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample14_filterDecay | Sample 14 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample14_filterSustain | Sample 14 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample14_filterRelease | Sample 14 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample14_attack | Sample 14 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample14_decay | Sample 14 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample14_sustain | Sample 14 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample14_release | Sample 14 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample14_tail | Sample 14 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample14_gain | Sample 14 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample14_reverse | Sample 14 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample14_loop | Sample 14 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample14_oneShot | Sample 14 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample14_fade | Sample 14 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample14_muteGroup | Sample 14 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample15_bpm | Sample 15 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample15_pitch | Sample 15 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample15_tune | Sample 15 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample15_stretch | Sample 15 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample15_algorithm | Sample 15 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample15_repitchMode | Sample 15 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample15_tonality | Sample 15 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample15_formant | Sample 15 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample15_formantComp | Sample 15 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample15_grain | Sample 15 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample15_filter | Sample 15 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample15_filterType | Sample 15 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample15_filterSlope | Sample 15 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample15_filterCutoff | Sample 15 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample15_filterReso | Sample 15 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample15_filterDrive | Sample 15 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample15_filterAsym | Sample 15 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample15_filterKey | Sample 15 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample15_filterAmount | Sample 15 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample15_filterAttack | Sample 15 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample15_filterDecay | Sample 15 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample15_filterSustain | Sample 15 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample15_filterRelease | Sample 15 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample15_attack | Sample 15 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample15_decay | Sample 15 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample15_sustain | Sample 15 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample15_release | Sample 15 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample15_tail | Sample 15 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample15_gain | Sample 15 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample15_reverse | Sample 15 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample15_loop | Sample 15 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample15_oneShot | Sample 15 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample15_fade | Sample 15 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample15_muteGroup | Sample 15 Mute Group | 0 to 32  | half 16.00 | default 0 | 
+sample16_bpm | Sample 16 BPM | 20 to 999 BPM | half 509.50 | default 120.00 | 
+sample16_pitch | Sample 16 Pitch | -48 to 48 st | half 0.00 | default 0.00 | 
+sample16_tune | Sample 16 Tune | -100 to 100 ct | half 0.00 | default 0.00 | 
+sample16_stretch | Sample 16 Stretch | 0 to 1  | half 0.50 | default Off | Off/On
+sample16_algorithm | Sample 16 Algorithm | 0 to 2  | half 1.00 | default Repitch | Repitch/Signalsmith/Bungee
+sample16_repitchMode | Sample 16 Repitch Mode | 0 to 2  | half 1.00 | default Linear | Linear/Cubic/Sinc
+sample16_tonality | Sample 16 Tonality | 0 to 8000 Hz | half 4000.00 | default 0.00 | 
+sample16_formant | Sample 16 Formant | -24 to 24 st | half 0.00 | default 0.00 | 
+sample16_formantComp | Sample 16 Formant Comp | 0 to 1  | half 0.50 | default Off | Off/On
+sample16_grain | Sample 16 Grain | 0 to 2  | half 1.00 | default Normal | Fast/Normal/Smooth
+sample16_filter | Sample 16 Filter | 0 to 1  | half 0.50 | default Off | Off/On
+sample16_filterType | Sample 16 Filter Type | 0 to 3  | half 1.50 | default LP | LP/HP/BP/NT
+sample16_filterSlope | Sample 16 Filter Slope | 0 to 1  | half 0.50 | default 12 dB | 12 dB/24 dB
+sample16_filterCutoff | Sample 16 Filter Cutoff | 20 to 20000 Hz | half 1000.00 | default 8200.00 | 
+sample16_filterReso | Sample 16 Filter Reso | 0 to 100 % | half 50.00 | default 0.00 | 
+sample16_filterDrive | Sample 16 Filter Drive | 0 to 100 % | half 50.00 | default 0.00 | 
+sample16_filterAsym | Sample 16 Filter Asym | 0 to 100 % | half 50.00 | default 0.00 | 
+sample16_filterKey | Sample 16 Filter Key | 0 to 100 % | half 50.00 | default 0.00 | 
+sample16_filterAmount | Sample 16 Filter Amount | -96 to 96 st | half 0.00 | default 0.00 | 
+sample16_filterAttack | Sample 16 Filter Attack | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample16_filterDecay | Sample 16 Filter Decay | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample16_filterSustain | Sample 16 Filter Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample16_filterRelease | Sample 16 Filter Release | 0 to 10000 ms | half 1000.00 | default 0.00 | 
+sample16_attack | Sample 16 Attack | 0 to 1000 ms | half 100.00 | default 5.00 | 
+sample16_decay | Sample 16 Decay | 0 to 5000 ms | half 500.00 | default 100.00 | 
+sample16_sustain | Sample 16 Sustain | 0 to 100 % | half 50.00 | default 100.00 | 
+sample16_release | Sample 16 Release | 0 to 5000 ms | half 500.00 | default 20.00 | 
+sample16_tail | Sample 16 Tail | 0 to 2  | half 1.00 | default Off | Off/On/End
+sample16_gain | Sample 16 Gain | -100 to 24 dB | half -12.00 | default 0.00 | 
+sample16_reverse | Sample 16 Reverse | 0 to 1  | half 0.50 | default Off | Off/On
+sample16_loop | Sample 16 Loop | 0 to 2  | half 1.00 | default Off | Off/Loop/Ping-Pong
+sample16_oneShot | Sample 16 One Shot | 0 to 1  | half 0.50 | default Off | Off/On
+sample16_fade | Sample 16 Fade | 0 to 100 % | half 50.00 | default 0.00 | 
+sample16_muteGroup | Sample 16 Mute Group | 0 to 32  | half 16.00 | default 0 | 

@@ -51,5 +51,6 @@ struct ParamFieldIds
         FieldHighNote,
         FieldSliceRootNote,
         FieldMemberMask,     // slice only: the members a group slice plays (sets kLockMembers)
+        FieldAutomationNumber,   // saved with a sample's settings, not one of them (SampleParamTable)
     };
 };

@@ -80,7 +80,7 @@ Filter notes:
 - Use `KEY` when you want higher MIDI notes to sound brighter and lower notes darker. In slice range mode, the filter tracks from that slice's `ROOT` note.
 - Use positive `AMT` for a classic opening filter envelope and negative `AMT` for an inverted sweep.
 - `AMT` is in semitones because it controls octave-style movement of cutoff. `+12 st` doubles the cutoff, `-12 st` halves it.
-- Filter settings resolve at note-on, so changing cutoff while a note is already playing affects the next note rather than re-tuning the current voice.
+- On the `SAMPLE` tab, `CUT`, `RESO`, `DRIVE`, `ASYM` and `AMT` move notes that are already playing, and so do `PITCH`, `TUNE` and `GAIN`. Everything else applies from the next note.
 
 ### Amp module
 
@@ -103,7 +103,7 @@ Filter notes:
 
 ## Plugin-level controls
 
-These apply to the whole plugin, not to one sample, and are exposed as APVTS parameters for DAW automation. See the [Parameter reference]({{ site.baseurl }}{% link parameter-reference.md %}) for the full list.
+These apply to the whole plugin, not to one sample. Your DAW can automate them, and [each sample's settings]({{ site.baseurl }}{% link workflow-basics.md %}#automate-a-sample-from-your-daw) too. See the [Parameter reference]({{ site.baseurl }}{% link parameter-reference.md %}) for the full list.
 
 | Parameter | Function | Range / values |
 | --- | --- | --- |

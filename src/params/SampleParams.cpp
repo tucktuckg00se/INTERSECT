@@ -78,6 +78,12 @@ const std::array<int, SampleParams::kNumFields>& SampleParams::fieldIds()
     return ids;
 }
 
+juce::Range<float> SampleParams::fieldRange (int field)
+{
+    const auto* spec = findSpec (field);
+    return spec != nullptr ? juce::Range<float> (spec->minValue, spec->maxValue) : juce::Range<float>();
+}
+
 SampleParams SampleParams::fromLegacyApvts (const juce::AudioProcessorValueTreeState& apvts)
 {
     SampleParams params;

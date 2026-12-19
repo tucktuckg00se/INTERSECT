@@ -78,6 +78,7 @@ struct PreviewStretchParams
 };
 
 struct GroupMix;
+struct SampleParamTable;
 
 class VoicePool
 {
@@ -99,6 +100,9 @@ public:
     void releaseAll();                  // CC 123 — 50ms fade on all active voices
     void killAll();                     // CC 120 — 5ms hard kill on all active voices
     void muteGroup (int group, int exceptVoice);
+
+    /** Audio thread, once per block: sounding notes take over what changed in their sample's settings. */
+    void followSampleParams (const SampleParamTable& table, int blockSamples) noexcept;
 
     void processSample (const SampleData& sample, double sampleRate,
                         float& outL, float& outR);

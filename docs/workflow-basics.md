@@ -97,9 +97,9 @@ Available in both `SAMPLE` and `SLICE` scope.
 
 ## Filter
 
-The filter is **per-voice** and resolves its settings at **note-on**. Three implications:
+The filter is **per-voice**:
 
-- Live cutoff edits affect the next triggered note, not the currently sounding voice. Automate via note-on events, not mid-note CC sweeps.
+- On the `SAMPLE` tab, `CUT`, `RESO`, `DRIVE`, `ASYM` and `AMT` also move notes that are already playing. `ON`, `TYPE`, `SLOPE`, `KEY` and the envelope apply from the next note, and so does everything you change on the `SLICE` tab.
 - Different slices can have wildly different filter settings without affecting each other.
 - The filter envelope is independent from the amp envelope; you can have a fast amp attack with a slow filter sweep.
 
@@ -108,6 +108,19 @@ A few notable parameters:
 - **`AMT` is in semitones**, not Hz. `+12 st` means the envelope can push cutoff up by one octave; `-12 st` halves it. This stays consistent across base cutoff values.
 - **`KEY` is a percentage** of note tracking. `100%` means cutoff fully follows pitch; `50%` is the conventional "track halfway"; `0%` ignores pitch. In slice range mode, tracking uses the slice's `ROOT` note.
 - **`DRIVE` is pre-filter saturation** — it adds harmonics before the filter, so it has tonal character beyond simple gain. **`ASYM`** biases the waveshaper toward even harmonics for a warmer, tube-like tone. When `ASYM > 0`, a one-pole DC blocker engages automatically.
+
+## Automate a sample from your DAW
+
+Your DAW lists `Sample 1` to `Sample 16`, each with the `TIME/PITCH`, `FILTER`, `AMP` and `PLAYBACK` settings of its `SAMPLE` tab. Automation always moves that one sample, whichever one is selected in INTERSECT.
+
+- **Which number is which?** Select a sample and look at the bottom row of the `SAMPLE` tab: `DAW: Sample 3`. It's also in the name of the parameter your DAW shows when you turn a knob.
+- **Numbers stick.** A sample keeps its number when you reorder the kit, undo, or reopen the project. A new sample takes the lowest free one. A group has one number for all of its samples. From the 17th sample on, samples work as usual but can't be automated.
+- **Held notes follow** `GAIN`, `PITCH`, `TUNE`, `CUT`, `RESO`, `DRIVE`, `ASYM` and `AMT`. The rest is read when a note starts.
+- **Slices with their own value keep it**, so they ignore automation of that setting.
+- **Recording works**: arm a track or a parameter in your DAW and turn the knob on the `SAMPLE` tab.
+- Automation doesn't fill the undo history, and `UNDO` leaves alone what automation is moving.
+
+`OUT` and the `SLICE` tab aren't in the list.
 
 ## Playback
 

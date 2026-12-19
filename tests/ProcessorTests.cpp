@@ -7,6 +7,8 @@
 
 #include "ProcessorTestHost.h"
 #include "SampleToolTests.h"
+#include "AutomationTests.h"
+#include "ProcessorBench.h"
 #include "audio/SliceEdits.h"
 #include "state/SessionState.h"
 #include "ui/TimelineMap.h"
@@ -1527,6 +1529,17 @@ int main (int argc, char* argv[])
         run ("a group follows its OUT", SampleToolTests::groupFollowsTheSampleOut);
         run ("slice whole sample", SampleToolTests::sliceWholeSampleAddsOne);
         run ("OUT and TAIL are saved", SampleToolTests::outAndTailAreSaved);
+        run ("the DAW's parameter list stays the same", AutomationTests::parameterListIsPinned);
+        run ("automation numbers stick", AutomationTests::numbersStick);
+        run ("a group has one automation number", AutomationTests::groupsHaveOneNumber);
+        run ("the DAW moves the right sample", AutomationTests::hostMovesTheRightSample);
+        run ("a knob tells the DAW", AutomationTests::knobTellsTheHost);
+        run ("undo and the DAW", AutomationTests::undoAndTheHost);
+        run ("the DAW sees a restored project's values", AutomationTests::restoreShowsItsValues);
+        run ("a save has what the DAW set last", AutomationTests::saveHasTheLastValues);
+        run ("held notes follow their sample", AutomationTests::heldNotesFollow);
+        run ("held notes move without clicks", AutomationTests::heldNotesDoNotClick);
+        run ("undo after adding a file keeps groups", AutomationTests::undoOfAddKeepsGroups);
     }
     else if (group == "stress")
     {
@@ -1534,9 +1547,13 @@ int main (int argc, char* argv[])
         run ("save while editing", saveWhileEditing);
         run ("group edits while notes play", groupEditsWhilePlaying);
     }
+    else if (group == "bench")
+    {
+        run ("bench", ProcessorBench::run);
+    }
     else
     {
-        std::cerr << "unknown test group: " << group << " (state, stress)\n";
+        std::cerr << "unknown test group: " << group << " (state, stress, bench)\n";
         return 2;
     }
 

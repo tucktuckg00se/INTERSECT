@@ -53,8 +53,10 @@ Two common causes:
 ### Bungee playback sounds metallic
 Bungee is a granular engine. For sustained, tonal material, set `GRAIN` to `Smooth`. `Fast` is best for transient/percussive material.
 
-### Changing the filter cutoff while a note is held doesn't change the sound
-Filter parameters resolve at note-on, so live cutoff edits only affect the next note triggered. This is by design — automate via your DAW's note-on events instead of mid-note CC sweeps.
+### Turning a knob, or automation, doesn't change a note that's already playing
+- The slice may have its own value for that setting (its `SLICE` tab shows it in orange). It ignores the `SAMPLE` tab and automation.
+- Only some settings move held notes: `GAIN`, `PITCH`, `TUNE` and the filter's `CUT`, `RESO`, `DRIVE`, `ASYM` and `AMT`. The rest apply from the next note. See [Automate a sample]({{ site.baseurl }}{% link workflow-basics.md %}#automate-a-sample-from-your-daw).
+- With `Repitch` and `STRETCH` on, the speed comes from the tempo, so `PITCH` and `TUNE` do nothing.
 
 ### Notes don't stop when the host stops transport
 INTERSECT responds to `All Notes Off` (CC 123) and `All Sound Off` (CC 120). Some hosts don't send these on stop. If you hit this, the `PANIC` button is the manual equivalent.

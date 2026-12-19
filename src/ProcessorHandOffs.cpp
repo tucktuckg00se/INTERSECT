@@ -1,5 +1,6 @@
-// What the audio thread leaves to the message thread (G2 in CLAUDE.md): freeing objects, starting
-// loads and making stretch engines, from the processor's 20 Hz timer.
+// What the audio thread and the message thread hand each other (G2 in CLAUDE.md). The processor's
+// 20 Hz timer frees objects, starts loads, makes stretch engines and tells the DAW about changed
+// settings; the audio thread takes in the DAW's automation at the start of each block.
 
 #include "PluginProcessor.h"
 
@@ -8,6 +9,11 @@ void IntersectProcessor::timerCallback()
     retiredObjects.clear();
     startRequestedLoads();
     makeStretchEngines();
+    if (hostStateChanged.exchange (false, std::memory_order_acq_rel))
+        updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+    if (sampleAutomation.tick (juce::Time::getMillisecondCounter(),
+                               juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown()))
+        uiSnapshotDirty.store (true, std::memory_order_release);   // compares once more after a knob move
 
     // Noticing a finished stem separation here (not in processBlock) keeps the audio thread from
     // posting a message for it, and handles it even when no audio is running.
@@ -86,4 +92,37 @@ void IntersectProcessor::makeStretchEngines()
         makeFor ((slice.lockMask & kLockAlgorithm) != 0 ? slice.algorithm : params.algorithm,
                  (slice.lockMask & kLockGrainMode) != 0 ? slice.grainMode : params.grainMode);
     }
+}
+
+void IntersectProcessor::assignAutomationNumbers()
+{
+    sampleParams.assignAutomationNumbers ([this] (int sampleId)
+    {
+        const auto* group = sampleGroups.groupWith (sampleId);
+        return group != nullptr && group->anchorId() != sampleId;
+    });
+}
+
+void IntersectProcessor::takeHostAutomation (int blockSamples)
+{
+    if (uiSnapshotDirty.load (std::memory_order_acquire))   // the kit may have changed
+        assignAutomationNumbers();
+    if (sampleAutomation.applyHostChanges (sampleParams))
+        automationToShow = true;
+    voicePool.followSampleParams (sampleParams, blockSamples);
+}
+
+void IntersectProcessor::publishUiIfNeeded (int blockSamples)
+{
+    // Automation can move something every block; the editor repaints 30 times a second.
+    samplesSinceAutomationShown = juce::jmin (samplesSinceAutomationShown + blockSamples, (int) currentSampleRate);
+    const bool showAutomation = automationToShow && samplesSinceAutomationShown * 30 >= (int) currentSampleRate;
+    if (! uiSnapshotDirty.exchange (false, std::memory_order_acq_rel) && ! showAutomation)
+        return;
+
+    assignAutomationNumbers();   // commands and loads in this block may have changed the kit
+    sampleAutomation.noteEngineChanges (sampleParams);
+    publishUiSliceSnapshot();
+    automationToShow = false;
+    samplesSinceAutomationShown = 0;
 }

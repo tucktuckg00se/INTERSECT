@@ -5,6 +5,7 @@
 #include "Constants.h"
 #include "PresetFile.h"
 #include "ProcessorInternal.h"
+#include "audio/VoiceSettings.h"
 #include "audio/GrainEngine.h"
 #include "audio/AudioAnalysis.h"
 #include "audio/SliceEdits.h"
@@ -87,55 +88,6 @@ constexpr int kMidiEditStepsPerView   = 192;
 constexpr float kMidiEditZoomClampMax = 16384.0f;
 constexpr double kMidiEditZoomStepsPerOctave = 6.0;
 constexpr double kMidiEditGestureIdleSeconds = 0.3;
-
-VoiceStartParams makeVoiceStartParams (const SampleParams& sampleLevel,
-                                       int rootNote,
-                                       int note,
-                                       float velocity,
-                                       float dawBpm)
-{
-    VoiceStartParams params;
-    params.note = note;
-    params.velocity = velocity;
-    params.sampleBpm = sampleLevel.bpm;
-    params.samplePitch = sampleLevel.pitchSemitones;
-    params.sampleAlgorithm = sampleLevel.algorithm;
-    params.sampleRepitchMode = sampleLevel.repitchMode;
-    params.sampleAttackSec = sampleLevel.attackSec;
-    params.sampleDecaySec = sampleLevel.decaySec;
-    params.sampleSustain = sampleLevel.sustain;
-    params.sampleReleaseSec = sampleLevel.releaseSec;
-    params.sampleMuteGroup = sampleLevel.muteGroup;
-    params.sampleStretch = sampleLevel.stretchEnabled;
-    params.dawBpm = dawBpm;
-    params.sampleTonality = sampleLevel.tonalityHz;
-    params.sampleFormant = sampleLevel.formantSemitones;
-    params.sampleFormantComp = sampleLevel.formantComp;
-    params.sampleGrainMode = sampleLevel.grainMode;
-    params.sampleVolume = sampleLevel.volumeDb;
-    params.sampleTailMode = sampleLevel.tailMode;
-    params.sampleReverse = sampleLevel.reverse;
-    params.sampleLoopMode = sampleLevel.loopMode;
-    params.sampleOneShot = sampleLevel.oneShot;
-    params.sampleCentsDetune = sampleLevel.centsDetune;
-    params.sampleFilterEnabled = sampleLevel.filterEnabled;
-    params.sampleFilterType = sampleLevel.filterType;
-    params.sampleFilterSlope = sampleLevel.filterSlope;
-    params.sampleFilterCutoff = sampleLevel.filterCutoffHz;
-    params.sampleFilterReso = sampleLevel.filterReso;
-    params.sampleFilterDrive = sampleLevel.filterDrive;
-    params.sampleFilterAsym = sampleLevel.filterAsym;
-    params.sampleFilterKeyTrack = sampleLevel.filterKeyTrack;
-    params.sampleFilterEnvAttackSec = sampleLevel.filterEnvAttackSec;
-    params.sampleFilterEnvDecaySec = sampleLevel.filterEnvDecaySec;
-    params.sampleFilterEnvSustain = sampleLevel.filterEnvSustain;
-    params.sampleFilterEnvReleaseSec = sampleLevel.filterEnvReleaseSec;
-    params.sampleFilterEnvAmount = sampleLevel.filterEnvAmount;
-    params.sampleCrossfadePct = sampleLevel.crossfadePct;
-    params.sampleOutputBus = sampleLevel.outputBus;
-    params.rootNote = rootNote;
-    return params;
-}
 } // namespace
 
 IntersectProcessor::IntersectProcessor()
@@ -532,10 +484,15 @@ bool IntersectProcessor::enqueueUiUndoSnapshot()
     snap.selectedSlice = ui.selectedSlice;
     snap.rootNote = ui.rootNote;
     snap.params = captureParamUndoState();
+    snap.sampleGroups = ui.sampleGroups;
     // Message thread: take the sample-level params from the published UI snapshot, not the
     // audio-thread table.
     for (int i = 0; i < ui.numSessionSamples; ++i)
-        snap.sampleParams.set (ui.sessionSamples[(size_t) i].sampleId, ui.sessionSamples[(size_t) i].params);
+    {
+        const auto& sample = ui.sessionSamples[(size_t) i];
+        snap.sampleParams.set (sample.sampleId, sample.params);
+        snap.sampleParams.setAutomationNumber (sample.sampleId, sample.automationNumber);
+    }
     snap.midiSelectsSlice = midiSelectsSlice.load (std::memory_order_relaxed);
     snap.snapToZeroCrossing = snapToZeroCrossing.load (std::memory_order_relaxed);
 
@@ -1494,6 +1451,7 @@ void IntersectProcessor::publishUiSliceSnapshot()
             uiSample.numFrames = sample.numFrames;
             uiSample.fileName.assign (sample.fileName);
             uiSample.params = paramsForSample (sample.sampleId);
+            uiSample.automationNumber = sampleParams.automationNumberOf (sample.sampleId);
             uiSample.stemName.assignAscii ("");
             uiSample.stemParentId = -1;
             for (int m = 0; m < stemMetaEntryCount; ++m)
@@ -1868,7 +1826,7 @@ void IntersectProcessor::processMidiEvent (const juce::MidiMessage& msg,
 
                 // Each slice inherits from its own session sample's parameters (a group's: the anchor's).
                 const auto& s = sliceManager.getSlice (sliceIdx);
-                auto p = makeVoiceStartParams (paramsForSample (s.sampleId), rootNote, note, velocity, hostBpm);
+                auto p = VoiceSettings::startParams (paramsForSample (s.sampleId), rootNote, note, velocity, hostBpm);
                 p.sliceIdx = sliceIdx;
                 p.sliceRootNote = s.sliceRootNote;
 
@@ -1995,7 +1953,7 @@ void IntersectProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     }
 
     if (loadStateChanged)
-        updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+        hostStateChanged.store (true, std::memory_order_release);
 
     // Drain UI-thread undo snapshots before command handling
     {
@@ -2007,6 +1965,7 @@ void IntersectProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     }
 
     drainCommands();
+    takeHostAutomation (buffer.getNumSamples());
     serviceSaveRequest();   // a save waiting for a consistent copy (captureSessionState)
     applyLiveDragBoundsToSlice();
 
@@ -2096,8 +2055,7 @@ void IntersectProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         || stemModelDownloadJob.getState() == StemModelDownloadState::downloading)
         uiSnapshotDirty.store (true, std::memory_order_release);
 
-    if (uiSnapshotDirty.exchange (false, std::memory_order_acq_rel))
-        publishUiSliceSnapshot();
+    publishUiIfNeeded (numSamples);
 
     // Browser audition plays on the main bus, even when no sample is loaded.
     const bool auditioned = auditionPlayer.renderAdd (busL[0], busR[0], numSamples);
@@ -2334,6 +2292,7 @@ void IntersectProcessor::copyEngineState (SaveCopy& into, bool onAudioThread) no
     into.sampleGroups = sampleGroups;
     into.stemMetaEntries = stemMetaEntries;
     into.stemMetaEntryCount = stemMetaEntryCount;
+    sampleAutomation.applyPendingTo (into.sampleParams);   // what the DAW set since the last block
     // The audio thread owns the active sample; any other thread reads the published snapshot.
     into.sample = onAudioThread ? sampleData.getActiveSample() : sampleData.getSnapshot();
 }
@@ -2451,7 +2410,7 @@ SessionState IntersectProcessor::captureSessionState()
         {
             auto sample = sampleSnap->sessionSamples[(size_t) i];
             sample.stemMeta = stemMetaFor (sample.sampleId);
-            params.set (sample.sampleId, copy->sampleParams.get (sample.sampleId));
+            params.copyFrom (copy->sampleParams, sample.sampleId);
             state.sessionSamples.push_back (std::move (sample));
         }
     }
@@ -2636,6 +2595,8 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
             const auto* saved = hasPerSample ? state.sampleParams->find (sampleId) : nullptr;
             sampleParams.set (sampleId, saved != nullptr ? *saved
                                                          : (hasPerSample ? SampleParams::factoryDefaults() : legacy));
+            if (hasPerSample)
+                sampleParams.setAutomationNumber (sampleId, state.sampleParams->automationNumberOf (sampleId));
         }
     }
 
@@ -2645,6 +2606,8 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
     {
         return std::find (restoreSampleIds.begin(), restoreSampleIds.end(), sampleId) != restoreSampleIds.end();
     });
+    assignAutomationNumbers();
+    sampleAutomation.adopt (sampleParams);   // the DAW reads the parameters right after a restore
 
     if (! restoreFiles.empty())
     {

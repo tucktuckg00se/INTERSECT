@@ -10,6 +10,7 @@ target_sources(IntersectAudioTests PRIVATE
     ../src/audio/LazyChopEngine.cpp
     ../src/audio/StretchEngines.cpp
     ../src/audio/VoicePool.cpp
+    ../src/audio/VoiceSettings.cpp
     ../src/audio/SliceManager.cpp
     ../src/audio/SampleData.cpp
     ../src/audio/Rex2Import.cpp
@@ -26,6 +27,7 @@ target_compile_definitions(IntersectAudioTests PRIVATE
 )
 target_link_libraries(IntersectAudioTests PRIVATE
     juce::juce_audio_formats
+    juce::juce_audio_processors
     juce::juce_dsp
     juce::juce_graphics
     juce::juce_recommended_config_flags
@@ -263,6 +265,8 @@ juce_add_console_app(IntersectProcessorTests
 target_sources(IntersectProcessorTests PRIVATE
     ProcessorTests.cpp
     SampleToolTests.cpp
+    AutomationTests.cpp
+    ProcessorBench.cpp
     ${INTERSECT_CORE_SOURCES}
 )
 target_include_directories(IntersectProcessorTests PRIVATE

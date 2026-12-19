@@ -345,13 +345,18 @@ PostSliceParseResult tryParsePostSliceData (const void* data, size_t size, juce:
 
                         // Fields missing from the file keep factory defaults; unknown ones are skipped.
                         auto params = SampleParams::factoryDefaults();
+                        int automationNumber = 0;
                         for (int f = 0; f < numFields; ++f)
                         {
                             const int field = trialStream.readInt();
                             const float value = trialStream.readFloat();
-                            params.setField (field, value);
+                            if (field == ParamFieldIds::FieldAutomationNumber && std::isfinite (value))
+                                automationNumber = juce::roundToInt (juce::jlimit (0.0f, (float) SampleParamTable::kMaxAutomationNumber, value));
+                            else
+                                params.setField (field, value);
                         }
-                        table.set (sampleId, params);
+                        if (table.set (sampleId, params))
+                            table.setAutomationNumber (sampleId, automationNumber);
                     }
                     if (ok)
                         result.sampleParams = table;
@@ -606,12 +611,14 @@ void StateFormat::write (const SessionState& state, juce::OutputStream& stream)
         const int sampleId = state.sessionSamples[(size_t) i].sampleId;
         const auto& sampleParams = params.get (sampleId);   // factory defaults if missing
         stream.writeInt (sampleId);
-        stream.writeInt (SampleParams::kNumFields);
+        stream.writeInt (SampleParams::kNumFields + 1);
         for (int field : SampleParams::fieldIds())
         {
             stream.writeInt (field);
             stream.writeFloat (sampleParams.getField (field));
         }
+        stream.writeInt (ParamFieldIds::FieldAutomationNumber);
+        stream.writeFloat ((float) params.automationNumberOf (sampleId));
     }
     // Extension v8: per-session-sample stem names (model output names such as "lead-vocal").
     stream.writeInt (numSessionSamples);

@@ -8,9 +8,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Being worked on for upcoming releases; not in a release yet.
 
-### Added
-- DAW automation for each sample's **TIME/PITCH**, **FILTER**, **AMP** and **PLAYBACK** settings (#66). Each sample gets its own parameters, so automation always moves the same sample, whichever one is selected.
-
 ### Fixed
 - GPU stem separation with Mini-BS-RoFormer on AMD cards on Linux (MIGraphX), reported on an RX 5700 XT, which needs an updated model (#67).
 - MVSep Mega 53 on a Mac's GPU (Core ML) can take about 28 minutes per segment on an M5 Ultra, where the CPU takes about 2.5 seconds (#68).
@@ -21,14 +18,18 @@ Being worked on for upcoming releases; not in a release yet.
 - **TAIL** has a third setting, **END**: a note starts at its slice and plays on to the end of the sample, as you'd want with breakbeats (#38, #49). Set it on the SAMPLE tab for every slice, or on the SLICE tab for one. With **REV** it plays back to the sample's start, and with **LOOP** it loops to the sample's end. Slice edges stay where they are. A project saved with END opens in v0.20.2 with TAIL on ON.
 - **OUT** on the SAMPLE tab sends all of a sample's slices to one output (#58). A slice with its own OUT keeps it.
 - **Slice whole sample** makes one slice of a whole sample, for a one-shot or a stem you want to play across a note range (#58). Right-click the sample in the sample lane, or turn on **ADD** and double-click the waveform. Your other slices stay.
+- **Automation for each sample** (#66). Your DAW lists **Sample 1** to **Sample 16**, each with its **TIME/PITCH**, **FILTER**, **AMP** and **PLAYBACK** settings, and turning a knob on the SAMPLE tab can be recorded. A sample keeps its number when you reorder the kit or reopen the project; the SAMPLE tab shows it. Slices with their own value ignore automation.
 
 ### Changed
+- On the SAMPLE tab, **GAIN**, **PITCH**, **TUNE**, **CUT**, **RESO**, **DRIVE**, **ASYM** and **AMT** now move notes that are already playing. Before, you only heard the change on the next note.
 - Starting notes with Signalsmith or Bungee takes far less CPU, so big chords are less likely to cause a dropout. Their working memory is now set up before you play instead of at every note.
 
 ### Fixed
 - With Signalsmith, a note without **FORMANT** could keep the formant shift of an earlier note.
 - In a kit with several samples, a slice's **TAIL** or loop **FADE** could run into the sample next to it.
 - With **TAIL** on, a note with a long release that reached the end of the sample jumped back to the end of its slice and played that part again.
+- Undoing an added file broke up the kit's groups.
+- An edit while notes were playing could make the audio wait for the DAW for a moment.
 - GPU stem separation on AMD cards on Linux (MIGraphX) couldn't start any model (#67). A model file that the AMD runtime doesn't support now stops with a message; before, it would have run on the CPU without telling you.
 
 ## [0.20.2] - 2026-11-30

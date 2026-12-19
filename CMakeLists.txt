@@ -183,6 +183,7 @@ set(INTERSECT_CORE_SOURCES
     src/audio/KitExport.cpp
     src/audio/StretchEngines.cpp
     src/audio/VoicePool.cpp
+    src/audio/VoiceSettings.cpp
     src/audio/GrainEngine.cpp
     src/audio/LazyChopEngine.cpp
     src/audio/StemSeparation.cpp
@@ -193,6 +194,7 @@ set(INTERSECT_CORE_SOURCES
     src/urlimport/ToolInstall.cpp
     src/urlimport/UrlImportJob.cpp
     src/params/ParamLayout.cpp
+    src/params/SampleAutomation.cpp
     src/params/SampleParams.cpp
     src/midi/MidiExport.cpp
     src/ui/IntersectLookAndFeel.cpp

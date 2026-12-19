@@ -20,8 +20,43 @@ namespace Bungee {
 
 class StretchEngines;
 
+/** What a sounding note keeps following from its sample (rules: VoiceSettings.h). */
+struct VoiceFollow
+{
+    // The filter settings stay together and in this order: VoiceFilter ramps them as one.
+    enum Setting { gainDb, pitch, tune, cutoff, reso, drive, asym, envAmount, count };
+    using Values = std::array<float, count>;
+
+    template <typename Value>
+    struct Ramp
+    {
+        Value target {}, step {};
+        int left = 0;   // samples still to go
+
+        void start (Value from, Value to, int samples) noexcept
+        {
+            target = to;
+            step = (to - from) / (Value) samples;
+            left = samples;
+        }
+    };
+
+    int      sampleId   = -1;      // -1: follows nothing (previews)
+    uint64_t sliceLocks = 0;       // at note-on: which values are the slice's own...
+    Values   sliceValues {};       // ...and those values
+    Values   values {};            // where the note is, or is heading
+    float    keyTranspose = 0.0f;  // semitones from the slice's root note
+    bool     tempoSetsSpeed = false;   // Repitch with STRETCH on
+    float    tonalityLimit = 0.0f;     // Signalsmith takes it along with each new pitch
+    Ramp<float>  gain;
+    Ramp<double> speed;
+    int      filterUpdatesLeft = 0;
+    std::array<float, 5> filterSteps {};
+};
+
 struct Voice
 {
+    VoiceFollow  follow;
     bool         active       = false;
     int          sliceIdx     = -1;
     double       position     = 0.0;     // loop-mapped playhead for every playback algorithm

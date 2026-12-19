@@ -81,6 +81,7 @@ struct Host
     IntersectProcessor& processor = *owned;
     juce::AudioBuffer<float> buffer;
     juce::MidiBuffer midi;
+    bool rendering = false;   // inside processBlock right now
 
     Host()
     {
@@ -94,7 +95,9 @@ struct Host
     void renderBlock()
     {
         buffer.clear();
+        rendering = true;
         processor.processBlock (buffer, midi);
+        rendering = false;
         midi.clear();
     }
 

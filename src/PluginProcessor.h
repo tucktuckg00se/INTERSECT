@@ -28,6 +28,7 @@
 #include "audio/AuditionPlayer.h"
 #include "UndoManager.h"
 #include "params/ParamFields.h"
+#include "params/SampleAutomation.h"
 #include "params/SampleParams.h"
 #include "params/SampleParamTable.h"
 #include "params/ParamUndoState.h"
@@ -332,6 +333,7 @@ public:
             int numFrames = 0;
             RtText<256> fileName;
             SampleParams params;   // this sample's own sample-level parameters
+            int automationNumber = 0;   // "Sample 3" in the DAW; 0: past the 16th, or a group member
             SampleData::SessionSample::Availability availability = SampleData::SessionSample::Availability::loaded;
             int parkedSlices = 0;  // slices kept for a placeholder until it is relinked
             RtText<64> stemName;   // a generated stem's name ("drums"); empty for other samples
@@ -362,6 +364,14 @@ public:
         std::array<UiSessionSample, SampleData::kMaxSessionSamples> sessionSamples {};
         std::array<Slice, SliceManager::kMaxSlices> slices {};
         SampleGroupTable sampleGroups;
+
+        int automationNumberOf (int sampleId) const
+        {
+            for (int i = 0; i < numSessionSamples; ++i)
+                if (sessionSamples[(size_t) i].sampleId == sampleId)
+                    return sessionSamples[(size_t) i].automationNumber;
+            return 0;
+        }
 
         /** The sample-level parameters of a session sample (factory defaults if unknown). */
         const SampleParams& sampleParamsFor (int sampleId) const
@@ -418,6 +428,7 @@ public:
     LazyChopEngine lazyChop;
 
     juce::AudioProcessorValueTreeState apvts;
+    SampleAutomation sampleAutomation { *this };   // after apvts: the older parameters come first
 
     // UI state (atomic for thread safety)
     std::atomic<float> zoom   { 1.0f };
@@ -763,6 +774,15 @@ private:
     SampleParamTable sampleParams;   // audio-thread owned; restoreState writes it like stemMetaEntries
     SampleGroupTable sampleGroups;   // audio-thread owned, like sampleParams
     SampleGroups::VoicePlan groupVoicePlan;   // note-on scratch (audio thread)
+
+    std::atomic<bool> hostStateChanged { false };   // the audio thread changed the project: the timer tells the DAW
+
+    // DAW automation per sample (ProcessorHandOffs.cpp)
+    void assignAutomationNumbers();
+    void takeHostAutomation (int blockSamples);     // audio thread: start of a block
+    void publishUiIfNeeded (int blockSamples);      // audio thread: end of a block
+    int samplesSinceAutomationShown = 0;            // audio thread
+    bool automationToShow = false;                  // audio thread: the DAW moved something the UI hasn't shown
     void setStemMeta (int sampleId, const StemMetadata& meta);
     StemMetadata getStemMeta (int sampleId) const;
 

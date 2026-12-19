@@ -6,6 +6,7 @@
 #include "../Constants.h"
 #include "../PluginProcessor.h"
 #include "../audio/GrainEngine.h"
+#include "SampleTools.h"
 
 #include <algorithm>
 #include <iterator>
@@ -833,10 +834,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
             contextRootBounds = toIntBounds (contextRow.items[rootItemIndex].currentBounds);
             addVoicesContextCell (toIntBounds (contextRow.items[voicesItemIndex].currentBounds));
 
-            if (input.sampleMissing)
-                contextSubtitle = "MISSING SAMPLE, RELINK REQUIRED";
-            else if (! input.sampleLoaded)
-                contextSubtitle = "NO SAMPLE LOADED";
+            contextSubtitle = SampleTools::kitNote (processor);
         }
         return;
     }
@@ -981,10 +979,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
     contextRootBounds = toIntBounds (contextRow.items[rootItemIndex].currentBounds);
     addVoicesContextCell (toIntBounds (contextRow.items[voicesItemIndex].currentBounds));
 
-    if (input.sampleMissing)
-        contextSubtitle = "MISSING SAMPLE, RELINK REQUIRED";
-    else if (! input.sampleLoaded)
-        contextSubtitle = "NO SAMPLE LOADED";
+    contextSubtitle = SampleTools::kitNote (processor);
 }
 
 void SignalChainBar::rebuildTimePitchModule (const LayoutInput& input,

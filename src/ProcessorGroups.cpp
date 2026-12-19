@@ -235,7 +235,7 @@ void IntersectProcessor::handOverGroupSlices (SampleGroup& group, int fromIndex)
             syncSliceAbsoluteToCurrentSession (s);
         }
     }
-    sampleParams.set (newAnchor, sampleParams.get (oldAnchor));
+    sampleParams.handOver (oldAnchor, newAnchor);   // the group keeps its settings and automation number
     if (selectedSessionSampleId.load (std::memory_order_relaxed) == oldAnchor)
         selectedSessionSampleId.store (newAnchor, std::memory_order_relaxed);
 }

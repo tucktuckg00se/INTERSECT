@@ -89,6 +89,9 @@ void unpackPendingSliceParamPayload (uint64_t payload, int& field, float& value)
 
 void IntersectProcessor::pushCommand (Command cmd)
 {
+    if (cmd.type == CmdSetSampleParam)
+        sampleAutomation.userEdited (getUiSliceSnapshot().automationNumberOf (cmd.intParam1), cmd.intParam2, cmd.floatParam1);
+
     const bool critical = isCriticalCommand (cmd.type);
     const auto scope = commandFifo.write (1);
     if (scope.blockSize1 > 0)
@@ -290,7 +293,7 @@ void IntersectProcessor::drainCommands()
         uiSnapshotDirty.store (true, std::memory_order_release);
 
     if (handledAny || dropped > 0)
-        updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
+        hostStateChanged.store (true, std::memory_order_release);
 }
 
 void IntersectProcessor::applyLiveDragBoundsToSlice()
@@ -373,7 +376,9 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
     sliceManager.setNumSlices (snap.numSlices);
     sliceManager.selectedSlice = snap.selectedSlice;
     sliceManager.rootNote.store (snap.rootNote);
+    const auto before = sampleParams;
     sampleParams = snap.sampleParams;
+    sampleAutomation.keepHostValues (before, sampleParams);
     sampleGroups = snap.sampleGroups;
     selectedSessionSampleId.store (snap.selectedSessionSampleId, std::memory_order_relaxed);
     midiSelectsSlice.store (snap.midiSelectsSlice);

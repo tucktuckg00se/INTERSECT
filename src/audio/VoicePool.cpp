@@ -1,5 +1,7 @@
 #include "VoicePool.h"
 #include "GroupMix.h"
+#include "VoiceFilter.h"
+#include "VoiceSettings.h"
 #include "../Constants.h"
 
 #include "StretchEngines.h"
@@ -612,99 +614,6 @@ static VoiceBoundaryAction advanceStretchSrcPos (Voice& v)
     return classifyBoundaryAction (v, v.stretchSrcPos, getPlaybackDirection ((double) v.direction), true);
 }
 
-static inline float dbToLinear (float dB)
-{
-    if (dB <= -100.0f) return 0.0f;
-    return std::pow (10.0f, dB / 20.0f);
-}
-
-static inline void cacheSaturationConstants (Voice& v)
-{
-    if (v.filterDrive <= 0.0f)
-    {
-        v.filterDriveGain = 0.0f;
-        v.satBias = v.satOffset = 0.0f;
-        v.satNorm = 1.0f;
-        v.dcBlockerActive = false;
-        return;
-    }
-    const float driveNorm = juce::jlimit (0.0f, 1.0f, v.filterDrive / 100.0f);
-    const float asymNorm  = juce::jlimit (0.0f, 1.0f, v.filterAsym / 100.0f);
-    const float gain = 1.0f + driveNorm * 12.0f;
-    const float bias = asymNorm * 0.5f;
-
-    v.filterDriveGain = gain;
-    v.satBias   = bias;
-    v.satOffset = std::tanh (bias * gain);
-    const float pos = std::abs (std::tanh ((1.0f + bias) * gain) - v.satOffset);
-    const float neg = std::abs (std::tanh ((-1.0f + bias) * gain) - v.satOffset);
-    v.satNorm   = juce::jmax (1e-6f, juce::jmax (pos, neg));
-    v.dcBlockerActive = asymNorm > 0.0f;
-}
-
-static inline float saturateSample (float x, const Voice& v)
-{
-    if (v.filterDriveGain <= 0.0f)
-        return x;
-    return (std::tanh ((x + v.satBias) * v.filterDriveGain) - v.satOffset) / v.satNorm;
-}
-
-static inline float resonancePercentToQ (float resonancePercent)
-{
-    const float norm = juce::jlimit (0.0f, 1.0f, resonancePercent / 100.0f);
-    constexpr float kMinQ = 0.7071f;
-    constexpr float kMaxQ = 12.0f;
-    return kMinQ * std::pow (kMaxQ / kMinQ, norm);
-}
-
-static inline float computeFilterCutoff (const Voice& v, float sampleRate)
-{
-    const float keyTrackedCutoff = v.filterCutoff * v.filterKeyTrackRatio;
-    const float envLevel = v.filterEnvelope.getLevel();
-    const float cutoff = keyTrackedCutoff * std::exp2f (v.filterEnvAmount * envLevel / 12.0f);
-    return juce::jlimit (kMinFilterCutoffHz, sampleRate * 0.49f, cutoff);
-}
-
-static constexpr int kFilterCoeffUpdateInterval = 32;
-
-static inline void processVoiceFilter (Voice& v, float sampleRate, float& inOutL, float& inOutR)
-{
-    if (! v.filterEnabled)
-        return;
-
-    if (--v.filterCoeffCounter <= 0)
-    {
-        v.filterCoeffCounter = kFilterCoeffUpdateInterval;
-        const float q = resonancePercentToQ (v.filterReso);
-        const float cutoff = computeFilterCutoff (v, sampleRate);
-        v.filterCoeffs = SvfFilter::computeCoeffs (cutoff, q, sampleRate);
-    }
-
-    inOutL = saturateSample (inOutL, v);
-    inOutR = saturateSample (inOutR, v);
-
-    if (v.dcBlockerActive)
-    {
-        float outL = inOutL - v.dcPrevInL + v.dcCoeffR * v.dcPrevOutL;
-        v.dcPrevInL = inOutL;  v.dcPrevOutL = outL;  inOutL = outL;
-
-        float outR = inOutR - v.dcPrevInR + v.dcCoeffR * v.dcPrevOutR;
-        v.dcPrevInR = inOutR;  v.dcPrevOutR = outR;  inOutR = outR;
-    }
-
-    float yL = v.filterL1.process (inOutL, v.filterCoeffs, v.filterType);
-    float yR = v.filterR1.process (inOutR, v.filterCoeffs, v.filterType);
-
-    if (v.filterSlope > 0)
-    {
-        yL = v.filterL2.process (yL, v.filterCoeffs, v.filterType);
-        yR = v.filterR2.process (yR, v.filterCoeffs, v.filterType);
-    }
-
-    inOutL = yL;
-    inOutR = yR;
-}
-
 VoicePool::VoicePool()
 {
     for (auto& p : voicePositions)
@@ -812,6 +721,7 @@ void VoicePool::initPreviewVoiceCommon (Voice& v,
 {
     v.active        = true;
     v.sliceIdx      = -1;
+    v.follow        = {};   // previews keep the settings they start with
     v.numMemberTaps = 0;
     v.position      = (double) playheadSample;
     v.speed         = 1.0;
@@ -896,6 +806,7 @@ void VoicePool::initStretcher (Voice& v, float pitchSemis, double sr,
 
     float tonalityLimit = (tonalityHz > 0.0f && sr > 0.0) ? (float)(tonalityHz / sr) : 0.0f;
     v.stretcher->setTransposeSemitones (pitchSemis, tonalityLimit);
+    v.follow.tonalityLimit = tonalityLimit;
 
     v.stretcher->setFormantSemitones (formantSemis, formantComp);   // always: the engine keeps its last note's
 
@@ -966,22 +877,21 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
                                              (float) s.repitchMode, (float) p.sampleRepitchMode);
 
     float sliceBpm = sm.resolveParam (sliceIdx, kLockBpm,   s.bpm,            p.sampleBpm);
-    float pitchSt  = sm.resolveParam (sliceIdx, kLockPitch,       s.pitchSemitones, p.samplePitch);
-    float cents    = sm.resolveParam (sliceIdx, kLockCentsDetune, s.centsDetune,    p.sampleCentsDetune);
-    float pitch    = pitchSt + cents / 100.0f;
 
     bool stretchOn = sm.resolveParam (sliceIdx, kLockStretch,
                                        s.stretchEnabled ? 1.0f : 0.0f,
                                        p.sampleStretch ? 1.0f : 0.0f) > 0.5f;
 
+    // GAIN, PITCH, TUNE and the filter settings a sounding note keeps following
+    VoiceSettings::startFollowing (v, s, p);
+
     // Range transpose: chromatic offset from slice root note.
     // Ignored for Repitch+stretch where pitch is tied to BPM-locked speed.
-    const float rangeTranspose = (float) (p.note - p.sliceRootNote);
-    const bool repitchWithStretch = (algo == 0 && stretchOn
-                                     && p.dawBpm > 0.0f && sliceBpm > 0.0f);
-    if (! repitchWithStretch)
-        pitch += rangeTranspose;
+    v.follow.tempoSetsSpeed = algo == 0 && stretchOn && p.dawBpm > 0.0f && sliceBpm > 0.0f;
+    if (! v.follow.tempoSetsSpeed)
+        v.follow.keyTranspose = (float) (p.note - p.sliceRootNote);
 
+    const float pitch = VoiceSettings::notePitch (v);
     float pitchRatio = std::pow (2.0f, pitch / 12.0f);
 
     float tonality = sm.resolveParam (sliceIdx, kLockTonality,    s.tonalityHz,       p.sampleTonality);
@@ -993,7 +903,6 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
     int grainMode = (int) sm.resolveParam (sliceIdx, kLockGrainMode,
                                            (float) s.grainMode, (float) p.sampleGrainMode);
 
-    v.volume = dbToLinear (sm.resolveParam (sliceIdx, kLockVolume, s.volume, p.sampleVolume));
     v.repitchMode = juce::jlimit (0, 2, repitchMode);
 
     const int tailMode = (int) sm.resolveParam (sliceIdx, kLockReleaseTail, (float) s.tailMode, (float) p.sampleTailMode);
@@ -1008,15 +917,6 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
                                           (float) s.filterType, (float) p.sampleFilterType);
     v.filterSlope = (int) sm.resolveParam (sliceIdx, kLockFilterSlope,
                                            (float) s.filterSlope, (float) p.sampleFilterSlope);
-    v.filterCutoff = sm.resolveParam (sliceIdx, kLockFilterCutoff,
-                                      s.filterCutoff, p.sampleFilterCutoff);
-    v.filterReso = sm.resolveParam (sliceIdx, kLockFilterReso,
-                                    s.filterReso, p.sampleFilterReso);
-    v.filterDrive = sm.resolveParam (sliceIdx, kLockFilterDrive,
-                                     s.filterDrive, p.sampleFilterDrive);
-    v.filterAsym = sm.resolveParam (sliceIdx, kLockFilterAsym,
-                                    s.filterAsym, p.sampleFilterAsym);
-    cacheSaturationConstants (v);
     v.dcCoeffR = 1.0f - (2.0f * juce::MathConstants<float>::pi * 20.0f / (float) sampleRate);
     v.dcPrevInL = v.dcPrevInR = v.dcPrevOutL = v.dcPrevOutR = 0.0f;
     const float keyTrackPercent = sm.resolveParam (sliceIdx, kLockFilterKeyTrack,
@@ -1032,8 +932,6 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
                                                     s.filterEnvSustain, p.sampleFilterEnvSustain);
     const float filterEnvRelease = sm.resolveParam (sliceIdx, kLockFilterEnvRelease,
                                                     s.filterEnvReleaseSec, p.sampleFilterEnvReleaseSec);
-    v.filterEnvAmount = sm.resolveParam (sliceIdx, kLockFilterEnvAmount,
-                                         s.filterEnvAmount, p.sampleFilterEnvAmount);
 
     // Where the note plays and loops (the slice, or on to the sample's end)
     {
@@ -1575,9 +1473,10 @@ void VoicePool::processVoiceSample (int i, const SampleData& sample, double /*sr
         {
             voiceL = v.stretchOutBufL[(size_t) v.stretchOutReadPos];
             voiceR = v.stretchOutBufR[(size_t) v.stretchOutReadPos];
-            processVoiceFilter (v, (float) sampleRate, voiceL, voiceR);
-            voiceL *= env * v.velocity * v.volume;
-            voiceR *= env * v.velocity * v.volume;
+            VoiceFilter::process (v, (float) sampleRate, voiceL, voiceR);
+            const float gain = env * v.velocity * VoiceSettings::nextGain (v);
+            voiceL *= gain;
+            voiceR *= gain;
             v.stretchOutReadPos++;
         }
 
@@ -1643,9 +1542,10 @@ void VoicePool::processVoiceSample (int i, const SampleData& sample, double /*sr
             voiceL = v.bungeeOutBufL[(size_t) v.bungeeOutReadPos];
             voiceR = v.bungeeOutBufR[(size_t) v.bungeeOutReadPos];
 
-            processVoiceFilter (v, (float) sampleRate, voiceL, voiceR);
-            voiceL *= env * v.velocity * v.volume;
-            voiceR *= env * v.velocity * v.volume;
+            VoiceFilter::process (v, (float) sampleRate, voiceL, voiceR);
+            const float gain = env * v.velocity * VoiceSettings::nextGain (v);
+            voiceL *= gain;
+            voiceR *= gain;
             v.bungeeOutReadPos++;
         }
 
@@ -1689,12 +1589,13 @@ void VoicePool::processVoiceSample (int i, const SampleData& sample, double /*sr
             voiceL = readRepitchExactLoopSample (v, sample, v.position, 0);
             voiceR = readRepitchExactLoopSample (v, sample, v.position, 1);
         }
-        processVoiceFilter (v, (float) sampleRate, voiceL, voiceR);
-        voiceL *= env * v.velocity * v.volume;
-        voiceR *= env * v.velocity * v.volume;
+        VoiceFilter::process (v, (float) sampleRate, voiceL, voiceR);
+        const float gain = env * v.velocity * VoiceSettings::nextGain (v);
+        voiceL *= gain;
+        voiceR *= gain;
 
         // Advance position
-        double newPos = v.position + v.speed * v.direction;
+        double newPos = v.position + VoiceSettings::nextSpeed (v) * v.direction;
 
         switch (classifyBoundaryAction (v, newPos, getPlaybackDirection ((double) v.direction), false))
         {

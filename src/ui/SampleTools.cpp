@@ -50,3 +50,17 @@ void SampleTools::sliceWholeSample (IntersectProcessor& processor, int sampleId)
     processor.pushCommand (create);
     select (ui.numSlices);
 }
+
+juce::String SampleTools::kitNote (const IntersectProcessor& processor)
+{
+    const auto& ui = processor.getUiSliceSnapshot();
+    if (ui.sampleMissing)
+        return "MISSING SAMPLE, RELINK REQUIRED";
+    if (! ui.sampleLoaded)
+        return "NO SAMPLE LOADED";
+    if (processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone)
+        return {};
+
+    const int number = ui.automationNumberOf (ownerOf (ui, ui.selectedSessionSampleId));
+    return number > 0 ? "DAW: Sample " + juce::String (number) : juce::String();
+}
