@@ -7,6 +7,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
@@ -280,8 +281,10 @@ bool configureExecutionProvider (Ort::SessionOptions& options, StemComputeDevice
         }
         else if (providerName == "MIGraphX")
         {
-            OrtMIGraphXProviderOptions migraphxOptions;
-            migraphxOptions.device_id = 0;
+            // A plain C struct with no defaults of its own: every field is set here, or the
+            // provider would read whatever was on the stack (issue #67).
+            OrtMIGraphXProviderOptions migraphxOptions {};
+            migraphxOptions.migraphx_mem_limit = SIZE_MAX;   // no limit, its documented default
             options.AppendExecutionProvider_MIGraphX (migraphxOptions);
         }
         else if (providerName == "DML")

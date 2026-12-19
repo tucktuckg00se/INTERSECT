@@ -113,7 +113,7 @@ VoiceStartParams makeVoiceStartParams (const SampleParams& sampleLevel,
     params.sampleFormantComp = sampleLevel.formantComp;
     params.sampleGrainMode = sampleLevel.grainMode;
     params.sampleVolume = sampleLevel.volumeDb;
-    params.sampleReleaseTail = sampleLevel.releaseTail;
+    params.sampleTailMode = sampleLevel.tailMode;
     params.sampleReverse = sampleLevel.reverse;
     params.sampleLoopMode = sampleLevel.loopMode;
     params.sampleOneShot = sampleLevel.oneShot;
@@ -132,6 +132,7 @@ VoiceStartParams makeVoiceStartParams (const SampleParams& sampleLevel,
     params.sampleFilterEnvReleaseSec = sampleLevel.filterEnvReleaseSec;
     params.sampleFilterEnvAmount = sampleLevel.filterEnvAmount;
     params.sampleCrossfadePct = sampleLevel.crossfadePct;
+    params.sampleOutputBus = sampleLevel.outputBus;
     params.rootNote = rootNote;
     return params;
 }
@@ -257,32 +258,6 @@ void IntersectProcessor::setDroppedCommandWarning (uint32_t droppedCount, uint32
 const IntersectProcessor::UiStatusMessage& IntersectProcessor::getUiStatusMessage() const
 {
     return uiStatusMessages[(size_t) uiStatusMessageIndex.load (std::memory_order_acquire)];
-}
-
-void IntersectProcessor::timerCallback()
-{
-    retiredObjects.clear();
-    startRequestedLoads();
-
-    // Noticing a finished stem separation here (not in processBlock) keeps the audio thread from
-    // posting a message for it, and handles it even when no audio is running.
-    const auto stemState = stemJob.getState();
-    if ((stemState == StemJobState::completed
-         || stemState == StemJobState::failed
-         || stemState == StemJobState::cancelled)
-        && ! stemCompletionQueued.exchange (true, std::memory_order_acq_rel))
-        handleStemJobCompletionOnMessageThread();
-}
-
-void IntersectProcessor::retire (RetiredObjects&& objects) noexcept
-{
-    if (objects.sample == nullptr && objects.load == nullptr && objects.failure == nullptr
-        && objects.stemImport == nullptr)
-        return;
-
-    // The queue only fills up if the message thread stalls for seconds; the objects are then
-    // freed here after all, when the caller's temporary goes away.
-    retiredObjects.push (std::move (objects));
 }
 
 void IntersectProcessor::handleAsyncUpdate()
@@ -659,38 +634,6 @@ int IntersectProcessor::requestSampleLoad (const std::vector<juce::File>& files,
 
     startSampleLoad (token, kind, files, sampleIds, importSliceSampleIds);
     return token;
-}
-
-void IntersectProcessor::startRequestedLoads()
-{
-    LoadRequest request;
-    while (loadRequests.pop (request))
-    {
-        if (request.updatesPendingStateFile)
-        {
-            if (request.numSamples > 0)
-                setPendingStateFile (juce::File (request.paths[0]));
-            else
-                clearPendingStateFile();
-        }
-
-        // Nothing to load, or a newer load has started since the audio thread asked.
-        if (request.numSamples == 0 || request.token != latestLoadToken.load (std::memory_order_acquire))
-            continue;
-
-        std::vector<juce::File> files;
-        std::vector<int> sampleIds;
-        std::vector<int> importIds;
-        for (int i = 0; i < request.numSamples; ++i)
-        {
-            files.emplace_back (request.paths[(size_t) i]);
-            sampleIds.push_back (request.sampleIds[(size_t) i]);
-        }
-        for (int i = 0; i < request.numImportIds; ++i)
-            importIds.push_back (request.importIds[(size_t) i]);
-
-        startSampleLoad (request.token, request.kind, files, &sampleIds, &importIds);
-    }
 }
 
 void IntersectProcessor::startSampleLoad (int token, LoadKind kind, const std::vector<juce::File>& files,

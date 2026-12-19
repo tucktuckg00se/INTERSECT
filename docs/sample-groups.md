@@ -48,7 +48,7 @@ The top sample owns the group's slices, and its sample settings are the group's 
 
 ## 4. Mix the group
 
-`MIX` (three faders) on the group's block in the sample lane lists every sample in the group with its `M`, its level and its output: `Slice OUT` follows the slice's own `OUT`, or pick `Out 1`–`Out 16` to send a stem to its own track in your DAW. A sample on its own output adds a voice for each note. `x` takes a sample out of the group.
+`MIX` (three faders) on the group's block in the sample lane lists every sample in the group with its `M`, its level and its output: `Slice OUT` follows the slice's `OUT` (its own, or the one on the group's `GROUP` tab), or pick `Out 1`–`Out 16` to send a stem to its own track in your DAW. A sample on its own output adds a voice for each note. `x` takes a sample out of the group.
 
 Changes to mutes and levels apply from the next note, like the filter settings.
 

@@ -63,26 +63,57 @@ inline int crossfadePercentToSamples (float crossfadePct, int sliceLen, bool pin
                          juce::roundToInt (normalised * (float) maxFadeLen));
 }
 
+// FADE reads the audio just outside the loop, so it can't be longer than what the slice's own
+// sample [sampleStart, sampleEnd) holds there.
 inline int clampLoopCrossfadeLengthSamples (int fadeLen,
-                                            int startSample,
-                                            int endSample,
-                                            int bufferEnd,
+                                            int loopStart,
+                                            int loopEnd,
+                                            int sampleStart,
+                                            int sampleEnd,
                                             bool reverse)
 {
-    const int preStartAvail = juce::jmax (0, startSample);
-    const int postEndAvail  = juce::jmax (0, bufferEnd - endSample);
+    const int preStartAvail = juce::jmax (0, loopStart - sampleStart);
+    const int postEndAvail  = juce::jmax (0, sampleEnd - loopEnd);
     return reverse ? juce::jmin (fadeLen, postEndAvail)
                    : juce::jmin (fadeLen, preStartAvail);
 }
 
 inline int clampPingPongCrossfadeLengthSamples (int fadeLen,
-                                                int startSample,
-                                                int endSample,
-                                                int bufferEnd)
+                                                int loopStart,
+                                                int loopEnd,
+                                                int sampleStart,
+                                                int sampleEnd)
 {
-    const int preStartAvail = juce::jmax (0, startSample);
-    const int postEndAvail  = juce::jmax (0, bufferEnd - endSample);
+    const int preStartAvail = juce::jmax (0, loopStart - sampleStart);
+    const int postEndAvail  = juce::jmax (0, sampleEnd - loopEnd);
     return juce::jmin (fadeLen, juce::jmin (preStartAvail, postEndAvail));
+}
+
+/** The frames a note plays and the region it loops, shared by the engine and the waveform. */
+struct PlayBounds
+{
+    int start = 0;
+    int end = 0;
+    int loopStart = 0;
+    int loopEnd = 0;
+};
+
+/** A note plays its slice; with TAIL on END it runs on to its sample's end (its start in reverse).
+    The loop is all of that, unless the slice has its own loop start or length, which stay inside it. */
+inline PlayBounds resolvePlayBounds (int sliceStart, int sliceEnd, int sampleStart, int sampleEnd,
+                                     int tailMode, bool reverse, int loopStartOffset, int loopLength)
+{
+    PlayBounds b { sliceStart, sliceEnd, 0, 0 };
+    const bool toEnd = tailMode == (int) TailMode::End;
+    if (toEnd && reverse)
+        b.start = juce::jmin (sliceStart, sampleStart);
+    else if (toEnd)
+        b.end = juce::jmax (sliceEnd, sampleEnd);
+
+    const int offset = juce::jlimit (0, juce::jmax (0, sliceEnd - sliceStart - 1), loopStartOffset);
+    b.loopStart = (offset > 0 || loopLength > 0) ? sliceStart + offset : b.start;
+    b.loopEnd = loopLength > 0 ? juce::jlimit (b.loopStart, sliceEnd, b.loopStart + loopLength) : b.end;
+    return b;
 }
 
 struct Slice
@@ -115,7 +146,7 @@ struct Slice
     bool     formantComp   = false;
     int      grainMode     = 0;       // Bungee: -1=Fast, 0=Normal, +1=Smooth
     float    volume        = 0.0f;
-    bool     releaseTail   = false;
+    int      tailMode      = (int) TailMode::Off;
     bool     reverse       = false;
     int      outputBus     = 0;
     bool     oneShot       = false;

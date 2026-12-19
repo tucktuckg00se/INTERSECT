@@ -81,14 +81,13 @@ bool SliceEdits::setField (Slice& s, const SampleParams& sampleLevel, int field,
             setFloatField (s.volume, val, sampleLevel.volumeDb, kLockVolume);
             break;
         case ParamFieldIds::FieldReleaseTail:
-            setBoolField (s.releaseTail, val > 0.5f, sampleLevel.releaseTail, kLockReleaseTail);
+            setIntField (s.tailMode, juce::jlimit (0, (int) TailMode::End, (int) val), sampleLevel.tailMode, kLockReleaseTail);
             break;
         case ParamFieldIds::FieldReverse:
             setBoolField (s.reverse, val > 0.5f, sampleLevel.reverse, kLockReverse);
             break;
         case ParamFieldIds::FieldOutputBus:
-            s.outputBus = juce::jlimit (0, kMaxOutputBuses - 1, (int) val);
-            s.lockMask |= kLockOutputBus;
+            setIntField (s.outputBus, juce::jlimit (0, kMaxOutputBuses - 1, (int) val), sampleLevel.outputBus, kLockOutputBus);
             break;
         case ParamFieldIds::FieldLoop:
             setIntField (s.loopMode, (int) val, sampleLevel.loopMode, kLockLoop);
@@ -206,7 +205,7 @@ void SliceEdits::copySampleParam (Slice& s, const SampleParams& g, uint64_t bit)
         case kLockMuteGroup:        s.muteGroup = g.muteGroup;              break;
         case kLockLoop:             s.loopMode = g.loopMode;                break;
         case kLockStretch:          s.stretchEnabled = g.stretchEnabled;    break;
-        case kLockReleaseTail:      s.releaseTail = g.releaseTail;          break;
+        case kLockReleaseTail:      s.tailMode = g.tailMode;                break;
         case kLockReverse:          s.reverse = g.reverse;                  break;
         case kLockOneShot:          s.oneShot = g.oneShot;                  break;
         case kLockCentsDetune:      s.centsDetune = g.centsDetune;          break;
@@ -228,7 +227,7 @@ void SliceEdits::copySampleParam (Slice& s, const SampleParams& g, uint64_t bit)
         case kLockFilterEnvRelease: s.filterEnvReleaseSec = g.filterEnvReleaseSec;  break;
         case kLockFilterEnvAmount:  s.filterEnvAmount = g.filterEnvAmount;          break;
         case kLockFilterAsym:       s.filterAsym = g.filterAsym;                  break;
-        // kLockOutputBus: no sample-level default — slice default (0) is correct.
+        case kLockOutputBus:        s.outputBus = g.outputBus;              break;
         // kLockLoopStart / kLockLoopLength: no sample-level default — slice defaults (0) are correct.
         default: break;
     }

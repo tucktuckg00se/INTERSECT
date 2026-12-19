@@ -9,7 +9,7 @@ using F = ParamFieldIds;
 struct FieldSpec
 {
     int field;
-    const juce::String* legacyParamId;   // APVTS id of the old shared parameter
+    const juce::String* legacyParamId;   // APVTS id of the old shared parameter; null for newer fields
     float minValue;                      // range in SAMPLE-tab units
     float maxValue;
 };
@@ -34,7 +34,7 @@ const std::array<FieldSpec, SampleParams::kNumFields>& specs()
         { F::FieldFormant,          &ParamIds::defaultFormant,          -24.0f,  24.0f },
         { F::FieldFormantComp,      &ParamIds::defaultFormantComp,      0.0f,    1.0f },
         { F::FieldGrainMode,        &ParamIds::defaultGrainMode,        0.0f,    2.0f },
-        { F::FieldReleaseTail,      &ParamIds::defaultReleaseTail,      0.0f,    1.0f },
+        { F::FieldReleaseTail,      &ParamIds::defaultReleaseTail,      0.0f,    (float) TailMode::End },
         { F::FieldReverse,          &ParamIds::defaultReverse,          0.0f,    1.0f },
         { F::FieldOneShot,          &ParamIds::defaultOneShot,          0.0f,    1.0f },
         { F::FieldVolume,           &ParamIds::masterVolume,            -100.0f, 24.0f },
@@ -52,6 +52,7 @@ const std::array<FieldSpec, SampleParams::kNumFields>& specs()
         { F::FieldFilterEnvSustain, &ParamIds::defaultFilterEnvSustain, 0.0f,    100.0f },
         { F::FieldFilterEnvRelease, &ParamIds::defaultFilterEnvRelease, 0.0f,    10000.0f },
         { F::FieldFilterEnvAmount,  &ParamIds::defaultFilterEnvAmount,  -96.0f,  96.0f },
+        { F::FieldOutputBus,        nullptr,                            0.0f,    (float) (kMaxOutputBuses - 1) },
     }};
     return table;
 }
@@ -81,8 +82,9 @@ SampleParams SampleParams::fromLegacyApvts (const juce::AudioProcessorValueTreeS
 {
     SampleParams params;
     for (const auto& spec : specs())
-        if (auto* raw = apvts.getRawParameterValue (*spec.legacyParamId))
-            params.setField (spec.field, raw->load());
+        if (spec.legacyParamId != nullptr)
+            if (auto* raw = apvts.getRawParameterValue (*spec.legacyParamId))
+                params.setField (spec.field, raw->load());
     return params;
 }
 
@@ -106,7 +108,7 @@ float SampleParams::getField (int field) const
         case F::FieldFormant:          return formantSemitones;
         case F::FieldFormantComp:      return formantComp ? 1.0f : 0.0f;
         case F::FieldGrainMode:        return (float) grainMode;
-        case F::FieldReleaseTail:      return releaseTail ? 1.0f : 0.0f;
+        case F::FieldReleaseTail:      return (float) tailMode;
         case F::FieldReverse:          return reverse ? 1.0f : 0.0f;
         case F::FieldOneShot:          return oneShot ? 1.0f : 0.0f;
         case F::FieldVolume:           return volumeDb;
@@ -124,6 +126,7 @@ float SampleParams::getField (int field) const
         case F::FieldFilterEnvSustain: return filterEnvSustain * 100.0f;
         case F::FieldFilterEnvRelease: return filterEnvReleaseSec * 1000.0f;
         case F::FieldFilterEnvAmount:  return filterEnvAmount;
+        case F::FieldOutputBus:        return (float) outputBus;
         default:                       return 0.0f;
     }
 }
@@ -156,7 +159,7 @@ bool SampleParams::setField (int field, float value)
         case F::FieldFormant:          formantSemitones = v;             break;
         case F::FieldFormantComp:      formantComp = b;                  break;
         case F::FieldGrainMode:        grainMode = i;                    break;
-        case F::FieldReleaseTail:      releaseTail = b;                  break;
+        case F::FieldReleaseTail:      tailMode = i;                     break;
         case F::FieldReverse:          reverse = b;                      break;
         case F::FieldOneShot:          oneShot = b;                      break;
         case F::FieldVolume:           volumeDb = v;                     break;
@@ -174,6 +177,7 @@ bool SampleParams::setField (int field, float value)
         case F::FieldFilterEnvSustain: filterEnvSustain = v / 100.0f;    break;
         case F::FieldFilterEnvRelease: filterEnvReleaseSec = v / 1000.0f; break;
         case F::FieldFilterEnvAmount:  filterEnvAmount = v;              break;
+        case F::FieldOutputBus:        outputBus = i;                    break;
         default:                       return false;
     }
     return true;

@@ -364,7 +364,7 @@ void IntersectProcessor::startGroupSliceVoices (const SampleGroup& group, int sl
 
     const auto& s = sliceManager.getSlice (sliceIdx);
     const uint32_t played = SampleGroups::membersPlayed (group, (s.lockMask & kLockMembers) != 0, s.memberMask);
-    const int sliceOutput = (int) sliceManager.resolveParam (sliceIdx, kLockOutputBus, (float) s.outputBus, 0.0f);
+    const int sliceOutput = (int) sliceManager.resolveParam (sliceIdx, kLockOutputBus, (float) s.outputBus, (float) p.sampleOutputBus);
 
     SampleGroups::planVoices (group, played, sliceOutput,
                               [this] (int sampleId, int& startFrame, int& numFrames)

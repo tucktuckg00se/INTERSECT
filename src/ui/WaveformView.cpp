@@ -2,6 +2,8 @@
 #include "UIHelpers.h"
 #include "IntersectLookAndFeel.h"
 #include "LinuxDesktopSupport.h"
+#include "LoopDisplay.h"
+#include "SampleTools.h"
 #include "../AppFiles.h"
 #include "../Constants.h"
 #include "../PluginProcessor.h"
@@ -26,49 +28,6 @@ const SampleData::SessionSample* findSessionSampleById (const SampleData::Snapsh
 bool isEditableSlice (const Slice& s)
 {
     return s.active && ! s.parked;
-}
-
-struct LoopDisplayState
-{
-    bool active = false;
-    int mode = 0;
-    int startSample = 0;
-    int endSample = 0;
-};
-
-LoopDisplayState resolveLoopDisplayState (const Slice& slice,
-                                          const SampleParams& sampleLevel,   // the slice's own sample
-                                          int sliceStartSample,
-                                          int sliceEndSample,
-                                          bool usePreview = false,
-                                          int previewStartSample = 0,
-                                          int previewEndSample = 0)
-{
-    LoopDisplayState state;
-    const int boundedSliceEnd = juce::jmax (sliceStartSample + 1, sliceEndSample);
-
-    state.mode = (slice.lockMask & kLockLoop) != 0 ? slice.loopMode : sampleLevel.loopMode;
-    if (state.mode == 0)
-        return state;
-
-    state.active = true;
-
-    if (usePreview)
-    {
-        state.startSample = juce::jlimit (sliceStartSample, boundedSliceEnd - 1, previewStartSample);
-        state.endSample = juce::jlimit (state.startSample + 1, boundedSliceEnd, previewEndSample);
-        return state;
-    }
-
-    const int loopStartOffset = (slice.lockMask & kLockLoopStart) != 0 ? slice.loopStartOffset : 0;
-    const int loopLength = (slice.lockMask & kLockLoopLength) != 0 ? slice.loopLength : 0;
-
-    state.startSample = juce::jlimit (sliceStartSample, boundedSliceEnd - 1,
-                                      sliceStartSample + loopStartOffset);
-    state.endSample = (loopLength > 0)
-        ? juce::jlimit (state.startSample + 1, boundedSliceEnd, state.startSample + loopLength)
-        : boundedSliceEnd;
-    return state;
 }
 
 juce::Rectangle<float> makeSliceHandleBounds (int x, int componentHeight, bool isLeft, bool highlighted)
@@ -611,7 +570,7 @@ void WaveformView::drawSlices (juce::Graphics& g)
             {
                 const bool useLoopPreview = dragSliceIdx == i
                     && (dragMode == DragLoopLeft || dragMode == DragLoopRight);
-                const auto loopState = resolveLoopDisplayState (s, ui.sampleParamsFor (s.sampleId),
+                const auto loopState = resolveLoopDisplayState (ui, s,
                                                                 drawStartSample, drawEndSample,
                                                                 useLoopPreview,
                                                                 dragLoopPreviewStart, dragLoopPreviewEnd);
@@ -663,7 +622,7 @@ void WaveformView::drawFadeRegions (juce::Graphics& g)
 
     const bool useLoopPreview = dragSliceIdx == sel
         && (dragMode == DragLoopLeft || dragMode == DragLoopRight);
-    const auto loopState = resolveLoopDisplayState (s, ui.sampleParamsFor (s.sampleId),
+    const auto loopState = resolveLoopDisplayState (ui, s,
                                                     s.startSample, s.endSample,
                                                     useLoopPreview,
                                                     dragLoopPreviewStart, dragLoopPreviewEnd);
@@ -672,15 +631,16 @@ void WaveformView::drawFadeRegions (juce::Graphics& g)
     const int loopLen = loopState.endSample - loopState.startSample;
     if (loopLen <= 0) return;
 
-    const bool reverse = (s.lockMask & kLockReverse) ? s.reverse : sampleLevel.reverse;
+    const bool reverse = loopState.reverse;
     const bool pingPong = (loopState.mode == 2);
-    const int bufferEnd = processor.sampleData.getNumFrames();
 
     int fadeLen = crossfadePercentToSamples (resolvedCrossfade, loopLen, pingPong);
     if (pingPong)
-        fadeLen = clampPingPongCrossfadeLengthSamples (fadeLen, loopState.startSample, loopState.endSample, bufferEnd);
+        fadeLen = clampPingPongCrossfadeLengthSamples (fadeLen, loopState.startSample, loopState.endSample,
+                                                       loopState.ownStart, loopState.ownEnd);
     else
-        fadeLen = clampLoopCrossfadeLengthSamples (fadeLen, loopState.startSample, loopState.endSample, bufferEnd, reverse);
+        fadeLen = clampLoopCrossfadeLengthSamples (fadeLen, loopState.startSample, loopState.endSample,
+                                                   loopState.ownStart, loopState.ownEnd, reverse);
 
     if (fadeLen <= 0) return;
 
@@ -830,7 +790,7 @@ void WaveformView::mouseMove (const juce::MouseEvent& e)
         {
             const bool useLoopPreview = dragSliceIdx == sel
                 && (dragMode == DragLoopLeft || dragMode == DragLoopRight);
-            const auto loopState = resolveLoopDisplayState (s, ui.sampleParamsFor (s.sampleId),
+            const auto loopState = resolveLoopDisplayState (ui, s,
                                                             s.startSample, s.endSample,
                                                             useLoopPreview,
                                                             dragLoopPreviewStart, dragLoopPreviewEnd);
@@ -997,7 +957,7 @@ void WaveformView::mouseDown (const juce::MouseEvent& e)
                 dragLoopPreviewEnd = loopState.endSample;
             };
 
-            const auto loopState = resolveLoopDisplayState (s, ui.sampleParamsFor (s.sampleId), s.startSample, s.endSample);
+            const auto loopState = resolveLoopDisplayState (ui, s, s.startSample, s.endSample);
             const auto mousePos = e.position;
             if (loopState.active)
             {
@@ -1249,7 +1209,8 @@ void WaveformView::mouseUp (const juce::MouseEvent& e)
             drawStart = snapToZeroCrossing (processor, sampleSnap, drawStart);
             endPos = snapToZeroCrossing (processor, sampleSnap, endPos);
         }
-        if (std::abs (endPos - drawStart) >= kMinSliceLengthSamples)
+        // A double-click (mouseDoubleClick) isn't a small drag, even if the mouse moved a little.
+        if (e.getNumberOfClicks() < 2 && std::abs (endPos - drawStart) >= kMinSliceLengthSamples)
         {
             IntersectProcessor::Command cmd;
             cmd.type = IntersectProcessor::CmdCreateSlice;
@@ -1283,7 +1244,7 @@ void WaveformView::mouseUp (const juce::MouseEvent& e)
         if (dragSliceIdx >= 0 && dragSliceIdx < ui.numSlices)
         {
             const auto& s = ui.slices[(size_t) dragSliceIdx];
-            const auto currentLoopState = resolveLoopDisplayState (s, ui.sampleParamsFor (s.sampleId), s.startSample, s.endSample);
+            const auto currentLoopState = resolveLoopDisplayState (ui, s, s.startSample, s.endSample);
 
             if (currentLoopState.startSample != dragLoopPreviewStart
                 || currentLoopState.endSample != dragLoopPreviewEnd)
@@ -1349,6 +1310,25 @@ void WaveformView::mouseUp (const juce::MouseEvent& e)
     dragLoopPreviewStart = 0;
     dragLoopPreviewEnd = 0;
     drawStartedFromAlt = false;
+}
+
+void WaveformView::mouseDoubleClick (const juce::MouseEvent& e)
+{
+    const auto sampleSnap = processor.sampleData.getSnapshot();
+    if (sampleSnap == nullptr || ! e.mods.isLeftButtonDown() || ! (sliceDrawMode || altModeActive)
+        || findPlaceholderAt (getPlaceholderSlots (sampleSnap), e.x) != nullptr)
+        return;
+
+    const int frame = pixelToSample (e.x);
+    for (const auto& sample : sampleSnap->sessionSamples)
+    {
+        if (frame < sample.startFrame || frame >= sample.startFrame + sample.numFrames)
+            continue;
+        SampleTools::sliceWholeSample (processor, sample.sampleId);
+        if (! altModeActive)
+            setSliceDrawMode (false);
+        return;
+    }
 }
 
 void WaveformView::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& w)

@@ -372,7 +372,7 @@ int SignalChainBar::countEffectiveModuleOverrides (Module module,
             count += checkFloat (kLockDecay, slice.decaySec, globals.decaySec);
             count += checkFloat (kLockSustain, slice.sustainLevel, globals.sustain);
             count += checkFloat (kLockRelease, slice.releaseSec, globals.releaseSec);
-            count += checkBool (kLockReleaseTail, slice.releaseTail, globals.releaseTail);
+            count += checkInt (kLockReleaseTail, slice.tailMode, globals.tailMode);
             count += checkFloat (kLockVolume, slice.volume, globals.volumeDb);
             break;
 
@@ -386,8 +386,7 @@ int SignalChainBar::countEffectiveModuleOverrides (Module module,
                 ++count; // default is slice start
             if ((slice.lockMask & kLockLoopLength) != 0 && slice.loopLength != 0)
                 ++count; // default is full slice length
-            if ((slice.lockMask & kLockOutputBus) != 0)
-                ++count; // no global equivalent
+            count += checkInt (kLockOutputBus, slice.outputBus, globals.outputBus);
             break;
     }
 
@@ -1444,8 +1443,8 @@ void SignalChainBar::rebuildAmpModule (const LayoutInput& input,
         ? resolveLockedValue (selectedSlice, kLockRelease, selectedSlice->releaseSec, globals.releaseSec)
         : std::pair<float, bool> { globals.releaseSec, false };
     const auto [tail, tailLocked] = input.sliceScope
-        ? resolveLockedValue (selectedSlice, kLockReleaseTail, selectedSlice->releaseTail, globals.releaseTail)
-        : std::pair<bool, bool> { globals.releaseTail, false };
+        ? resolveLockedValue (selectedSlice, kLockReleaseTail, selectedSlice->tailMode, globals.tailMode)
+        : std::pair<int, bool> { globals.tailMode, false };
     const auto [gain, gainLocked] = input.sliceScope
         ? resolveLockedValue (selectedSlice, kLockVolume, selectedSlice->volume, globals.volumeDb)
         : std::pair<float, bool> { globals.volumeDb, false };
@@ -1462,7 +1461,7 @@ void SignalChainBar::rebuildAmpModule (const LayoutInput& input,
                               float dragPerPixel,
                               int textDecimals,
                               bool isLocked,
-                              bool isBoolean = false,
+                              int choiceCount = 0,
                               float displayScale = 1.0f,
                               bool drawTrailingDivider = false)
     {
@@ -1480,7 +1479,8 @@ void SignalChainBar::rebuildAmpModule (const LayoutInput& input,
         c.dragPerPixel = dragPerPixel;
         c.textDecimals = textDecimals;
         c.isLocked = isLocked;
-        c.isBoolean = isBoolean;
+        c.isChoice = choiceCount > 0;
+        c.choiceCount = choiceCount;
         c.displayScale = displayScale;
         c.drawTrailingDivider = drawTrailingDivider;
         addParamCell (c);
@@ -1496,24 +1496,24 @@ void SignalChainBar::rebuildAmpModule (const LayoutInput& input,
                 IntersectProcessor::FieldAttack, kLockAttack,
                 input.sliceScope ? attackSec : attackDisplayValue,
                 0.0f, input.sliceScope ? 1.0f : 1000.0f, input.sliceScope ? 0.001f : 1.0f,
-                1.0f, 0, attackLocked, false, input.sliceScope ? 1000.0f : 1.0f, true);
+                1.0f, 0, attackLocked, 0, input.sliceScope ? 1000.0f : 1.0f, true);
     addAmpCell (row1[1], "DEC", formatMs (decayDisplayValue),
                 IntersectProcessor::FieldDecay, kLockDecay,
                 input.sliceScope ? decaySec : decayDisplayValue,
                 0.0f, input.sliceScope ? 5.0f : 5000.0f, input.sliceScope ? 0.001f : 1.0f,
-                1.0f, 0, decayLocked, false, input.sliceScope ? 1000.0f : 1.0f, true);
+                1.0f, 0, decayLocked, 0, input.sliceScope ? 1000.0f : 1.0f, true);
     addAmpCell (row1[2], "SUS", formatPercent (sustainDisplayValue, 1),
                 IntersectProcessor::FieldSustain, kLockSustain,
                 sustainValue, 0.0f, input.sliceScope ? 1.0f : 100.0f, input.sliceScope ? 0.001f : 0.1f,
-                0.5f, 1, sustainLocked, false, input.sliceScope ? 100.0f : 1.0f);
+                0.5f, 1, sustainLocked, 0, input.sliceScope ? 100.0f : 1.0f);
     addAmpCell (row2[0], "REL", formatMs (releaseDisplayValue),
                 IntersectProcessor::FieldRelease, kLockRelease,
                 input.sliceScope ? releaseSec : releaseDisplayValue,
                 0.0f, input.sliceScope ? 5.0f : 5000.0f, input.sliceScope ? 0.001f : 1.0f,
-                1.0f, 0, releaseLocked, false, input.sliceScope ? 1000.0f : 1.0f, true);
-    addAmpCell (row2[1], "TAIL", formatBool (tail),
+                1.0f, 0, releaseLocked, 0, input.sliceScope ? 1000.0f : 1.0f, true);
+    addAmpCell (row2[1], "TAIL", getChoiceName (tail, { "OFF", "ON", "END" }),
                 IntersectProcessor::FieldReleaseTail, kLockReleaseTail,
-                tail ? 1.0f : 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0, tailLocked, true);
+                (float) tail, 0.0f, (float) TailMode::End, 1.0f, 0.0f, 0, tailLocked, 3);
     addAmpCell (row2[2], "GAIN", formatGain (gain),
                 IntersectProcessor::FieldVolume, kLockVolume,
                 gain, -100.0f, 24.0f, 0.1f, 0.3f, 1, gainLocked);
@@ -1546,8 +1546,8 @@ void SignalChainBar::rebuildPlaybackModule (const LayoutInput& input,
         ? resolveLockedValue (selectedSlice, kLockMuteGroup, selectedSlice->muteGroup, globals.muteGroup)
         : std::pair<int, bool> { globals.muteGroup, false };
     const auto [outputBus, outputLocked] = input.sliceScope
-        ? resolveLockedValue (selectedSlice, kLockOutputBus, selectedSlice->outputBus, 0)
-        : std::pair<int, bool> { 0, false };
+        ? resolveLockedValue (selectedSlice, kLockOutputBus, selectedSlice->outputBus, globals.outputBus)
+        : std::pair<int, bool> { globals.outputBus, false };
 
     const auto [crossfadePct, crossfadeLocked] = input.sliceScope
         ? resolveLockedValue (selectedSlice, kLockCrossfade, selectedSlice ? selectedSlice->crossfadePct : 0.0f, globals.crossfadePct)
@@ -1627,14 +1627,9 @@ void SignalChainBar::rebuildPlaybackModule (const LayoutInput& input,
                    IntersectProcessor::FieldOneShot, kLockOneShot,
                    oneShot ? 1.0f : 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0, oneShotLocked, true, false, 0, 0.0f, true);
 
-    if (input.sliceScope)
-    {
-        addOutputCell (row2[2], "OUT", juce::String (outputBus + 1),
-                       IntersectProcessor::FieldOutputBus, kLockOutputBus,
-                       (float) outputBus, 0.0f, (float) (kMaxOutputBuses - 1), 1.0f, 0.25f, 0, outputLocked, false, false, 0, 1.0f);
-        return;
-    }
-
+    addOutputCell (row2[2], "OUT", juce::String (outputBus + 1),
+                   IntersectProcessor::FieldOutputBus, kLockOutputBus,
+                   (float) outputBus, 0.0f, (float) (kMaxOutputBuses - 1), 1.0f, 0.25f, 0, outputLocked, false, false, 0, 1.0f);
 }
 
 void SignalChainBar::paint (juce::Graphics& g)

@@ -114,13 +114,28 @@ A few notable parameters:
 - **Loop crossfade (`FADE`)** smooths loop and ping-pong seams with an equal-power crossfade. Active only when `LOOP` is not `Off`. Start at 5–10% for short loops, more for long loops.
 - **`1SHOT`** ignores normal note-off — the slice plays through to the end. A host-level "all notes off" still kills it.
 - **`REV`** plays the slice backwards. Combine with `LOOP=Ping-Pong` for a back-and-forth pattern.
+- **`TAIL`** (in the Amp module) decides what happens at the end of the slice: `OFF` stops there, `ON` lets a released note ring on past it, and `END` plays on to the end of the sample.
 - **Mute groups** let voices in the same group choke each other (newest wins). Group `0` disables choking. Useful for hi-hat open/closed style pairs.
+
+### Play on to the end of the sample
+
+Set `TAIL` to `END` and a note starts at its slice and carries on to the end of the sample, so slices work as starting points. That suits breakbeats: start anywhere, and the rest of the break follows. Set it on the `SAMPLE` tab for every slice, or on the `SLICE` tab for one.
+
+- Slice edges don't move, so `SLICES` export still gives the slices as you cut them.
+- A note still stops when you let go of the key. Turn on `1SHOT` to hear the rest from a short tap.
+- Slices in the same mute group cut each other off, so a new slice takes over from the one playing.
+- With `REV` on, notes play back to the start of the sample.
+- With `LOOP` on, the loop runs from the slice to the end of the sample, unless you set a loop length by dragging the loop handles.
+
+### One slice from a whole sample
+
+For a one-shot, or a stem you want to play across a range of notes, right-click the sample and choose **Slice whole sample**, or turn on `ADD` and double-click the waveform. Existing slices stay. Give the slice a note range to play it chromatically.
 
 ## Voices and output
 
 INTERSECT has **32 voice slots: 31 playable plus one reserved preview voice** for sample auditioning and lazy chop. When all playable voices are in use, the engine steals the voice whose amp envelope is at the lowest level.
 
-`OUT` (in `SLICE` mode) routes a slice to one of 16 stereo output buses. The main bus (bus 1) is always active; additional buses must be enabled in your DAW's plugin bus layout.
+`OUT` picks one of 16 stereo output buses. Set it on the `SAMPLE` tab to send all of a sample's slices there, or on the `SLICE` tab for one slice. A slice with its own `OUT` keeps it. The main bus (bus 1) is always active; additional buses must be enabled in your DAW's plugin bus layout.
 
 ## Undo, redo, MIDI panic
 

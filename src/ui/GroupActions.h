@@ -21,11 +21,11 @@ public:
     /** Duplicate sample / Duplicate as separate sample: adds the file again with a copy of its slices. */
     std::function<void (int sampleId)> duplicateSample;
 
-    /** Right-click on a standalone sample: Group with…, Add to group ›, Duplicate sample, Remove…. */
+    /** Right-click on a standalone sample: Slice whole sample, Group with…, Add to group ›, Duplicate sample, Remove…. */
     void showSampleMenu (juce::Component& anchor, juce::Rectangle<int> area, int sampleId,
                          std::function<void()> removeSample);
 
-    /** Right-click on a group: Add sample…, Remove from group ›, Duplicate as separate sample ›,
+    /** Right-click on a group: Slice whole group, Add sample…, Remove from group ›, Duplicate as separate sample ›,
         Ungroup, Remove group…. */
     void showGroupMenu (juce::Component& anchor, juce::Rectangle<int> area, int anchorId);
 

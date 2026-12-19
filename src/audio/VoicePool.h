@@ -31,7 +31,7 @@ struct VoiceStartParams
     bool  sampleFormantComp = false;
     int   sampleGrainMode  = 0;
     float sampleVolume     = 0.0f;   // dB
-    bool  sampleReleaseTail = false;
+    int   sampleTailMode   = (int) TailMode::Off;
     bool  sampleReverse    = false;
     int   sampleLoopMode   = 0;
     bool  sampleOneShot    = false;
@@ -50,6 +50,7 @@ struct VoiceStartParams
     float sampleFilterEnvReleaseSec = 0.0f;
     float sampleFilterEnvAmount     = 0.0f;
     float sampleCrossfadePct        = 0.0f;
+    int   sampleOutputBus           = 0;
     int   rootNote = kDefaultRootNote;
     int   sliceRootNote = kDefaultRootNote;  // per-slice root for range transpose
 
@@ -113,6 +114,9 @@ public:
                             int startSample, int numSamples);
 
     void prepareToPlay (double sampleRate, int maxBlockSize);
+
+    /** Message thread: what Bungee notes need (StretchEngines), for `numVoices` voices and the preview. */
+    void makeBungeeEngines (double sampleRate, int grainMode, int numVoices);
     void setSampleRate (double sr);
     double getSampleRate() const { return sampleRate; }
 

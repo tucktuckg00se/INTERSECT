@@ -65,7 +65,7 @@ void ActionPanel::triggerAddSliceMode()
     const bool nextState = ! waveformView.isSliceDrawModeActive();
     waveformView.setSliceDrawMode (nextState);
     if (nextState)
-        waveformView.showOverlayHint ("ADD mode: drag on waveform to create a slice.", 0, true);
+        waveformView.showOverlayHint ("ADD mode: drag on the waveform to create a slice, or double-click for the whole sample.", 0, true);
     else
         waveformView.clearOverlayHint();
     repaint();

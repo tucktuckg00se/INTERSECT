@@ -24,7 +24,7 @@ description: "Tour of every visible area of the INTERSECT editor — header bar,
 
 | Area | Function | Notes |
 | --- | --- | --- |
-| Sample lane | Compact session-sample overview above the slice lane | Reflects selection and zoom; drag to reorder samples; includes per-sample buttons drawn as icons (hover one to see what it does): `AUDIO`, `SLICES` and `MIDI` (see [Audio, slice and MIDI export](#audio-slice-and-midi-export)), `STEMS` (two stacked waveforms; a stop square cancels while it runs) and an `X` that removes the sample (a small question pops up first: `REMOVE` or `Return` confirms, `CANCEL` / `Esc` keeps it; hold `Shift` to skip the question). A [sample group]({{ site.baseurl }}{% link sample-groups.md %}) shows as one block with `AUDIO` (each member's own file), `SLICES`, `MIDI`, `MIX` (three faders: each member's mute, level and output) and `X` (removes the whole group). Right-click a sample or group for a menu (`Group with...`, `Add to group`, `Duplicate sample`, `Ungroup` and more) that opens in a small box like the other prompts |
+| Sample lane | Compact session-sample overview above the slice lane | Reflects selection and zoom; drag to reorder samples; includes per-sample buttons drawn as icons (hover one to see what it does): `AUDIO`, `SLICES` and `MIDI` (see [Audio, slice and MIDI export](#audio-slice-and-midi-export)), `STEMS` (two stacked waveforms; a stop square cancels while it runs) and an `X` that removes the sample (a small question pops up first: `REMOVE` or `Return` confirms, `CANCEL` / `Esc` keeps it; hold `Shift` to skip the question). A [sample group]({{ site.baseurl }}{% link sample-groups.md %}) shows as one block with `AUDIO` (each member's own file), `SLICES`, `MIDI`, `MIX` (three faders: each member's mute, level and output) and `X` (removes the whole group). Right-click a sample or group for a menu (`Slice whole sample`, `Group with...`, `Add to group`, `Duplicate sample`, `Ungroup` and more) that opens in a small box like the other prompts |
 | Slice lane | Compact slice-region overview above the waveform | Click a block to select its slice; drag a block into your DAW or sampler for that slice's WAV (a group's slice: one per member it plays). Reflects selection and zoom; a slice with its own group members gets an orange corner |
 | Waveform | Main editing surface | Drag-and-drop loading/appending, drawing slices, editing the selected slice's edges, moving/duplicating it, Shift+click preview. A group shows one lane per member, with a header (number, `M`, and on hover the name, level, `x` and a menu) and `+ ADD SAMPLE` under the lanes; a standalone sample shows `+ GROUP` on hover |
 | Overlay hints | Contextual help and action prompts | Used by `ADD`, `AUTO`, and other actions |
@@ -175,7 +175,7 @@ Opening settings asks GitHub whether a newer release exists (at most every 6 hou
 
 | Button | Function | Notes |
 | --- | --- | --- |
-| `ADD` | Toggle draw-slice mode | Drag on the waveform to create a slice |
+| `ADD` | Toggle draw-slice mode | Drag on the waveform to create a slice, or double-click a sample to make one slice of all of it |
 | `LAZY` / `STOP` | Start/stop real-time lazy chopping | Label changes while active |
 | `AUTO` | Open/close Auto Chop panel | Requires a selected slice |
 | `COPY` | Duplicate selected slice | Equivalent to duplicate command |

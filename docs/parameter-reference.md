@@ -68,6 +68,8 @@ The sample-level tables below describe the settings on the `SAMPLE` tab (ranges,
 | `defaultReleaseTail` | Sample Release Tail | bool | off / on | off | — |
 | `defaultMuteGroup` | Sample Mute Group | int | 0 to 32 (0 = off) | 0 | group |
 
+`OUT` on the `SAMPLE` tab (output 1 to 16, default 1) is newer than the legacy parameters, so it has no ID.
+
 ## Plugin level (automatable)
 
 | ID | Label | Type | Range | Default | Units |

@@ -2,11 +2,7 @@
 #include "GroupMix.h"
 #include "../Constants.h"
 
-// Include Signalsmith Stretch
-#include "signalsmith-stretch.h"
-
-// Include Bungee
-#include "bungee/Bungee.h"
+#include "StretchEngines.h"
 
 #include <algorithm>
 #include <cmath>
@@ -110,12 +106,17 @@ static VoiceBoundaryAction classifyBoundaryAction (Voice& v,
 
     const bool canReleaseTail = direction == PlaybackDirection::forward
         ? (position < v.bufferEnd)
-        : (position >= 0.0);
+        : (position >= v.bufferStart);
     if (v.releaseTail && canReleaseTail)
         return VoiceBoundaryAction::releaseTail;
 
     return VoiceBoundaryAction::release;
 }
+
+// Where a voice with nothing left to play holds while it fades out: the edge of what it played,
+// which with TAIL is its sample's edge (holding at the slice's would play the tail again).
+static inline int releasedVoiceStart (const Voice& v) { return v.releaseTail ? v.bufferStart : v.startSample; }
+static inline int releasedVoiceEnd   (const Voice& v) { return v.releaseTail ? v.bufferEnd : v.endSample; }
 
 // --- Virtual loop helpers ---
 
@@ -192,13 +193,19 @@ static inline float readVoiceInterpolated (const Voice& v, const SampleData& sam
     return s0 + (readVoiceFrame (v, sample, frame + 1, channel) - s0) * frac;
 }
 
+// The last frame a voice may read: its own sample's, and never past the buffer.
+static inline int lastReadableFrame (const Voice& v, const SampleData& sample)
+{
+    return juce::jmin (v.bufferEnd, sample.getNumFrames()) - 1;
+}
+
 static float readClampedSample (const Voice& v, const SampleData& sample, double pos, int channel)
 {
-    const int maxFrame = sample.getNumFrames() - 1;
-    if (maxFrame < 0)
+    const int maxFrame = lastReadableFrame (v, sample);
+    if (maxFrame < v.bufferStart)
         return 0.0f;
 
-    return readVoiceInterpolated (v, sample, juce::jlimit (0.0, (double) maxFrame, pos), channel);
+    return readVoiceInterpolated (v, sample, juce::jlimit ((double) v.bufferStart, (double) maxFrame, pos), channel);
 }
 
 static float readBoundedSliceSample (const Voice& v, const SampleData& sample, double pos,
@@ -314,14 +321,15 @@ static int reflectPingPongFrame (int frame, int start, int end)
 static float readRepitchClampedSample (const Voice& v, const SampleData& sample, double pos,
                                        int channel, RepitchMode mode)
 {
-    const int maxFrame = sample.getNumFrames() - 1;
-    if (maxFrame < 0)
+    const int minFrame = v.bufferStart;
+    const int maxFrame = lastReadableFrame (v, sample);
+    if (maxFrame < minFrame)
         return 0.0f;
 
     return readMappedRepitchSample (v, sample, pos, channel, mode,
-                                    [maxFrame] (int frame)
+                                    [minFrame, maxFrame] (int frame)
                                     {
-                                        return juce::jlimit (0, maxFrame, frame);
+                                        return juce::jlimit (minFrame, maxFrame, frame);
                                     });
 }
 
@@ -706,6 +714,7 @@ VoicePool::VoicePool()
 
     for (auto& v : voices)
     {
+        v.engines = std::make_shared<StretchEngines>();
         v.stretchInBufL.resize (kMaxStretchInputSamples);
         v.stretchInBufR.resize (kMaxStretchInputSamples);
         v.stretchOutBufL.resize (kStretchBlockSize);
@@ -723,6 +732,25 @@ void VoicePool::prepareToPlay (double sr, int maxBlockSize)
     const int scratchSize = juce::jmax (1, maxBlockSize);
     scratchL.resize ((size_t) scratchSize, 0.0f);
     scratchR.resize ((size_t) scratchSize, 0.0f);
+
+    for (auto& v : voices)
+    {
+        if (v.engines->prepare (sr))
+        {
+            v.active = false;   // a note can't go on at another rate; the kit reloads for it too
+            v.bungeeStretcher = nullptr;
+        }
+    }
+}
+
+// GRAIN 0=Fast, 1=Normal, 2=Smooth as Bungee's log2 hop adjust. Smooth plays as Normal.
+static int bungeeHopAdjust (int grainMode) { return grainMode <= 0 ? -1 : 0; }
+
+void VoicePool::makeBungeeEngines (double sr, int grainMode, int numVoices)
+{
+    for (int i = 0; i < kMaxVoices; ++i)
+        if (i < numVoices || i == kPreviewVoiceIndex)
+            voices[(size_t) i].engines->makeBungee (sr, bungeeHopAdjust (grainMode));
 }
 
 void VoicePool::setSampleRate (double sr)
@@ -796,6 +824,7 @@ void VoicePool::initPreviewVoiceCommon (Voice& v,
     v.loopStartSample = startSample;
     v.loopEndSample   = endSample;
     v.inLoopRegion    = true;
+    v.bufferStart   = startSample;
     v.bufferEnd     = endSample;
     v.pingPong      = false;
     v.muteGroup     = 0;
@@ -835,75 +864,40 @@ void VoicePool::initPreviewVoiceStretch (Voice& v, int sourceStartSample, const 
 {
     v.repitchMode = p.repitchMode;
 
-    if (p.stretchEnabled && p.dawBpm > 0.0f && p.bpm > 0.0f)
+    const bool stretched = p.stretchEnabled && p.dawBpm > 0.0f && p.bpm > 0.0f;
+    const float speedRatio = stretched ? p.dawBpm / p.bpm : 1.0f;
+
+    if (p.algorithm == 0 || p.sample == nullptr)
     {
-        const float speedRatio = p.dawBpm / p.bpm;
-        if (p.algorithm == 0)
-        {
-            v.speed = speedRatio;
-            return;
-        }
-
-        if (p.algorithm == 2 && p.sample != nullptr)
-        {
-            v.bungeeActive = true;
-            v.bungeeSpeed = (double) speedRatio;
-            v.bungeeSrcPos = sourceStartSample;
-            initBungee (v, p.pitch, p.sampleRate, juce::jlimit (-1, 1, p.grainMode - 1));
-            return;
-        }
-
-        if (p.sample != nullptr)
-        {
-            v.stretchActive = true;
-            v.stretchTimeRatio = speedRatio;
-            v.stretchPitchSemis = p.pitch;
-            v.stretchSrcPos = sourceStartSample;
-            initStretcher (v, p.pitch, p.sampleRate,
-                           p.tonality, p.formant, p.formantComp, *p.sample);
-            return;
-        }
+        v.speed = stretched && p.algorithm == 0 ? speedRatio : std::pow (2.0f, p.pitch / 12.0f);
     }
-
-    if (p.algorithm == 1 && p.sample != nullptr)
-    {
-        v.stretchActive = true;
-        v.stretchTimeRatio = 1.0f;
-        v.stretchPitchSemis = p.pitch;
-        v.stretchSrcPos = sourceStartSample;
-        initStretcher (v, p.pitch, p.sampleRate,
-                       p.tonality, p.formant, p.formantComp, *p.sample);
-        return;
-    }
-
-    if (p.algorithm == 2 && p.sample != nullptr)
+    else if (p.algorithm == 2)
     {
         v.bungeeActive = true;
-        v.bungeeSpeed = 1.0;
+        v.bungeeSpeed = (double) speedRatio;
         v.bungeeSrcPos = sourceStartSample;
-        initBungee (v, p.pitch, p.sampleRate, juce::jlimit (-1, 1, p.grainMode - 1));
-        return;
+        initBungee (v, p.pitch, p.sampleRate, p.grainMode);
     }
-
-    v.speed = std::pow (2.0f, p.pitch / 12.0f);
+    else
+    {
+        v.stretchActive = true;
+        v.stretchTimeRatio = speedRatio;
+        v.stretchPitchSemis = p.pitch;
+        v.stretchSrcPos = sourceStartSample;
+        initStretcher (v, p.pitch, p.sampleRate, p.tonality, p.formant, p.formantComp, *p.sample);
+    }
 }
 
 void VoicePool::initStretcher (Voice& v, float pitchSemis, double sr,
                                float tonalityHz, float formantSemis, bool formantComp,
                                const SampleData& sample)
 {
-    int blockSize = std::max (256, (int)(sr * 0.023));   // ~1024 @ 44.1k (~23ms)
-    int interval  = std::max (64,  (int)(sr * 0.006));   // ~256 @ 44.1k (~6ms)
-
-    if (! v.stretcher)
-        v.stretcher = std::make_shared<signalsmith::stretch::SignalsmithStretch<float, void>>();
-    v.stretcher->configure (2, blockSize, interval, false);
+    v.stretcher = &v.engines->startSignalsmith (sr);
 
     float tonalityLimit = (tonalityHz > 0.0f && sr > 0.0) ? (float)(tonalityHz / sr) : 0.0f;
     v.stretcher->setTransposeSemitones (pitchSemis, tonalityLimit);
 
-    if (formantSemis != 0.0f || formantComp)
-        v.stretcher->setFormantSemitones (formantSemis, formantComp);
+    v.stretcher->setFormantSemitones (formantSemis, formantComp);   // always: the engine keeps its last note's
 
     v.stretchOutReadPos = 0;
     v.stretchOutAvail = 0;
@@ -914,13 +908,7 @@ void VoicePool::initStretcher (Voice& v, float pitchSemis, double sr,
 
 void VoicePool::initBungee (Voice& v, float pitchSemis, double sr, int grainMode)
 {
-    Bungee::SampleRates rates;
-    rates.input  = (int) sr;
-    rates.output = (int) sr;
-
-    int hopAdj = juce::jlimit (-1, 0, grainMode);
-    v.bungeeStretcher = std::make_shared<Bungee::Stretcher<Bungee::Basic>> (rates, 2, hopAdj);
-
+    v.bungeeStretcher = &v.engines->startBungee (sr, bungeeHopAdjust (grainMode));
     v.bungeePitch = std::pow (2.0, (double) pitchSemis / 12.0);
     v.bungeeOutReadPos = 0;
     v.bungeeOutAvail = 0;
@@ -940,8 +928,10 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
     v.midiNote  = p.note;
     v.velocity  = p.velocity / 127.0f;
 
-    v.startSample = s.startSample;
-    v.endSample   = s.endSample;
+    // The slice's own sample (a group's anchor): the voice never reads outside it.
+    const auto* own = sample.findSessionSampleById (s.sampleId);
+    v.bufferStart = own != nullptr ? own->startFrame : 0;
+    v.bufferEnd   = own != nullptr ? own->startFrame + own->numFrames : sample.getNumFrames();
 
     // Resolve parameters via inheritance
     float attack   = sm.resolveParam (sliceIdx, kLockAttack,   s.attackSec,    p.sampleAttackSec);
@@ -962,7 +952,7 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
     v.direction = rev ? -1 : 1;
     v.position  = rev ? (s.endSample - 1) : s.startSample;
 
-    v.outputBus = (int) sm.resolveParam (sliceIdx, kLockOutputBus, (float) s.outputBus, 0.0f);
+    v.outputBus = (int) sm.resolveParam (sliceIdx, kLockOutputBus, (float) s.outputBus, (float) p.sampleOutputBus);
     if (p.outputBusOverride >= 0)
         v.outputBus = p.outputBusOverride;
 
@@ -1002,15 +992,12 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
 
     int grainMode = (int) sm.resolveParam (sliceIdx, kLockGrainMode,
                                            (float) s.grainMode, (float) p.sampleGrainMode);
-    // Convert grainMode index (0=Fast, 1=Normal, 2=Smooth) to log2 hop adjust (-1, 0, +1)
-    int hopAdj = grainMode - 1;
 
     v.volume = dbToLinear (sm.resolveParam (sliceIdx, kLockVolume, s.volume, p.sampleVolume));
     v.repitchMode = juce::jlimit (0, 2, repitchMode);
 
-    v.releaseTail = sm.resolveParam (sliceIdx, kLockReleaseTail,
-                                      s.releaseTail ? 1.0f : 0.0f,
-                                      p.sampleReleaseTail ? 1.0f : 0.0f) > 0.5f;
+    const int tailMode = (int) sm.resolveParam (sliceIdx, kLockReleaseTail, (float) s.tailMode, (float) p.sampleTailMode);
+    v.releaseTail = tailMode != (int) TailMode::Off;
     v.oneShot = sm.resolveParam (sliceIdx, kLockOneShot,
                                   s.oneShot ? 1.0f : 0.0f,
                                   p.sampleOneShot ? 1.0f : 0.0f) > 0.5f;
@@ -1047,24 +1034,20 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
                                                     s.filterEnvReleaseSec, p.sampleFilterEnvReleaseSec);
     v.filterEnvAmount = sm.resolveParam (sliceIdx, kLockFilterEnvAmount,
                                          s.filterEnvAmount, p.sampleFilterEnvAmount);
-    v.bufferEnd = sample.getNumFrames();
 
-    // Resolve loop bounds (independent of slice bounds)
+    // Where the note plays and loops (the slice, or on to the sample's end)
     {
-        int loopOff = (int) sm.resolveParam (sliceIdx, kLockLoopStart,
-                                              (float) s.loopStartOffset, 0.0f);
-        int loopLen = (int) sm.resolveParam (sliceIdx, kLockLoopLength,
-                                              (float) s.loopLength, 0.0f);
-        const int sliceLen = s.endSample - s.startSample;
-        loopOff = juce::jlimit (0, juce::jmax (0, sliceLen - 1), loopOff);
+        const int loopOff = (int) sm.resolveParam (sliceIdx, kLockLoopStart, (float) s.loopStartOffset, 0.0f);
+        const int loopLen = (int) sm.resolveParam (sliceIdx, kLockLoopLength, (float) s.loopLength, 0.0f);
+        const auto bounds = resolvePlayBounds (s.startSample, s.endSample, v.bufferStart, v.bufferEnd,
+                                               tailMode, rev, loopOff, loopLen);
+        v.startSample     = bounds.start;
+        v.endSample       = bounds.end;
+        v.loopStartSample = bounds.loopStart;
+        v.loopEndSample   = bounds.loopEnd;
 
-        v.loopStartSample = s.startSample + loopOff;
-        v.loopEndSample   = (loopLen > 0)
-            ? juce::jlimit (v.loopStartSample, s.endSample, v.loopStartSample + loopLen)
-            : s.endSample;
-
-        // Voice starts outside the loop region unless loop bounds equal slice bounds
-        v.inLoopRegion = (v.loopStartSample == s.startSample && v.loopEndSample == s.endSample);
+        // Voice starts outside the loop region unless the loop is everything it plays
+        v.inLoopRegion = (v.loopStartSample == v.startSample && v.loopEndSample == v.endSample);
     }
 
     // Resolve crossfade (relative to loop bounds, not slice bounds)
@@ -1076,9 +1059,9 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
             int fadeLen = crossfadePercentToSamples (v.crossfadePct, loopLen, v.pingPong);
 
             if (v.pingPong)
-                fadeLen = clampPingPongCrossfadeLengthSamples (fadeLen, v.loopStartSample, v.loopEndSample, v.bufferEnd);
+                fadeLen = clampPingPongCrossfadeLengthSamples (fadeLen, v.loopStartSample, v.loopEndSample, v.bufferStart, v.bufferEnd);
             else if (v.looping)
-                fadeLen = clampLoopCrossfadeLengthSamples (fadeLen, v.loopStartSample, v.loopEndSample, v.bufferEnd, rev);
+                fadeLen = clampLoopCrossfadeLengthSamples (fadeLen, v.loopStartSample, v.loopEndSample, v.bufferStart, v.bufferEnd, rev);
 
             v.crossfadeLenSamples = juce::jmax (0, fadeLen);
         }
@@ -1117,7 +1100,7 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
             v.bungeeSpeed = rev ? -(double) speedRatio : (double) speedRatio;
             v.bungeeSrcPos = rev ? (s.endSample - 1) : s.startSample;
 
-            initBungee (v, pitch, sampleRate, hopAdj);
+            initBungee (v, pitch, sampleRate, grainMode);
         }
         else
         {
@@ -1152,7 +1135,7 @@ void VoicePool::startVoice (int voiceIdx, const VoiceStartParams& p,
             v.bungeeSpeed = rev ? -1.0 : 1.0;
             v.bungeeSrcPos = rev ? (s.endSample - 1) : s.startSample;
 
-            initBungee (v, pitch, sampleRate, hopAdj);
+            initBungee (v, pitch, sampleRate, grainMode);
         }
         else
         {
@@ -1323,7 +1306,7 @@ static void fillStretchBlock (Voice& v, const SampleData& sample)
             case VoiceBoundaryAction::releaseTail:
                 v.stretchSrcPos = (v.direction > 0)
                     ? std::min (v.stretchSrcPos, (double) v.bufferEnd - 1)
-                    : std::max (v.stretchSrcPos, 0.0);
+                    : std::max (v.stretchSrcPos, (double) v.bufferStart);
                 break;
 
             case VoiceBoundaryAction::release:
@@ -1338,8 +1321,8 @@ static void fillStretchBlock (Voice& v, const SampleData& sample)
                     recordStretchFedPosition (v, lastPos);
                 }
                 v.stretchSrcPos = (v.direction > 0)
-                    ? (double) v.endSample
-                    : (double) v.startSample;
+                    ? (double) releasedVoiceEnd (v)
+                    : (double) releasedVoiceStart (v);
                 i = inputSamples;
                 break;
             }
@@ -1749,7 +1732,7 @@ void VoicePool::processVoiceSample (int i, const SampleData& sample, double /*sr
 
             case VoiceBoundaryAction::release:
                 releaseVoiceIfNeeded (v);
-                newPos = juce::jlimit ((double) v.startSample, (double) v.endSample - 1, newPos);
+                newPos = juce::jlimit ((double) releasedVoiceStart (v), (double) releasedVoiceEnd (v) - 1, newPos);
                 break;
         }
 

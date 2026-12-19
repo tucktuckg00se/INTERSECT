@@ -15,6 +15,10 @@ public:
 
     struct Snapshot
     {
+        // Not constexpr on purpose: GCC's UBSan build would work out all 32 snapshots at compile
+        // time, for minutes and gigabytes.
+        Snapshot() {}
+
         std::array<SampleData::SessionSample, SampleData::kMaxSessionSamples> sessionSamples {};
         int numSessionSamples = 0;
         int selectedSessionSampleId = -1;

@@ -5,6 +5,7 @@
 #include "GroupLanes.h"
 #include "GroupUi.h"
 #include "SampleLane.h"
+#include "SampleTools.h"
 
 namespace
 {
@@ -62,9 +63,12 @@ void GroupActions::showSampleMenu (juce::Component& anchor, juce::Rectangle<int>
     }
 
     std::vector<CalloutMenu::Item> items;
-    items.push_back ({ ellipsis ("Group with"),
-                       [&p, safe, area, sampleId] { if (safe != nullptr) GroupCallouts::showPicker (*safe, area, p, sampleId); },
-                       canGroup });
+    items.push_back ({ "Slice whole sample", [&p, sampleId] { SampleTools::sliceWholeSample (p, sampleId); },
+                       sample != nullptr && ! sample->isPlaceholder() });
+    items.push_back (CalloutMenu::Item::separatorThen (
+        { ellipsis ("Group with"),
+          [&p, safe, area, sampleId] { if (safe != nullptr) GroupCallouts::showPicker (*safe, area, p, sampleId); },
+          canGroup }));
     if (! groups.empty())
     {
         CalloutMenu::Item add;
@@ -106,9 +110,11 @@ void GroupActions::showGroupMenu (juce::Component& anchor, juce::Rectangle<int> 
     }
 
     std::vector<CalloutMenu::Item> items;
-    items.push_back ({ ellipsis ("Add sample"),
-                       [&p, safe, area, anchorId] { if (safe != nullptr) GroupCallouts::showPicker (*safe, area, p, anchorId); },
-                       canAdd });
+    items.push_back ({ "Slice whole group", [&p, anchorId] { SampleTools::sliceWholeSample (p, anchorId); }, true });
+    items.push_back (CalloutMenu::Item::separatorThen (
+        { ellipsis ("Add sample"),
+          [&p, safe, area, anchorId] { if (safe != nullptr) GroupCallouts::showPicker (*safe, area, p, anchorId); },
+          canAdd }));
     items.push_back ({ ellipsis ("Mix"), [&p, safe, area, anchorId] { if (safe != nullptr) GroupCallouts::showMix (*safe, area, p, anchorId); } });
     items.push_back (std::move (removeMember));
     items.push_back (std::move (duplicateMember));

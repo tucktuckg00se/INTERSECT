@@ -36,7 +36,7 @@ struct SampleParams
     bool reverse = false;
     int loopMode = 0;
     bool oneShot = false;
-    bool releaseTail = false;
+    int tailMode = (int) TailMode::Off;
 
     float tonalityHz = 0.0f;
     float formantSemitones = 0.0f;
@@ -60,7 +60,9 @@ struct SampleParams
     float filterEnvReleaseSec = 0.0f;
     float filterEnvAmount = 0.0f;
 
-    static constexpr int kNumFields = 34;
+    int outputBus = 0;   // 0-based; a slice's own OUT replaces it
+
+    static constexpr int kNumFields = 35;
 
     /** Every field id that belongs to the sample level, in a stable order. */
     static const std::array<int, kNumFields>& fieldIds();

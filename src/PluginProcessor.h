@@ -602,6 +602,7 @@ private:
     };
     SpscQueue<LoadRequest, 32> loadRequests;   // roomy: stale requests are skipped, a dropped one would lose a reload
     void startRequestedLoads();   // message thread
+    void makeStretchEngines();    // message thread
     void clearVoicesBeforeSampleSwap();
     void clampSlicesToSampleBounds();
     void deleteSessionSample (int sampleId);   // audio thread, applies a prepared SampleRemoval

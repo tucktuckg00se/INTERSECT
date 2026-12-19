@@ -87,7 +87,7 @@ Filter notes:
 | Control | Function | Notes |
 | --- | --- | --- |
 | `ATK / DEC / SUS / REL` | Amp envelope | ATK `0–1000 ms`, DEC/REL `0–5000 ms`, SUS `0–100%` |
-| `TAIL` | Release-tail toggle | Allows playback to continue past slice boundary during release |
+| `TAIL` | What happens at the end of the slice | `OFF` stops there. `ON` lets a released note ring on past it. `END` [plays on to the end of the sample]({{ site.baseurl }}{% link workflow-basics.md %}#play-on-to-the-end-of-the-sample) |
 | `GAIN` | Volume of the sample (or slice) | `−100` to `+24 dB` |
 
 ### Playback module
@@ -98,8 +98,8 @@ Filter notes:
 | `LOOP` | Loop mode | `OFF`, `LOOP`, `PP` |
 | `FADE` | Loop crossfade amount | Active when `LOOP` is `LOOP` or `PP` |
 | `MUTE` | Mute group | `0–32`, `0` = off. Voices in the same group choke each other |
-| `1SHOT` | One-shot playback | Ignores note-off until the slice ends |
-| `OUT` | Output bus | `SLICE` mode only, `1` to `16` |
+| `1SHOT` | One-shot playback | Ignores note-off until the slice ends (with `TAIL` on `END`, until the sample ends) |
+| `OUT` | Output bus | `1` to `16`. On the `SAMPLE` tab it covers every slice that doesn't have its own |
 
 ## Plugin-level controls
 
@@ -117,7 +117,7 @@ These apply to the whole plugin, not to one sample, and are exposed as APVTS par
 
 | Button | Function |
 | --- | --- |
-| `ADD` | Toggle draw-slice mode (shows a waveform hint to drag and create a slice) |
+| `ADD` | Toggle draw-slice mode: drag on the waveform to create a slice, or double-click a sample to make one slice of all of it |
 | `LAZY` / `STOP` | Start/stop real-time lazy chopping |
 | `AUTO` | Open Auto Chop panel for the selected slice (prompts you to select a slice first if none is selected) |
 | `COPY` | Duplicate selected slice |
@@ -155,7 +155,7 @@ All three parameter cells support drag-to-edit (drag up/down) and double-click t
 | Click a sample's `AUDIO` button | Save a copy of the sample's audio (a group: its members' files, into a new folder) |
 | Drag a sample's `SLICES` button | Drop one WAV per slice into your DAW or sampler (a group: one per member each slice plays) |
 | Click a sample's `SLICES` button | Save one WAV per slice into a new folder (a group: one per member each slice plays) |
-| Right-click a sample or group in the sample lane | Menu: `Group with...`, `Add to group`, `Duplicate sample`, `Remove...`; for a group `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup`, `Remove group...` |
+| Right-click a sample or group in the sample lane | Menu: `Slice whole sample`, `Group with...`, `Add to group`, `Duplicate sample`, `Remove...`; for a group `Slice whole group`, `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup`, `Remove group...` |
 | Click a slice's block in the slice lane | Select slice |
 | Drag a slice's block out of the slice lane | Drop that slice as a WAV into your DAW or sampler (a group's slice: one per member it plays) |
 | Click empty waveform in `ADD` mode | Begin draw-slice gesture |

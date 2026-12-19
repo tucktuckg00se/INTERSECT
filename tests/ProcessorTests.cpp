@@ -5,7 +5,8 @@
 //
 // The main thread is the message thread. Fixtures live in tests/fixtures (see extract_state.py).
 
-#include "PluginProcessor.h"
+#include "ProcessorTestHost.h"
+#include "SampleToolTests.h"
 #include "audio/SliceEdits.h"
 #include "state/SessionState.h"
 #include "ui/TimelineMap.h"
@@ -26,158 +27,15 @@
 #include <utility>
 #include <vector>
 
+using namespace ProcessorTest;
+
 namespace
 {
-constexpr double kRate = 48000.0;
-constexpr int kBlock = 256;
-
-void require (bool condition, const std::string& message)
-{
-    if (! condition)
-        throw std::runtime_error (message);
-}
-
-juce::File writeSine (const juce::File& file, int numFrames)
-{
-    juce::AudioBuffer<float> buffer (2, numFrames);
-    for (int i = 0; i < numFrames; ++i)
-    {
-        const auto value = 0.5f * (float) std::sin (juce::MathConstants<double>::twoPi * i / 109.0);
-        buffer.setSample (0, i, value);
-        buffer.setSample (1, i, value);
-    }
-
-    file.deleteFile();
-    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
-    const auto options = juce::AudioFormatWriterOptions{}.withSampleRate (kRate).withNumChannels (2).withBitsPerSample (16);
-    auto writer = juce::WavAudioFormat().createWriterFor (stream, options);
-    require (writer != nullptr, "could not write test wav");
-    writer->writeFromAudioSampleBuffer (buffer, 0, numFrames);
-    return file;
-}
-
-// One second at each level, so the output shows which half (slice) is playing.
-juce::File writeTwoLevels (const juce::File& file, float firstLevel, float secondLevel)
-{
-    const int half = (int) kRate;
-    juce::AudioBuffer<float> buffer (2, half * 2);
-    for (int i = 0; i < half * 2; ++i)
-    {
-        const auto level = i < half ? firstLevel : secondLevel;
-        const auto value = level * (float) std::sin (juce::MathConstants<double>::twoPi * i / 109.0);
-        buffer.setSample (0, i, value);
-        buffer.setSample (1, i, value);
-    }
-
-    file.deleteFile();
-    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
-    const auto options = juce::AudioFormatWriterOptions{}.withSampleRate (kRate).withNumChannels (2).withBitsPerSample (16);
-    auto writer = juce::WavAudioFormat().createWriterFor (stream, options);
-    require (writer != nullptr, "could not write test wav");
-    writer->writeFromAudioSampleBuffer (buffer, 0, half * 2);
-    return file;
-}
-
-struct TempDir
-{
-    juce::File dir = juce::File::getSpecialLocation (juce::File::tempDirectory)
-                         .getNonexistentChildFile ("intersect-processor-test", {});
-    TempDir()  { dir.createDirectory(); }
-    ~TempDir() { dir.deleteRecursively(); }
-};
-
-// A processor plus what a host does around it: prepare, render blocks, run the message thread.
-struct Host
-{
-    IntersectProcessor processor;
-    juce::AudioBuffer<float> buffer;
-    juce::MidiBuffer midi;
-
-    Host()
-    {
-        processor.setRateAndBufferSizeDetails (kRate, kBlock);
-        processor.prepareToPlay (kRate, kBlock);
-        buffer.setSize (processor.getTotalNumOutputChannels(), kBlock);
-    }
-
-    ~Host() { processor.releaseResources(); }
-
-    void renderBlock()
-    {
-        buffer.clear();
-        processor.processBlock (buffer, midi);
-        midi.clear();
-    }
-
-    // Render blocks and run the message loop until done() holds (sample loads land in processBlock).
-    template <typename Done>
-    void runUntil (Done done, const std::string& what, juce::uint32 timeoutMs = 10000)
-    {
-        const auto start = juce::Time::getMillisecondCounter();
-        while (! done())
-        {
-            renderBlock();
-            juce::MessageManager::getInstance()->runDispatchLoopUntil (1);
-            require (juce::Time::getMillisecondCounter() - start < timeoutMs, "timed out waiting for " + what);
-        }
-    }
-
-    const IntersectProcessor::UiSliceSnapshot& ui() const { return processor.getUiSliceSnapshot(); }
-
-    void push (IntersectProcessor::CommandType type, int a = 0, int b = 0, float value = 0.0f)
-    {
-        IntersectProcessor::Command cmd;
-        cmd.type = type;
-        cmd.intParam1 = a;
-        cmd.intParam2 = b;
-        cmd.floatParam1 = value;
-        processor.pushCommand (cmd);
-    }
-
-    void setSliceParam (int slice, int field, float value)
-    {
-        IntersectProcessor::Command cmd;
-        cmd.type = IntersectProcessor::CmdSetSliceParam;
-        cmd.sliceIdx = slice;
-        cmd.intParam1 = field;
-        cmd.floatParam1 = value;
-        processor.pushCommand (cmd);
-    }
-
-    void toggleLock (int slice, uint64_t lockBit)
-    {
-        IntersectProcessor::Command cmd;
-        cmd.type = IntersectProcessor::CmdToggleLock;
-        cmd.sliceIdx = slice;
-        cmd.lockBitParam = lockBit;
-        processor.pushCommand (cmd);
-    }
-
-    juce::MemoryBlock save()
-    {
-        juce::MemoryBlock block;
-        processor.getStateInformation (block);
-        return block;
-    }
-
-    void restore (const juce::MemoryBlock& block)
-    {
-        processor.setStateInformation (block.getData(), (int) block.getSize());
-    }
-
-    // Loads one generated file and adds slices; returns the session sample id.
-    int loadKit (const juce::File& wav, int numSlices)
-    {
-        processor.loadFilesAsync ({ wav }, false);
-        runUntil ([&] { return ui().sampleLoaded && ui().numSessionSamples == 1; }, "the sample to load");
-
-        const int length = ui().sampleNumFrames;
-        for (int i = 0; i < numSlices; ++i)
-            push (IntersectProcessor::CmdCreateSlice, length * i / numSlices, length * (i + 1) / numSlices);
-        runUntil ([&] { return ui().numSlices == numSlices; }, "the slices");
-        return ui().sessionSamples[0].sampleId;
-    }
-};
+#if JUCE_WINDOWS
+constexpr bool kWindows = true;
+#else
+constexpr bool kWindows = false;
+#endif
 
 float sampleBpm (const IntersectProcessor::UiSliceSnapshot& ui, int sampleId)
 {
@@ -203,10 +61,27 @@ void requireSameBytes (const juce::MemoryBlock& actual, const juce::MemoryBlock&
                               + " bytes, first difference at byte " + std::to_string (at) + ")");
 }
 
+// Replaces every copy of `from` (a temp folder path) in a saved state, so it compares across runs.
+// JUCE strings are null-terminated with no length prefix, so the length may change.
+juce::MemoryBlock replacePath (const juce::MemoryBlock& state, const juce::String& from, const juce::String& to)
+{
+    if (from.isEmpty())
+        return state;
+
+    std::string bytes (static_cast<const char*> (state.getData()), state.getSize());
+    const auto fromUtf8 = from.toStdString();
+    const auto toUtf8 = to.toStdString();
+    for (auto at = bytes.find (fromUtf8); at != std::string::npos; at = bytes.find (fromUtf8, at + toUtf8.size()))
+        bytes.replace (at, fromUtf8.size(), toUtf8);
+    return juce::MemoryBlock (bytes.data(), bytes.size());
+}
+
 // Characterisation: the exact bytes today's code saves pin the file format through refactors.
 // INTERSECT_UPDATE_EXPECTED=1 rewrites tests/fixtures/expected/ instead of comparing; do that
 // only on purpose (a deliberate format change), never to make a failing test pass.
-void requireExpectedBytes (const juce::MemoryBlock& actual, const juce::String& expectedName, const std::string& what)
+// `leftOut` is removed from both sides before comparing.
+void requireExpectedBytes (const juce::MemoryBlock& actual, const juce::String& expectedName, const std::string& what,
+                           const juce::String& leftOut = {})
 {
     const auto file = juce::File (INTERSECT_TEST_FIXTURES_DIR).getChildFile ("expected").getChildFile (expectedName);
     if (juce::SystemStats::getEnvironmentVariable ("INTERSECT_UPDATE_EXPECTED", {}) == "1")
@@ -218,19 +93,7 @@ void requireExpectedBytes (const juce::MemoryBlock& actual, const juce::String& 
 
     juce::MemoryBlock expected;
     require (file.loadFileAsData (expected), what + ": no " + expectedName.toStdString() + " (generate it with INTERSECT_UPDATE_EXPECTED=1)");
-    requireSameBytes (actual, expected, what + " saves the bytes in expected/" + expectedName.toStdString());
-}
-
-// Replaces every copy of `from` (a temp folder path) in a saved state, so it compares across runs.
-// JUCE strings are null-terminated with no length prefix, so the length may change.
-juce::MemoryBlock replacePath (const juce::MemoryBlock& state, const juce::String& from, const juce::String& to)
-{
-    std::string bytes (static_cast<const char*> (state.getData()), state.getSize());
-    const auto fromUtf8 = from.toStdString();
-    const auto toUtf8 = to.toStdString();
-    for (auto at = bytes.find (fromUtf8); at != std::string::npos; at = bytes.find (fromUtf8, at + toUtf8.size()))
-        bytes.replace (at, fromUtf8.size(), toUtf8);
-    return juce::MemoryBlock (bytes.data(), bytes.size());
+    requireSameBytes (replacePath (actual, leftOut, {}), replacePath (expected, leftOut, {}), what + " saves the bytes in expected/" + expectedName.toStdString());
 }
 
 bool wasRejected (const IntersectProcessor::UiSliceSnapshot& ui)
@@ -315,7 +178,8 @@ void fixturesLoad()
         require (host.ui().numMissingSessionSamples == numSamples, name + ": every sample is a placeholder");
 
         const auto resaved = host.save();
-        requireExpectedBytes (resaved, file.getFileName(), name);
+        // To Windows, a path like /fixtures/sample-1.wav is one long file name, so the folder is left out there.
+        requireExpectedBytes (resaved, file.getFileName(), name, kWindows ? "/fixtures/" : "");
         Host again;
         again.restore (resaved);
         waitFor (again, name + " re-saved, to load");
@@ -352,7 +216,7 @@ void richKitSavesExpectedBytes()
             && juce::exactlyEqual (sampleBpm (ui, firstId), 96.0f);
     }, "the edits");
 
-    const auto folder = temp.dir.getFullPathName() + "/";
+    const auto folder = temp.dir.getFullPathName() + juce::File::getSeparatorString();
     requireExpectedBytes (replacePath (host.save(), folder, "/kit/"), "rich-kit.bin", "rich kit");
 }
 
@@ -414,7 +278,7 @@ void sliceFieldEditsSaveExpectedBytes()
     int blocks = 0;
     host.runUntil ([&] { return ++blocks > 8; }, "the edits");
     require (host.ui().slices[0].crossfadePct > 9.0f && (host.ui().slices[2].lockMask & kLockPitch) != 0, "the edits landed");
-    requireExpectedBytes (replacePath (host.save(), temp.dir.getFullPathName() + "/", "/kit/"), "slice-fields.bin", "slice field edits");
+    requireExpectedBytes (replacePath (host.save(), temp.dir.getFullPathName() + juce::File::getSeparatorString(), "/kit/"), "slice-fields.bin", "slice field edits");
 }
 
 // The slice commands that create or reshape slices: set bounds, duplicate, split into equal parts
@@ -457,7 +321,7 @@ void sliceCommandsSaveExpectedBytes()
     chop.numPositions = 2;
     run (chop, 8, "the transient chop");
 
-    requireExpectedBytes (replacePath (host.save(), temp.dir.getFullPathName() + "/", "/kit/"), "slice-commands.bin", "slice commands");
+    requireExpectedBytes (replacePath (host.save(), temp.dir.getFullPathName() + juce::File::getSeparatorString(), "/kit/"), "slice-commands.bin", "slice commands");
 }
 
 // SliceEdits on its own: values, lock bits (the sample's own value unlocks), clamping, and the
@@ -729,90 +593,6 @@ void saveWhileEditing()
 
 // --- Sample groups ---------------------------------------------------------------------------
 
-juce::File writeTone (const juce::File& file, int numFrames, double period, float level)
-{
-    juce::AudioBuffer<float> buffer (2, numFrames);
-    for (int i = 0; i < numFrames; ++i)
-    {
-        const auto value = level * (float) std::sin (juce::MathConstants<double>::twoPi * i / period);
-        buffer.setSample (0, i, value);
-        buffer.setSample (1, i, value);
-    }
-
-    file.deleteFile();
-    std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream> (file);
-    const auto options = juce::AudioFormatWriterOptions{}.withSampleRate (kRate).withNumChannels (2).withBitsPerSample (24);
-    auto writer = juce::WavAudioFormat().createWriterFor (stream, options);
-    require (writer != nullptr, "could not write test wav");
-    writer->writeFromAudioSampleBuffer (buffer, 0, numFrames);
-    return file;
-}
-
-void pushGroup (Host& host, IntersectProcessor::CommandType type, int sampleId,
-                std::initializer_list<int> ids = {}, int value = 0, float level = 0.0f)
-{
-    IntersectProcessor::Command cmd;
-    cmd.type = type;
-    cmd.intParam1 = sampleId;
-    cmd.intParam2 = value;
-    cmd.floatParam1 = level;
-    for (int id : ids)
-        cmd.positions[(size_t) cmd.numPositions++] = id;
-    host.processor.pushCommand (cmd);
-}
-
-// Loads the files as one kit; returns their session sample ids in kit order.
-std::vector<int> loadSamples (Host& host, const std::vector<juce::File>& files)
-{
-    host.processor.loadFilesAsync (files, false);
-    host.runUntil ([&] { return host.ui().sampleLoaded && host.ui().numSessionSamples == (int) files.size(); },
-                   "the samples to load");
-    std::vector<int> ids;
-    for (int i = 0; i < (int) files.size(); ++i)
-        ids.push_back (host.ui().sessionSamples[(size_t) i].sampleId);
-    return ids;
-}
-
-int slicesOf (const IntersectProcessor::UiSliceSnapshot& ui, int sampleId)
-{
-    int count = 0;
-    for (int i = 0; i < ui.numSlices; ++i)
-        if (ui.slices[(size_t) i].sampleId == sampleId)
-            ++count;
-    return count;
-}
-
-// How much of a tone (period in frames, phase 0 at the note) a channel holds: 1 = all of it.
-double correlation (const std::vector<float>& out, double period, int skip)
-{
-    double dot = 0.0, outEnergy = 0.0, refEnergy = 0.0;
-    for (int i = skip; i < (int) out.size(); ++i)
-    {
-        const double ref = std::sin (juce::MathConstants<double>::twoPi * i / period);
-        dot += out[(size_t) i] * ref;
-        outEnergy += (double) out[(size_t) i] * out[(size_t) i];
-        refEnergy += ref * ref;
-    }
-    return outEnergy > 0.0 ? std::abs (dot) / std::sqrt (outEnergy * refEnergy) : 0.0;
-}
-
-// Plays `note` from the start of a block and returns `channel` for `blocks` blocks, then lets it end.
-std::vector<float> playNote (Host& host, int note, int channel = 0, int blocks = 18)
-{
-    std::vector<float> out;
-    host.midi.addEvent (juce::MidiMessage::noteOn (1, note, 1.0f), 0);
-    for (int b = 0; b < blocks; ++b)
-    {
-        host.renderBlock();
-        for (int i = 0; i < host.buffer.getNumSamples(); ++i)
-            out.push_back (host.buffer.getSample (channel, i));
-    }
-    host.midi.addEvent (juce::MidiMessage::noteOff (1, note), 0);
-    for (int b = 0; b < 20; ++b)
-        host.renderBlock();
-    return out;
-}
-
 void groupSlicesPlayTheirMembers()
 {
     TempDir temp;
@@ -934,7 +714,7 @@ void groupedKitSavesExpectedBytes()
     }, "the group edits");
 
     const auto saved = host.save();
-    const auto folder = temp.dir.getFullPathName() + "/";
+    const auto folder = temp.dir.getFullPathName() + juce::File::getSeparatorString();
     requireExpectedBytes (replacePath (saved, folder, "/kit/"), "grouped-kit.bin", "grouped kit");
 
     Host restored;
@@ -1736,6 +1516,17 @@ int main (int argc, char* argv[])
         run ("SLICES writes each slice", sliceExportWritesEachSlice);
         run ("SLICES on a group gives each member", sliceExportOfAGroupGivesEachMember);
         run ("slice file names for members", sliceFileNamesForMembers);
+        run ("tails stay in their own sample", SampleToolTests::tailsStayInTheirSample);
+        run ("a tail ends once", SampleToolTests::tailsEndOnce);
+        run ("loop fades stay in their own sample", SampleToolTests::fadesStayInTheirSample);
+        run ("where a note plays and loops", SampleToolTests::playBounds);
+        run ("TAIL END runs on to the sample's end", SampleToolTests::tailEndRunsOn);
+        run ("TAIL END with LOOP", SampleToolTests::tailEndLoops);
+        run ("TAIL END on one slice", SampleToolTests::tailEndPerSlice);
+        run ("a sample's OUT covers its slices", SampleToolTests::sampleOutCoversItsSlices);
+        run ("a group follows its OUT", SampleToolTests::groupFollowsTheSampleOut);
+        run ("slice whole sample", SampleToolTests::sliceWholeSampleAddsOne);
+        run ("OUT and TAIL are saved", SampleToolTests::outAndTailAreSaved);
     }
     else if (group == "stress")
     {

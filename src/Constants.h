@@ -16,3 +16,11 @@ enum class RepitchMode : int
     Cubic = 1,
     Sinc = 2,
 };
+
+/** TAIL: what a note does at the end of its slice. Saved as 0-2; v0.20 and earlier read End as On. */
+enum class TailMode : int
+{
+    Off = 0,   // stops there
+    On = 1,    // rings on past it while it releases
+    End = 2,   // plays on to the end of its sample (its start in reverse)
+};

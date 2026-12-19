@@ -166,6 +166,7 @@ set(INTERSECT_CORE_SOURCES
     src/PluginProcessor.cpp
     src/ProcessorCommands.cpp
     src/ProcessorGroups.cpp
+    src/ProcessorHandOffs.cpp
     src/ProcessorKitEdits.cpp
     src/PluginEditor.cpp
     src/PresetFile.cpp
@@ -180,6 +181,7 @@ set(INTERSECT_CORE_SOURCES
     src/audio/SliceEdits.cpp
     src/audio/SampleGroups.cpp
     src/audio/KitExport.cpp
+    src/audio/StretchEngines.cpp
     src/audio/VoicePool.cpp
     src/audio/GrainEngine.cpp
     src/audio/LazyChopEngine.cpp
@@ -213,6 +215,7 @@ set(INTERSECT_CORE_SOURCES
     src/ui/GroupCallouts.cpp
     src/ui/GroupLanes.cpp
     src/ui/GroupUi.cpp
+    src/ui/SampleTools.cpp
     src/ui/SliceMembersButton.cpp
     src/ui/TimelineMap.cpp
     src/ui/SignalChainBar.cpp

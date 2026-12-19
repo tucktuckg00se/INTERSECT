@@ -52,6 +52,7 @@ Slice sanitiseRestoredSlice (Slice s)
     s.volume = juce::jlimit (-100.0f, 24.0f, s.volume);
     s.outputBus = juce::jlimit (0, kMaxOutputBuses - 1, s.outputBus);
     s.centsDetune = juce::jlimit (-100.0f, 100.0f, s.centsDetune);
+    s.tailMode = juce::jlimit ((int) TailMode::Off, (int) TailMode::End, s.tailMode);
     s.filterType = juce::jlimit (0, 3, s.filterType);
     s.filterSlope = juce::jlimit (0, 1, s.filterSlope);
     s.filterCutoff = juce::jlimit (kMinFilterCutoffHz, kMaxFilterCutoffHz, s.filterCutoff);
@@ -501,8 +502,8 @@ void StateFormat::write (const SessionState& state, juce::OutputStream& stream)
         stream.writeInt (s.grainMode);
         // v7 fields
         stream.writeFloat (s.volume);
-        // v10 fields
-        stream.writeBool (s.releaseTail);
+        // v10 fields (a bool until v0.20, whose readBool takes TAIL on END as on)
+        stream.writeByte ((char) s.tailMode);
         // v11 fields
         stream.writeBool (s.reverse);
         stream.writeInt (s.outputBus);
@@ -700,7 +701,7 @@ StateFormat::ReadResult StateFormat::read (const void* data, size_t size)
         parsed.formantComp    = stream.readBool();
         parsed.grainMode      = stream.readInt();
         parsed.volume         = stream.readFloat();
-        parsed.releaseTail    = stream.readBool();
+        parsed.tailMode       = stream.readByte();
         parsed.reverse        = stream.readBool();
         parsed.outputBus      = stream.readInt();
         parsed.oneShot        = stream.readBool();

@@ -18,6 +18,8 @@ namespace Bungee {
     template<class Edition> struct Stretcher;
 }
 
+class StretchEngines;
+
 struct Voice
 {
     bool         active       = false;
@@ -40,7 +42,9 @@ struct Voice
     float        volume       = 1.0f;
     bool         releaseTail  = false;
     bool         oneShot      = false;
-    int          bufferEnd    = 0;       // actual end of sample buffer (for release tail)
+    // The voice's own sample in the kit buffer: tails and fades stay inside it.
+    int          bufferStart  = 0;
+    int          bufferEnd    = 0;
     int          outputBus    = 0;       // output bus index (0-15)
     // Group slices: the members this voice mixes, at frames relative to groupAnchorStart (the
     // anchor's first frame). No taps: the voice reads its slice's own sample, as always.
@@ -75,9 +79,11 @@ struct Voice
     float        crossfadePct      = 0.0f;
     int          crossfadeLenSamples = 0;
 
+    std::shared_ptr<StretchEngines> engines;   // own the two stretchers below
+
     // Signalsmith stretch fields
     bool         stretchActive = false;
-    std::shared_ptr<signalsmith::stretch::SignalsmithStretch<float, void>> stretcher;
+    signalsmith::stretch::SignalsmithStretch<float, void>* stretcher = nullptr;
     std::vector<float> stretchInBufL, stretchInBufR;
     std::vector<float> stretchOutBufL, stretchOutBufR;
     int          stretchOutReadPos  = 0;
@@ -96,7 +102,7 @@ struct Voice
 
     // Bungee stretch fields
     bool         bungeeActive       = false;
-    std::shared_ptr<Bungee::Stretcher<Bungee::Basic>> bungeeStretcher;
+    Bungee::Stretcher<Bungee::Basic>* bungeeStretcher = nullptr;
     std::vector<float> bungeeInputBuf;   // interleaved per-channel input buffer
     std::vector<float> bungeeOutBufL, bungeeOutBufR;
     int          bungeeOutReadPos   = 0;
