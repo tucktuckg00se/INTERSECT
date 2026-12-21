@@ -1,5 +1,7 @@
 # INTERSECT
 
+<div align="center">
+
 [![Latest release](https://img.shields.io/github/v/release/tucktuckg00se/INTERSECT)](https://github.com/tucktuckg00se/INTERSECT/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/tucktuckg00se/INTERSECT/total)](https://github.com/tucktuckg00se/INTERSECT/releases)
 [![License](https://img.shields.io/github/license/tucktuckg00se/INTERSECT)](LICENSE)
@@ -12,6 +14,8 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tucktuckg00se)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tucktuckgoose)
 
+</div>
+
 INTERSECT is a free, open-source sample slicer with stem separation built in. It runs as VST3, AU or a standalone app on Windows, macOS and Linux.
 
 ![INTERSECT screenshot](.github/assets/screenshot.png)
@@ -19,7 +23,11 @@ INTERSECT is a free, open-source sample slicer with stem separation built in. It
 
 ## Download
 
+<div align="center">
+
 [![Download INTERSECT: free, type 0 at checkout](https://img.shields.io/badge/Download-Free%20%E2%80%94%20type%200%20at%20checkout-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
+
+</div>
 
 **INTERSECT is free.** On the Gumroad page, type `0` in the price box to download it for nothing,
 or pay what you want to support development. Every build for Windows, macOS, and Linux is there.
