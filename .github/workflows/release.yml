@@ -426,3 +426,18 @@ jobs:
             artifacts/INTERSECT-Linux-arm64/INTERSECT-${{ github.ref_name }}-Linux-arm64.zip
             artifacts/INTERSECT-macOS-arm64/INTERSECT-${{ github.ref_name }}-macOS-arm64.zip
             artifacts/INTERSECT-macOS-x64/INTERSECT-${{ github.ref_name }}-macOS-x64.zip
+
+  # Puts this release's zips on the Gumroad product (see gumroad-sync.yml). The release job publishes
+  # with GITHUB_TOKEN, which starts no other workflow, so the sync is called from here. Skipped for
+  # -rc pre-releases and until the repo variable GUMROAD_PRODUCT_ID is set.
+  gumroad:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-rc') && vars.GUMROAD_PRODUCT_ID != '' }}
+    uses: ./.github/workflows/gumroad-sync.yml
+    with:
+      tag: ${{ github.ref_name }}
+      dry_run: false
+    secrets:
+      GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+    permissions:
+      contents: read

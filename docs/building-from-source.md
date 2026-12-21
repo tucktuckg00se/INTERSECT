@@ -162,6 +162,8 @@ The workflow can also be started by hand (**Actions → Release → Run workflow
 
 ONNX Runtime bundles (stem separation) and the ffmpeg + QuickJS tools (Import from URL) are published separately from the [intersect-tools](https://github.com/tucktuckg00se/intersect-tools) repo and downloaded on demand from the plugin. yt-dlp comes straight from its official releases.
 
+After a release is published, the workflow's last job puts its six zips on the [Gumroad page]({{ site.gumroad_url }}) and then removes the previous version's zips (`.github/workflows/gumroad-sync.yml`). Every version stays on GitHub Releases. It needs the repository secret `GUMROAD_ACCESS_TOKEN` (a Gumroad seller token) and the repository variable `GUMROAD_PRODUCT_ID`, and it is skipped until the variable is set and for `-rc` tags. To preview a sync or run one again, use **Actions → Gumroad sync → Run workflow** with a tag: `dry_run` (on by default) only shows the files it would upload and remove. A tag whose zips are already on Gumroad uploads nothing, and the workflow refuses a tag older than the version Gumroad has.
+
 ## Dependencies
 
 - [JUCE](https://github.com/juce-framework/JUCE) (git submodule)
