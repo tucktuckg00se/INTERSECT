@@ -399,6 +399,16 @@ jobs:
           if [ ! -s release_notes.md ]; then
             echo "Release ${{ github.ref_name }}" > release_notes.md
           fi
+          # Stable releases start with the Gumroad download link (-rc pre-releases aren't on Gumroad)
+          if [[ "$GITHUB_REF_NAME" != *-rc* ]]; then
+            {
+              echo "**Download:** [Get INTERSECT on Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) (free: type 0 at checkout, or pay what you want)."
+              echo "Builds are also attached below."
+              echo
+              cat release_notes.md
+            } > release_notes_with_link.md
+            mv release_notes_with_link.md release_notes.md
+          fi
 
       - uses: actions/download-artifact@v5
         with:

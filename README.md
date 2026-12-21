@@ -17,6 +17,15 @@ INTERSECT is a free, open-source sample slicer with stem separation built in. It
 ![INTERSECT screenshot](.github/assets/screenshot.png)
 *Theme shown: Open Color (`oc.intersectstyle`)*
 
+## Download
+
+[![Download INTERSECT: free, type 0 at checkout](https://img.shields.io/badge/Download-Free%20%E2%80%94%20type%200%20at%20checkout-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
+
+**INTERSECT is free.** On the Gumroad page, type `0` in the price box to download it for nothing,
+or pay what you want to support development. Every build for Windows, macOS, and Linux is there.
+
+> Prefer GitHub? All builds are also attached to the [latest release](https://github.com/tucktuckg00se/INTERSECT/releases/latest), and the source is right here.
+
 ## Features
 
 <details>
@@ -101,7 +110,7 @@ Docs: [NRPN MIDI routing](https://tucktuckg00se.github.io/INTERSECT/nrpn-midi/) 
 
 ## Install
 
-Download the latest release zip for your system from [Releases](https://github.com/tucktuckg00se/INTERSECT/releases) (Windows and Linux come in `x64` and `arm64`; macOS in `arm64` and `x64`) and copy the plugin files into your system plugin folder.
+Download the latest zip for your system from [Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) (free: type 0 at checkout) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases) (Windows and Linux come in `x64` and `arm64`; macOS in `arm64` and `x64`) and copy the plugin files into your system plugin folder.
 
 | Format | Windows | macOS | Linux |
 | --- | --- | --- | --- |
@@ -136,6 +145,14 @@ Requires CMake 3.22+, a C++20 compiler, and Git. For per-OS toolchain setup, bui
 INTERSECT is licensed under the [GNU General Public License v3.0](LICENSE). It is built with [JUCE](https://juce.com), used under the AGPLv3, and other open-source libraries and the Inter typeface; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every release zip includes both files.
 
 REX2 import uses [VelociLoops](https://github.com/kunitoki/VelociLoops) (public domain, Unlicense). REX2 import and MIDI export were originally contributed by [@cadecomposer](https://github.com/cadecomposer).
+
+## Support INTERSECT
+
+INTERSECT is built and maintained by one person in their spare time. If it's earned a spot in your setup,
+paying a few dollars on [Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) is the most direct way to keep updates coming.
+It's completely optional, and the plugin will always be free.
+
+You can also [sponsor on GitHub](https://github.com/sponsors/tucktuckg00se) or [buy me a coffee](https://buymeacoffee.com/tucktuckgoose).
 
 ## Support / Known limitations
 

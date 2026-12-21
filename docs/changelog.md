@@ -10,6 +10,7 @@ The full release history is maintained in [`CHANGELOG.md`](https://github.com/tu
 
 ## Quick links
 
+- [Download on Gumroad]({{ site.gumroad_url }}) — the latest build, free (type 0 at checkout) or pay what you want
 - [Latest release](https://github.com/tucktuckg00se/INTERSECT/releases/latest) — download binaries
 - [All releases](https://github.com/tucktuckg00se/INTERSECT/releases) — every tagged version with notes
 - [Unreleased changes](https://github.com/tucktuckg00se/INTERSECT/blob/main/CHANGELOG.md#unreleased) — what's queued for the next release

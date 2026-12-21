@@ -13,8 +13,8 @@ INTERSECT is a sample slicer instrument plugin for VST3, AU, and Standalone. Loa
 ![INTERSECT screenshot](https://raw.githubusercontent.com/tucktuckg00se/INTERSECT/main/.github/assets/screenshot.png)
 *Theme shown: Open Color (`oc.intersectstyle`)*
 
-[Watch the Quick Start Guide on YouTube](https://youtu.be/zsdtyIff2PQ){: .btn .btn-primary }
-[Download a release](https://github.com/tucktuckg00se/INTERSECT/releases){: .btn }
+[Download (free)]({{ site.gumroad_url }}){: .btn .btn-primary }
+[Watch the Quick Start Guide on YouTube](https://youtu.be/zsdtyIff2PQ){: .btn }
 [GitHub repo](https://github.com/tucktuckg00se/INTERSECT){: .btn }
 
 ---
@@ -53,6 +53,7 @@ Questions, feedback, or want to share what you made? [Join the INTERSECT Discord
 
 ## Support development
 
+- [Pay what you want on Gumroad]({{ site.gumroad_url }})
 - [Sponsor on GitHub](https://github.com/sponsors/tucktuckg00se)
 - [Buy me a coffee](https://buymeacoffee.com/tucktuckgoose)
 
