@@ -6,6 +6,9 @@ remote_theme: just-the-docs/just-the-docs
 url: "https://tucktuckg00se.github.io"
 baseurl: "/INTERSECT"
 
+# Pay-what-you-want download page (free: type 0 at checkout). Pages link to it with {{ site.gumroad_url }}.
+gumroad_url: "https://tuckyes.gumroad.com/l/INTERSECT"
+
 permalink: pretty
 
 color_scheme: oc
@@ -15,8 +18,8 @@ heading_anchors: true
 aux_links:
   "GitHub":
     - "https://github.com/tucktuckg00se/INTERSECT"
-  "Releases":
-    - "https://github.com/tucktuckg00se/INTERSECT/releases"
+  "Download":
+    - "https://tuckyes.gumroad.com/l/INTERSECT"
   "Discord":
     - "https://discord.gg/yhNReDnQvE"
   "Sponsor":
