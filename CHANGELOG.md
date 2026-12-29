@@ -20,6 +20,7 @@ Being worked on for upcoming releases; not in a release yet.
 - The icons in the sample lane fill its height and react when you hover, and with many samples loaded you see more of each name.
 - The **AUTO** and **RESEQ** strips open right above the action row, with the time ruler on top. The waveform gets a little shorter instead of being covered, and opening one strip closes the other.
 - When grouping samples, **GROUP** and **ADD** are greyed out until you tick a sample.
+- The support button in **SET > General** opens INTERSECT's [Gumroad page](https://tuckyes.gumroad.com/l/INTERSECT) instead of Buy Me a Coffee.
 
 ### Fixed
 - Text under the mouse was hard to read in some themes, most of all the light one.

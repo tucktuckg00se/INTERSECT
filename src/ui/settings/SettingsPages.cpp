@@ -68,7 +68,7 @@ GeneralSettingsPage::GeneralSettingsPage (IntersectProcessor& p, SettingsHost& h
     : SettingsPage (p, h)
 {
     for (auto* c : std::initializer_list<juce::Component*> { &scaleStepper, &themeDropdown, &middleCChips,
-                                                             &updateButton, &discordButton, &coffeeButton, &issueButton })
+                                                             &updateButton, &discordButton, &supportButton, &issueButton })
         addAndMakeVisible (*c);
 
     updateButton.onClick = [this]
@@ -99,9 +99,9 @@ GeneralSettingsPage::GeneralSettingsPage (IntersectProcessor& p, SettingsHost& h
     middleCChips.onChange = [this] (int index) { host.setMiddleCOctave (3 + index); };
 
     discordButton.onClick = [] { juce::URL ("https://discord.gg/yhNReDnQvE").launchInDefaultBrowser(); };
-    coffeeButton.onClick = [] { juce::URL ("https://buymeacoffee.com/tucktuckgoose").launchInDefaultBrowser(); };
+    supportButton.onClick = [] { juce::URL ("https://tuckyes.gumroad.com/l/INTERSECT").launchInDefaultBrowser(); };
     issueButton.onClick = [this] { juce::URL (UpdateCheck::makeIssueUrl (describeEnvironment())).launchInDefaultBrowser(); };
-    for (auto* button : { &discordButton, &coffeeButton, &issueButton, &updateButton })
+    for (auto* button : { &discordButton, &supportButton, &issueButton, &updateButton })
         styleButton (*button);
 }
 
@@ -209,7 +209,7 @@ void GeneralSettingsPage::layout (RowLayout& rows)
     auto support = rows.row ("Community");
     discordButton.setBounds (support.removeFromLeft (buttonWidthFor (discordButton.getButtonText(), 120)));
     support.setLeft (support.getX() - FlatCell::kDivider);   // joined: they share a line
-    coffeeButton.setBounds (support.removeFromLeft (buttonWidthFor (coffeeButton.getButtonText(), 120)));
+    supportButton.setBounds (support.removeFromLeft (buttonWidthFor (supportButton.getButtonText(), 120)));
     rows.hint ("Questions and new releases are on the Discord");
 
     issueButton.setBounds (rows.row ("Issues").removeFromLeft (buttonWidthFor (issueButton.getButtonText(), 120)));

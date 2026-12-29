@@ -71,7 +71,7 @@ private:
     juce::String updateText;
     bool updateTextIsAccent = false;
     juce::TextButton discordButton { "JOIN THE DISCORD" };
-    juce::TextButton coffeeButton { "BUY ME A COFFEE" };
+    juce::TextButton supportButton { "SUPPORT ON GUMROAD" };
     juce::TextButton issueButton { "REPORT AN ISSUE" };
     juce::StringArray themes;
     juce::String scaleHint;
