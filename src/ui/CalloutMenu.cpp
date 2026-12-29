@@ -1,5 +1,6 @@
 #include "CalloutMenu.h"
 #include "Callout.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 
 namespace CalloutMenu
@@ -10,6 +11,7 @@ constexpr int kRowH = 17;
 constexpr int kSeparatorH = 7;
 constexpr int kTickW = 13;      // the tick column at the left of every row
 constexpr int kArrowW = 14;     // the submenu arrow at the right
+constexpr int kTextInset = Callout::kPadding - 5;   // rows run from outline to outline; their text starts here
 constexpr int kMinWidth = 150;
 constexpr int kMaxWidth = 360;
 
@@ -30,12 +32,10 @@ public:
         const auto& level = levels.back();
         const bool nested = levels.size() > 1;
         const auto back = juce::String (juce::CharPointer_UTF8 ("\xe2\x80\xb9  "));
-        if (nested && hoverHeading)
-        {
-            g.setColour (getTheme().surface3);
-            g.fillRoundedRectangle (headingArea.toFloat().expanded (3.0f, 1.0f), 3.0f);
-        }
-        Callout::paintHeading (g, nested ? back + level.title : level.title, headingArea);
+        const FlatCell::State heading { false, nested && hoverHeading };
+        FlatCell::paintBackground (g, headingRow(), heading);
+        Callout::paintHeading (g, nested ? back + level.title : level.title, headingArea,
+                               heading.hovered ? FlatCell::textColour (heading) : getTheme().text1);
 
         for (size_t i = 0; i < level.items.size(); ++i)
         {
@@ -46,16 +46,14 @@ public:
                 g.setColour (getTheme().surface4);
                 g.fillRect (row.getX(), row.getY() - kSeparatorH / 2 - 1, row.getWidth(), 1);
             }
-            if ((int) i == hover && item.enabled)
-            {
-                g.setColour (getTheme().surface4);
-                g.fillRoundedRectangle (row.toFloat(), 3.0f);
-            }
+            const bool hovered = (int) i == hover && item.enabled;
+            FlatCell::paintBackground (g, row, { false, hovered });
 
-            auto text = row;
+            auto text = row.reduced (kTextInset, 0);
             const auto tickArea = text.removeFromLeft (kTickW);
             const auto arrowArea = text.removeFromRight (kArrowW);
-            auto colour = item.destructive ? getTheme().color5.brighter (0.25f) : getTheme().text1;
+            auto colour = item.destructive ? FlatCell::textColour ({ false, hovered, FlatCell::Tone::destructive })
+                                           : hovered ? FlatCell::textColour ({ false, true }) : getTheme().text1;
             if (! item.enabled)
                 colour = getTheme().text0.withMultipliedAlpha (0.6f);
             g.setColour (colour);
@@ -74,7 +72,7 @@ public:
 
     void mouseUp (const juce::MouseEvent& e) override
     {
-        if (levels.size() > 1 && headingArea.expanded (3, 2).contains (e.getPosition()))
+        if (levels.size() > 1 && headingRow().contains (e.getPosition()))
         {
             goBack();
             return;
@@ -161,13 +159,19 @@ private:
     void setHover (juce::Point<int> p)
     {
         const int index = rowAt (p);
-        const bool overHeading = levels.size() > 1 && headingArea.expanded (3, 2).contains (p);
+        const bool overHeading = levels.size() > 1 && headingRow().contains (p);
         if (index != hover || overHeading != hoverHeading)
         {
             hover = index;
             hoverHeading = overHeading;
             repaint();
         }
+    }
+
+    /** The heading of a submenu, which goes back when clicked: the box's whole top row. */
+    juce::Rectangle<int> headingRow() const
+    {
+        return { 1, 1, getWidth() - 2, headingArea.getBottom() + 2 };
     }
 
     int rowAt (juce::Point<int> p) const
@@ -217,7 +221,7 @@ private:
         {
             if (item.separatorBefore)
                 area.removeFromTop (kSeparatorH);
-            rows.push_back (area.removeFromTop (kRowH).expanded (4, 0));
+            rows.push_back (area.removeFromTop (kRowH).expanded (Callout::kPadding - 1, 0));
         }
         repaint();
     }

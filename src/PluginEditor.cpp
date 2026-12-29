@@ -16,10 +16,11 @@ const SampleParams& selectedSliceSampleParams (const IntersectProcessor::UiSlice
 
 static constexpr int kBaseW        = 800;
 static constexpr int kBaseH        = 400;
-static constexpr float kHeaderH    = 28.0f;
+static constexpr float kHeaderH    = 20.0f;
 static constexpr float kSampleLaneH = 20.0f;
 static constexpr float kSliceLaneH = 20.0f;
 static constexpr float kScrollbarH = 10.0f;
+static constexpr float kStripH     = 34.0f;   // AUTO or RESEQ, while open
 static constexpr float kActionH    = 22.0f;
 static constexpr float kWaveformMinH = 180.0f;
 static constexpr float kCollapsedSignalChainH = 94.0f;   // must match SignalChainBar kCollapsedHeight
@@ -140,6 +141,7 @@ IntersectEditor::IntersectEditor (IntersectProcessor& p)
     sliceLane.onInteraction = [this] { deleteTarget = DeleteTarget::slice; };
     waveformView.onInteraction = [this] { deleteTarget = DeleteTarget::slice; };
     actionPanel.onDeleteRequested = [this] { performContextualDelete (juce::ModifierKeys::getCurrentModifiers().isShiftDown()); };
+    actionPanel.onStripChanged = [this] { resized(); };
     headerBar.onBrowserToggle = [this]
     {
         // Only the FILES button uses the default folder; SAVE and RELINK open where they need to.
@@ -272,6 +274,11 @@ void IntersectEditor::resized()
                          .withMinHeight (kScrollbarH)
                          .withMaxHeight (kScrollbarH)
                          .withHeight (kScrollbarH));
+    if (auto* strip = actionPanel.getOpenStrip())
+        shell.items.add (juce::FlexItem (*strip)
+                             .withMinHeight (kStripH)
+                             .withMaxHeight (kStripH)
+                             .withHeight (kStripH));
     shell.items.add (juce::FlexItem (actionPanel)
                          .withMinHeight (kActionH)
                          .withMaxHeight (kActionH)

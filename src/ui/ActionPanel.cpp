@@ -1,5 +1,6 @@
 #include "ActionPanel.h"
 #include "AutoChopPanel.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include "WaveformView.h"
 #include "../PluginProcessor.h"
@@ -34,7 +35,7 @@ juce::String ActionPanel::getTooltipForItemId (int itemId) const
                 ? "Stop lazy chop (Shift+Z)"
                 : "Start lazy chop (Shift+Z)";
         case 2:
-            if (autoChopPanel != nullptr)
+            if (isAutoChopOpen())
                 return "Close auto chop";
             return "Auto chop (Shift+C)";
         case 3:
@@ -94,7 +95,7 @@ void ActionPanel::triggerDuplicateSlice()
 
 void ActionPanel::triggerAutoChop()
 {
-    if (autoChopPanel != nullptr)
+    if (isAutoChopOpen())
     {
         toggleAutoChop();
         return;
@@ -152,10 +153,9 @@ void ActionPanel::toggleFollowMidiSelection()
 
 void ActionPanel::triggerReseqMidi()
 {
-    if (reseqPanel != nullptr)
+    if (reseqPanel != nullptr && getOpenStrip() == reseqPanel.get())
     {
         dismissReseqPanel();
-        repaint();
         return;
     }
 
@@ -165,18 +165,45 @@ void ActionPanel::triggerReseqMidi()
         return;
     }
 
+    if (isAutoChopOpen())
+        toggleAutoChop();
     showReseqPanel();
-    repaint();
 }
 
 void ActionPanel::dismissReseqPanel()
 {
-    if (reseqPanel != nullptr)
-    {
-        if (auto* parent = reseqPanel->getParentComponent())
-            parent->removeChildComponent (reseqPanel.get());
-        reseqPanel.reset();
-    }
+    if (reseqPanel == nullptr)
+        return;
+    if (auto* parent = reseqPanel->getParentComponent())
+        parent->removeChildComponent (reseqPanel.get());
+    stripChanged();
+}
+
+juce::Component* ActionPanel::getOpenStrip() const
+{
+    for (auto* strip : std::initializer_list<juce::Component*> { autoChopPanel.get(), reseqPanel.get() })
+        if (strip != nullptr && strip->getParentComponent() != nullptr)
+            return strip;
+    return nullptr;
+}
+
+bool ActionPanel::isAutoChopOpen() const
+{
+    return autoChopPanel != nullptr && autoChopPanel->getParentComponent() != nullptr;
+}
+
+void ActionPanel::openStrip (juce::Component& strip)
+{
+    if (auto* editor = waveformView.getParentComponent())
+        editor->addAndMakeVisible (strip);
+    stripChanged();
+}
+
+void ActionPanel::stripChanged()
+{
+    if (onStripChanged != nullptr)
+        onStripChanged();
+    repaint();
 }
 
 void ActionPanel::showReseqPanel()
@@ -191,19 +218,15 @@ void ActionPanel::showReseqPanel()
 
         ReseqPanel()
         {
-            const auto& theme = getTheme();
-
             addAndMakeVisible (label);
             label.setFont (IntersectLookAndFeel::makeFont (11.0f));
-            label.setColour (juce::Label::textColourId, theme.text2.withAlpha (0.8f));
+            label.setColour (juce::Label::textColourId, getTheme().text1);
             label.setJustificationType (juce::Justification::centredLeft);
             label.setText ("Resequence MIDI notes from root note:", juce::dontSendNotification);
 
             for (auto* btn : { &byPosBtn, &byOrderBtn, &cancelBtn })
             {
-                btn->setColour (juce::TextButton::buttonColourId, theme.surface4);
-                btn->setColour (juce::TextButton::textColourOnId, theme.text2);
-                btn->setColour (juce::TextButton::textColourOffId, theme.text2);
+                FlatCell::style (*btn);
                 addAndMakeVisible (btn);
             }
 
@@ -214,31 +237,22 @@ void ActionPanel::showReseqPanel()
 
         void paint (juce::Graphics& g) override
         {
-            g.setColour (getTheme().surface2.withAlpha (0.95f));
-            g.fillRect (getLocalBounds());
-            g.setColour (getTheme().surface5);
-            g.drawRect (getLocalBounds(), 1);
+            FlatCell::paintStrip (g, getLocalBounds());
+            for (const int x : { byPosBtn.getX() - 1, byPosBtn.getRight(), byOrderBtn.getRight(), cancelBtn.getX() - 1 })
+                FlatCell::paintDivider (g, x, 0, getHeight());
         }
 
         void resized() override
         {
-            int h = getHeight();
-            int pad = 4;
-            int btnH = h - pad * 2;
-            int gap = 6;
-            int cancelW = 60;
-
-            int x = pad + 4;
-            int labelW = 240;
-            label.setBounds (x, pad, labelW, btnH);
-            x += labelW + gap;
-
-            byPosBtn.setBounds (x, pad, 120, btnH);
-            x += 120 + gap;
-
-            byOrderBtn.setBounds (x, pad, 110, btnH);
-
-            cancelBtn.setBounds (getWidth() - cancelW - pad, pad, cancelW, btnH);
+            auto area = getLocalBounds().withTrimmedTop (FlatCell::kDivider);
+            cancelBtn.setBounds (area.removeFromRight (80));
+            area.removeFromLeft (8);
+            label.setBounds (area.removeFromLeft (232));
+            for (auto* btn : { &byPosBtn, &byOrderBtn })
+            {
+                area.removeFromLeft (FlatCell::kDivider);
+                btn->setBounds (area.removeFromLeft (124));
+            }
         }
     };
 
@@ -251,7 +265,6 @@ void ActionPanel::showReseqPanel()
         processor.pushCommand (cmd);
         dismissReseqPanel();
         waveformView.showOverlayHint ("MIDI notes resequenced by position.", 2200);
-        repaint();
     };
 
     reseq->byOrderBtn.onClick = [this] {
@@ -261,50 +274,28 @@ void ActionPanel::showReseqPanel()
         processor.pushCommand (cmd);
         dismissReseqPanel();
         waveformView.showOverlayHint ("MIDI notes resequenced as created.", 2200);
-        repaint();
     };
 
-    reseq->cancelBtn.onClick = [this] {
-        dismissReseqPanel();
-        repaint();
-    };
+    reseq->cancelBtn.onClick = [this] { dismissReseqPanel(); };
 
     reseqPanel = std::move (reseq);
-
-    if (auto* editor = waveformView.getParentComponent())
-    {
-        auto wfBounds = waveformView.getBoundsInParent();
-        int panelH = 34;
-        int panelX = wfBounds.getX();
-        int panelW = wfBounds.getWidth();
-        int panelY = wfBounds.getBottom() - panelH;
-        reseqPanel->setBounds (panelX, panelY, panelW, panelH);
-        editor->addAndMakeVisible (*reseqPanel);
-    }
+    openStrip (*reseqPanel);
 }
 
 void ActionPanel::toggleAutoChop()
 {
-    if (autoChopPanel != nullptr)
+    if (isAutoChopOpen())
     {
-        if (auto* parent = autoChopPanel->getParentComponent())
-            parent->removeChildComponent (autoChopPanel.get());
+        autoChopPanel->getParentComponent()->removeChildComponent (autoChopPanel.get());
         autoChopPanel.reset();
+        stripChanged();
         return;
     }
 
+    dismissReseqPanel();
     autoChopPanel = std::make_unique<AutoChopPanel> (processor, waveformView);
-
-    if (auto* editor = waveformView.getParentComponent())
-    {
-        auto wfBounds = waveformView.getBoundsInParent();
-        int panelH = 34;
-        int panelX = wfBounds.getX();
-        int panelW = wfBounds.getWidth();
-        int panelY = wfBounds.getBottom() - panelH;
-        autoChopPanel->setBounds (panelX, panelY, panelW, panelH);
-        editor->addAndMakeVisible (*autoChopPanel);
-    }
+    autoChopPanel->onClosed = [this] { stripChanged(); };
+    openStrip (*autoChopPanel);
 }
 
 void ActionPanel::resized()
@@ -375,12 +366,6 @@ void ActionPanel::paint (juce::Graphics& g)
     const bool snapActive = processor.snapToZeroCrossing.load();
     const bool fmActive = processor.midiSelectsSlice.load();
 
-    const auto inactiveText = theme.text0;
-    const auto activeText = theme.accent;
-    const auto activeBg = theme.surface4;
-    const auto hoverText = theme.text1;
-    const auto hoverBg = theme.surface5;
-
     auto font = IntersectLookAndFeel::makeFont (11.0f);
     g.setFont (font);
 
@@ -405,28 +390,9 @@ void ActionPanel::paint (juce::Graphics& g)
             default: break;
         }
 
-        const bool isHovered = (i == hoveredIndex);
-
-        // Background
-        if (isActive)
-        {
-            g.setColour (activeBg);
-            g.fillRect (item.bounds);
-        }
-        else if (isHovered)
-        {
-            g.setColour (hoverBg);
-            g.fillRect (item.bounds);
-        }
-
-        // Text
-        if (isActive)
-            g.setColour (activeText);
-        else if (isHovered)
-            g.setColour (hoverText);
-        else
-            g.setColour (inactiveText);
-
+        const FlatCell::State state { isActive, i == hoveredIndex };
+        FlatCell::paintBackground (g, item.bounds, state);
+        g.setColour (FlatCell::textColour (state));
         g.drawFittedText (displayText, item.bounds, juce::Justification::centred, 1);
     }
 
@@ -437,8 +403,7 @@ void ActionPanel::paint (juce::Graphics& g)
     for (int i = 0; i < (int) items.size() - 1; ++i)
     {
         const auto& item = items[(size_t) i];
-        g.fillRect (item.bounds.getRight() - 1, item.bounds.getY(),
-                    1, item.bounds.getHeight());
+        FlatCell::paintDivider (g, item.bounds.getRight() - 1, item.bounds.getY(), item.bounds.getHeight());
     }
 }
 

@@ -1,4 +1,5 @@
 #include "SettingsControls.h"
+#include "../FlatCell.h"
 #include "../IntersectLookAndFeel.h"
 #include <cmath>
 
@@ -161,6 +162,17 @@ void SegmentedControl::setSelectedIndex (int index)
 std::vector<juce::Rectangle<int>> SegmentedControl::layoutChips (int width) const
 {
     std::vector<juce::Rectangle<int>> chips;
+    if (flat)
+    {
+        juce::Rectangle<int> row { 0, 0, width, SettingsUi::kRowH };
+        for (int left = options.size(); left > 0; --left)
+        {
+            chips.push_back (row.removeFromLeft ((row.getWidth() - (left - 1) * FlatCell::kDivider) / left));
+            row.removeFromLeft (FlatCell::kDivider);
+        }
+        return chips;
+    }
+
     const auto font = chipFont();
     int x = 0, y = 0;
     for (const auto& label : options)
@@ -197,6 +209,24 @@ void SegmentedControl::paint (juce::Graphics& g)
 {
     const auto chips = layoutChips (getWidth());
     g.setFont (chipFont());
+
+    if (flat)
+    {
+        FlatCell::paintStrip (g, getLocalBounds().withHeight (SettingsUi::kRowH));
+        for (int i = 0; i < (int) chips.size(); ++i)
+        {
+            const FlatCell::State state { i == selected, i == hovered && isEnabled() };
+            const auto cell = chips[(size_t) i];
+            FlatCell::paintBackground (g, cell.reduced (0, FlatCell::kDivider), state);
+            g.setColour (FlatCell::textColour (state));
+            g.drawText (options[i], cell, juce::Justification::centred, true);
+            if (i > 0)
+                FlatCell::paintDivider (g, cell.getX() - FlatCell::kDivider, 0, cell.getHeight());
+        }
+        g.setColour (getTheme().surface3);
+        g.fillRect (0, SettingsUi::kRowH - FlatCell::kDivider, getWidth(), FlatCell::kDivider);
+        return;
+    }
 
     for (int i = 0; i < (int) chips.size(); ++i)
     {
@@ -277,7 +307,7 @@ void DropdownField::paint (juce::Graphics& g)
 {
     const auto box = getLocalBounds().toFloat().reduced (0.5f);
     g.setColour (isMouseOver() ? getTheme().surface4 : getTheme().surface3);
-    g.fillRoundedRectangle (box, 3.0f);
+    g.fillRoundedRectangle (box, FlatCell::cornerRadius (*this, 3.0f));
 
     auto area = getLocalBounds().reduced (8, 0);
     const auto chevronArea = area.removeFromRight (10).toFloat().withSizeKeepingCentre (8.0f, 4.0f);

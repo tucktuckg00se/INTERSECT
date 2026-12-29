@@ -1,9 +1,13 @@
 #include "HeaderBar.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include "../PluginProcessor.h"
+#include <cmath>
 
 namespace
 {
+constexpr float kButtonFontHeight = 8.5f;   // quieter than the action row: these are used less
+
 juce::String firstMissingSampleName (const IntersectProcessor::UiSliceSnapshot& ui)
 {
     for (int i = 0; i < ui.numSessionSamples; ++i)
@@ -26,10 +30,7 @@ HeaderBar::HeaderBar (IntersectProcessor& p) : processor (p)
     {
         addAndMakeVisible (*btn);
         btn->setAlwaysOnTop (true);
-        btn->getProperties().set (IntersectLookAndFeel::outlineOnlyButtonProperty, true);
-        btn->setColour (juce::TextButton::buttonColourId, getTheme().surface4);
-        btn->setColour (juce::TextButton::textColourOnId, getTheme().text2);
-        btn->setColour (juce::TextButton::textColourOffId, getTheme().text2);
+        FlatCell::style (*btn, FlatCell::Tone::normal, kButtonFontHeight);
     }
 
     panicBtn.setTooltip ("Panic: kill all sound");
@@ -95,64 +96,35 @@ juce::String HeaderBar::getTooltip()
 
 void HeaderBar::resized()
 {
-    auto area = getLocalBounds().reduced (16, 0);
-    const int contentHeight = 20;
-    const int buttonHeight = 16;
-    const int buttonGap = 2;
-    const auto buttonFont = IntersectLookAndFeel::makeFont (9.0f);
-
-    auto buttonWidth = [&] (const juce::String& text, int minWidth)
+    const auto font = IntersectLookAndFeel::makeFont (kButtonFontHeight);
+    const auto widthFor = [&font] (const juce::TextButton& button)
     {
-        return juce::jmax (minWidth, juce::roundToInt (measureTextWidth (buttonFont, text)) + 18);
+        return juce::jmax (38, juce::roundToInt (measureTextWidth (font, button.getButtonText())) + 18);
     };
 
-    const int setW = buttonWidth (settingsBtn.getButtonText(), 38);
-    const int panicW = buttonWidth (panicBtn.getButtonText(), 50);
-    const int redoW = buttonWidth (redoBtn.getButtonText(), 44);
-    const int undoW = buttonWidth (undoBtn.getButtonText(), 44);
-    const int browserW = buttonWidth (browserBtn.getButtonText(), 46);
-    const int saveW = buttonWidth (saveBtn.getButtonText(), 44);
-    const int rightStripW = undoW + redoW + panicW + setW + buttonGap * 3;
-    const auto centredY = area.getY() + (area.getHeight() - buttonHeight) / 2;
-
-    browserBtn.setBounds (area.getX(), centredY, browserW, buttonHeight);
-    saveBtn.setBounds (browserBtn.getRight() + buttonGap, centredY, saveW, buttonHeight);
-
-    auto buttonArea = area.removeFromRight (rightStripW);
-    juce::FlexBox buttons;
-    buttons.flexDirection = juce::FlexBox::Direction::row;
-    buttons.flexWrap = juce::FlexBox::Wrap::noWrap;
-    buttons.alignItems = juce::FlexBox::AlignItems::center;
-    buttons.items.add (juce::FlexItem (undoBtn).withWidth ((float) undoW).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem().withWidth ((float) buttonGap).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem (redoBtn).withWidth ((float) redoW).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem().withWidth ((float) buttonGap).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem (panicBtn).withWidth ((float) panicW).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem().withWidth ((float) buttonGap).withHeight ((float) buttonHeight));
-    buttons.items.add (juce::FlexItem (settingsBtn).withWidth ((float) setW).withHeight ((float) buttonHeight));
-    buttons.performLayout (buttonArea.toFloat());
-
-    const int leftGuard = browserW + buttonGap + saveW + 12;
-    const int rightGuard = rightStripW + 12;
-    sampleInfoBounds = getLocalBounds().reduced (juce::jmax (leftGuard, rightGuard), 0)
-                                     .withHeight (contentHeight)
-                                     .withCentre ({ getWidth() / 2, getHeight() / 2 });
+    auto area = getLocalBounds().withTrimmedBottom (FlatCell::kDivider);   // the line along the bottom
+    for (auto* btn : { &browserBtn, &saveBtn })
+    {
+        btn->setBounds (area.removeFromLeft (widthFor (*btn)));
+        area.removeFromLeft (FlatCell::kDivider);
+    }
+    for (auto* btn : { &settingsBtn, &panicBtn, &redoBtn, &undoBtn })
+    {
+        btn->setBounds (area.removeFromRight (widthFor (*btn)));
+        area.removeFromRight (FlatCell::kDivider);
+    }
+    sampleInfoBounds = area.reduced (8, 0);
 }
 
 void HeaderBar::paint (juce::Graphics& g)
 {
-    for (auto* btn : { &browserBtn, &saveBtn, &undoBtn, &redoBtn, &panicBtn, &settingsBtn })
-    {
-        auto text = getTheme().text2.withAlpha (btn->isMouseOverOrDragging() ? 1.0f : 0.88f);
-        btn->setColour (juce::TextButton::buttonColourId,
-                        (btn->isMouseOverOrDragging() ? getTheme().surface5 : getTheme().surface4).withAlpha (0.94f));
-        btn->setColour (juce::TextButton::textColourOnId, btn->getToggleState() ? getTheme().accent : text);
-        btn->setColour (juce::TextButton::textColourOffId, text);
-    }
-
     g.fillAll (getTheme().surface2);
-    g.setColour (getTheme().surface3.withAlpha (0.8f));
-    g.drawHorizontalLine (getHeight() - 1, 0.0f, (float) getWidth());
+    for (auto* btn : { &browserBtn, &saveBtn })
+        FlatCell::paintDivider (g, btn->getRight(), 0, getHeight());
+    for (auto* btn : { &undoBtn, &redoBtn, &panicBtn, &settingsBtn })
+        FlatCell::paintDivider (g, btn->getX() - FlatCell::kDivider, 0, getHeight());
+    g.setColour (getTheme().surface3);
+    g.fillRect (getLocalBounds().withTop (getHeight() - FlatCell::kDivider));
 
     const auto& ui = processor.getUiSliceSnapshot();
 
@@ -176,8 +148,14 @@ void HeaderBar::paint (juce::Graphics& g)
         g.setColour (getTheme().text2.withAlpha (0.52f));
     }
 
-    g.setFont (IntersectLookAndFeel::fitFontToWidth (fileText, 11.0f, 9.0f, sampleInfoBounds.getWidth(), false));
-    g.drawText (fileText, sampleInfoBounds, juce::Justification::centred);
+    // Centred on the window; a long message moves aside just enough to use all the room between the buttons.
+    const auto font = IntersectLookAndFeel::fitFontToWidth (fileText, 11.0f, 9.0f, sampleInfoBounds.getWidth(), false);
+    const int textWidth = juce::jmin (sampleInfoBounds.getWidth(), (int) std::ceil (measureTextWidth (font, fileText)) + 2);
+    g.setFont (font);
+    g.drawText (fileText, sampleInfoBounds.withWidth (textWidth)
+                                          .withCentre ({ getWidth() / 2, sampleInfoBounds.getCentreY() })
+                                          .constrainedWithin (sampleInfoBounds),
+                juce::Justification::centred);
 }
 
 void HeaderBar::mouseDown (const juce::MouseEvent& e)

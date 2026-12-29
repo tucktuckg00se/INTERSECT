@@ -1,18 +1,15 @@
 #include "UrlImportPanel.h"
 #include "Callout.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
-#include "settings/SettingsControls.h"
 #include "../PluginProcessor.h"
 #include <cmath>
 
 namespace
 {
-constexpr int kPad = 10;
 constexpr int kHeadingH = 14;
 constexpr int kFieldH = 24;
-constexpr int kButtonH = 22;
 constexpr int kLineH = 13;
-constexpr int kShadow = 2;
 
 using Status = UrlImport::JobResult::Status;
 using Mode = UrlImport::JobResult::Mode;
@@ -31,6 +28,7 @@ UrlImportPanel::UrlImportPanel (IntersectProcessor& p) : processor (p)
     setWantsKeyboardFocus (true);
     seenOutcomeSerial = processor.getLastUrlImportOutcome().serial;   // don't replay an old ending
 
+    FlatCell::makeSquare (urlField);
     urlField.setMultiLine (false);
     urlField.setReturnKeyStartsNewLine (false);
     urlField.setScrollbarsShown (false);
@@ -64,8 +62,11 @@ UrlImportPanel::UrlImportPanel (IntersectProcessor& p) : processor (p)
     };
     addAndMakeVisible (urlField);
 
-    for (auto* button : { &primaryButton, &secondaryButton, &tertiaryButton })
+    for (auto* button : footerButtons())
+    {
+        button->setWantsKeyboardFocus (false);
         addAndMakeVisible (*button);
+    }
 
     primaryButton.onClick = [this]
     {
@@ -306,9 +307,9 @@ void UrlImportPanel::showView (View newView)
             break;
     }
 
-    SettingsUi::styleButton (primaryButton, accentPrimary);
-    SettingsUi::styleButton (secondaryButton);
-    SettingsUi::styleButton (tertiaryButton);
+    FlatCell::style (primaryButton, accentPrimary ? FlatCell::Tone::primary : FlatCell::Tone::normal);
+    FlatCell::style (secondaryButton);
+    FlatCell::style (tertiaryButton);
 
     const auto height = getPreferredHeight();
     if (getHeight() != height || getWidth() != kWidth)
@@ -323,7 +324,7 @@ void UrlImportPanel::showView (View newView)
 
 int UrlImportPanel::getPreferredHeight() const
 {
-    const int chrome = kPad + kHeadingH + 6 + 8 + kButtonH + kPad + kShadow;
+    const int chrome = 2 * Callout::kPadding + kHeadingH + 6 + Callout::kFooterH + Callout::kShadow;
     switch (view)
     {
         case View::entry:   return chrome + kFieldH + 6 + 2 * kLineH + kLineH;
@@ -342,14 +343,7 @@ void UrlImportPanel::refreshThemeColours()
     urlField.setColour (juce::TextEditor::textColourId, theme.text2);
     urlField.setColour (juce::TextEditor::highlightColourId, theme.accent.withAlpha (0.35f));
     urlField.setTextToShowWhenEmpty ("Paste a link to a video or track", theme.text0);
-    if (view == View::entry || view == View::running || view == View::outcome)
-    {
-        SettingsUi::styleButton (primaryButton, (view == View::entry)
-                                                    || (view == View::outcome && outcomeStatus == Status::needsLongConfirm));
-        SettingsUi::styleButton (secondaryButton);
-        SettingsUi::styleButton (tertiaryButton);
-    }
-    repaint();
+    repaint();   // the buttons read the theme when they're drawn
 }
 
 //==============================================================================
@@ -358,7 +352,8 @@ void UrlImportPanel::paint (juce::Graphics& g)
 {
     const auto& theme = getTheme();
 
-    Callout::paintBox (g, getLocalBounds());   // the same box as the popovers
+    Callout::paintBox (g, getLocalBounds());   // the same box and buttons as the popovers
+    Callout::paintFooter (g, getLocalBounds(), footerButtons());
 
     g.setColour (view == View::outcome && outcomeStatus == Status::failed ? theme.color5 : theme.text1);
     g.setFont (IntersectLookAndFeel::makeFont (8.5f, true));
@@ -389,11 +384,11 @@ void UrlImportPanel::paint (juce::Graphics& g)
 
             const auto track = progressArea.toFloat();
             g.setColour (theme.surface4);
-            g.fillRoundedRectangle (track, 2.0f);
+            g.fillRect (track);
             g.setColour (theme.accent);
             if (progress >= 0.0f)
             {
-                g.fillRoundedRectangle (track.withWidth (juce::jmax (4.0f, track.getWidth() * juce::jlimit (0.0f, 1.0f, progress))), 2.0f);
+                g.fillRect (track.withWidth (juce::jmax (4.0f, track.getWidth() * juce::jlimit (0.0f, 1.0f, progress))));
             }
             else
             {
@@ -402,7 +397,7 @@ void UrlImportPanel::paint (juce::Graphics& g)
                 const float x = track.getX() - segment + (track.getWidth() + segment) * indeterminatePhase;
                 g.saveState();
                 g.reduceClipRegion (progressArea);
-                g.fillRoundedRectangle ({ x, track.getY(), segment, track.getHeight() }, 2.0f);
+                g.fillRect (juce::Rectangle<float> (x, track.getY(), segment, track.getHeight()));
                 g.restoreState();
             }
             break;
@@ -418,19 +413,10 @@ void UrlImportPanel::paint (juce::Graphics& g)
 
 void UrlImportPanel::resized()
 {
-    auto area = getLocalBounds().withTrimmedBottom (kShadow).reduced (kPad);
+    Callout::layoutFooter (getLocalBounds(), footerButtons());
+    auto area = Callout::contentArea (getLocalBounds(), true);
     headingArea = area.removeFromTop (kHeadingH);
     area.removeFromTop (6);
-
-    auto buttons = area.removeFromBottom (kButtonH);
-    area.removeFromBottom (8);
-    for (auto* button : { &primaryButton, &secondaryButton, &tertiaryButton })
-    {
-        if (! button->isVisible())
-            continue;
-        button->setBounds (buttons.removeFromRight (SettingsUi::buttonWidthFor (button->getButtonText(), 64)));
-        buttons.removeFromRight (SettingsUi::kButtonGap + 2);
-    }
 
     bodyArea = noteArea = progressArea = {};
     switch (view)

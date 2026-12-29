@@ -1,4 +1,5 @@
 #include "IntersectLookAndFeel.h"
+#include "FlatCell.h"
 #include "BinaryData.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -94,6 +95,12 @@ void IntersectLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button
                                                   const juce::Colour& /*bgColour*/,
                                                   bool isHighlighted, bool isDown)
 {
+    if (FlatCell::isFlat (button))
+    {
+        FlatCell::paintBackground (g, button.getLocalBounds(), FlatCell::stateOf (button, isHighlighted || isDown));
+        return;
+    }
+
     auto bounds = button.getLocalBounds().toFloat();
     const bool outlineOnly = static_cast<bool> (button.getProperties()[outlineOnlyButtonProperty]);
     // A toggled-on button that sets buttonOnColourId (the group M buttons) fills with it.
@@ -129,18 +136,20 @@ void IntersectLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button
     if (button.getToggleState())
         outline = outline.interpolatedWith (textColour, 0.25f);
 
-    drawShellButton (g, bounds, fill, outline, 4.0f);
+    drawShellButton (g, bounds, fill, outline, FlatCell::cornerRadius (button, 4.0f));
 }
 
 void IntersectLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& button,
-                                            bool /*isHighlighted*/, bool /*isDown*/)
+                                            bool isHighlighted, bool isDown)
 {
-    auto textCol = button.findColour (button.getToggleState()
-                                       ? juce::TextButton::textColourOnId
-                                       : juce::TextButton::textColourOffId);
+    auto textCol = FlatCell::isFlat (button)
+        ? FlatCell::textColour (FlatCell::stateOf (button, isHighlighted || isDown))
+        : button.findColour (button.getToggleState() ? juce::TextButton::textColourOnId
+                                                     : juce::TextButton::textColourOffId);
     g.setColour (textCol.isTransparent() ? getTheme().text2 : textCol);
+    const float automaticHeight = juce::jlimit (8.5f, 11.0f, button.getHeight() * 0.44f);
     auto font = fitFontToWidth (button.getButtonText(),
-                                juce::jlimit (8.5f, 11.0f, button.getHeight() * 0.44f),
+                                (float) button.getProperties().getWithDefault (FlatCell::fontHeightProperty(), automaticHeight),
                                 7.0f,
                                 button.getWidth() - 12,
                                 false);
@@ -180,18 +189,10 @@ void IntersectLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rec
         return;
     }
 
-    auto row = area.reduced (6, 2);
-    const float highlightRadius = 4.0f;
-
     if (isHighlighted && isActive)
-    {
-        auto fill = getTheme().surface4.interpolatedWith (getTheme().accent, 0.14f);
-        g.setColour (fill.withAlpha (0.96f));
-        g.fillRoundedRectangle (row.toFloat(), highlightRadius);
-        g.setColour (getTheme().accent.withAlpha (0.28f));
-        g.drawRoundedRectangle (row.toFloat(), highlightRadius, 1.0f);
-    }
+        FlatCell::paintBackground (g, area, { false, true });
 
+    auto row = area.reduced (6, 2);
     auto glyphBounds = row.removeFromLeft (18);
     auto arrowBounds = hasSubMenu ? row.removeFromRight (14) : juce::Rectangle<int>();
     auto textBounds = row.reduced (6, 0);
@@ -206,7 +207,9 @@ void IntersectLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rec
     auto textColour = isActive ? getTheme().text2
                                : getTheme().text0.withAlpha (0.62f);
     if (isTicked && isActive)
-        textColour = isHighlighted ? getTheme().text2 : getTheme().accent.brighter (0.1f);
+        textColour = getTheme().accent.brighter (0.1f);
+    if (isHighlighted && isActive)
+        textColour = FlatCell::textColour ({ false, true });
 
     if (hasSubMenu && arrowBounds.getWidth() > 0)
     {
@@ -278,9 +281,10 @@ juce::PopupMenu::Options IntersectLookAndFeel::makeEditorMenuOptions (juce::Comp
 
 void IntersectLookAndFeel::fillTextEditorBackground (juce::Graphics& g, int width, int height, juce::TextEditor& textEditor)
 {
+    const float radius = FlatCell::cornerRadius (textEditor, 3.0f);
     auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (0.5f);
     g.setColour (textEditor.findColour (juce::TextEditor::backgroundColourId));
-    g.fillRoundedRectangle (bounds, 3.0f);
+    g.fillRoundedRectangle (bounds, radius);
 }
 
 void IntersectLookAndFeel::drawTextEditorOutline (juce::Graphics& g, int width, int height, juce::TextEditor& textEditor)
@@ -297,7 +301,7 @@ void IntersectLookAndFeel::drawTextEditorOutline (juce::Graphics& g, int width, 
 
     g.setColour (outline.withAlpha (focused ? 0.92f : 0.72f));
     g.drawRoundedRectangle (juce::Rectangle<float> (0.5f, 0.5f, (float) width - 1.0f, (float) height - 1.0f),
-                            3.0f, 1.0f);
+                            FlatCell::cornerRadius (textEditor, 3.0f), 1.0f);
 }
 
 void IntersectLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height)

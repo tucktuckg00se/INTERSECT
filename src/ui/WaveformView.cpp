@@ -72,9 +72,9 @@ void paintHintBanner (juce::Graphics& g, const juce::String& text, int component
     auto banner = juce::Rectangle<float> ((float) bannerX, (float) bannerY, (float) bannerW, (float) bannerH);
 
     g.setColour (getTheme().surface2.withAlpha (0.94f));
-    g.fillRoundedRectangle (banner, 4.0f);
+    g.fillRect (banner);
     g.setColour (getTheme().surface5.withAlpha (0.85f));
-    g.drawRoundedRectangle (banner.reduced (0.5f), 4.0f, 1.0f);
+    g.drawRect (banner, 1.0f);
     g.setColour (getTheme().text2.withAlpha (0.9f));
     g.drawFittedText (text, banner.toNearestInt().reduced (8, 2), juce::Justification::centred, 1);
 }
@@ -404,7 +404,7 @@ void WaveformView::paintPlaceholders (juce::Graphics& g, const SampleData::Snaps
         if (! slot.relinkButton.isEmpty())
         {
             g.setColour (missingColour);
-            g.fillRoundedRectangle (slot.relinkButton.toFloat(), 3.0f);
+            g.fillRect (slot.relinkButton);
             g.setColour (juce::Colours::white);
             g.setFont (IntersectLookAndFeel::makeFont (10.0f, true));
             g.drawFittedText ("RELINK", slot.relinkButton, juce::Justification::centred, 1, 0.8f);

@@ -1,4 +1,5 @@
 #include "AutoChopPanel.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include "WaveformView.h"
 #include "../PluginProcessor.h"
@@ -17,11 +18,7 @@ AutoChopPanel::AutoChopPanel (IntersectProcessor& p, WaveformView& wv)
     addAndMakeVisible (cancelBtn);
 
     for (auto* btn : { &splitEqualBtn, &detectBtn, &cancelBtn })
-    {
-        btn->setColour (juce::TextButton::buttonColourId, getTheme().surface4);
-        btn->setColour (juce::TextButton::textColourOnId, getTheme().text2);
-        btn->setColour (juce::TextButton::textColourOffId, getTheme().text2);
-    }
+        FlatCell::style (*btn);
 
     splitEqualBtn.setTooltip ("Split equal");
     detectBtn.setTooltip ("Split transients");
@@ -37,10 +34,7 @@ AutoChopPanel::AutoChopPanel (IntersectProcessor& p, WaveformView& wv)
             cmd.sliceIdx = processor.sliceManager.selectedSlice.load();
             processor.pushCommand (cmd);
         }
-        waveformView.transientPreviewPositions.clear();
-        waveformView.repaint();
-        if (auto* parent = getParentComponent())
-            parent->removeChildComponent (this);
+        close();
     };
 
     detectBtn.onClick = [this] {
@@ -55,18 +49,10 @@ AutoChopPanel::AutoChopPanel (IntersectProcessor& p, WaveformView& wv)
                     cmd.positions[(size_t) cmd.numPositions++] = pos;
             processor.pushCommand (cmd);
         }
-        waveformView.transientPreviewPositions.clear();
-        waveformView.repaint();
-        if (auto* parent = getParentComponent())
-            parent->removeChildComponent (this);
+        close();
     };
 
-    cancelBtn.onClick = [this] {
-        waveformView.transientPreviewPositions.clear();
-        waveformView.repaint();
-        if (auto* parent = getParentComponent())
-            parent->removeChildComponent (this);
-    };
+    cancelBtn.onClick = [this] { close(); };
 
     // Hide action controls until ODF is ready (keep cancel visible)
     splitEqualBtn.setVisible (false);
@@ -92,13 +78,20 @@ AutoChopPanel::~AutoChopPanel()
     waveformView.repaint();
 }
 
+void AutoChopPanel::close()
+{
+    waveformView.transientPreviewPositions.clear();
+    waveformView.repaint();
+    if (auto* parent = getParentComponent())
+        parent->removeChildComponent (this);
+    if (onClosed != nullptr)
+        onClosed();
+}
+
 void AutoChopPanel::paint (juce::Graphics& g)
 {
-    g.setColour (getTheme().surface2.withAlpha (0.95f));
-    g.fillRect (getLocalBounds());
-
-    g.setColour (getTheme().surface5);
-    g.drawRect (getLocalBounds(), 1);
+    FlatCell::paintStrip (g, getLocalBounds());
+    FlatCell::paintDivider (g, cancelBtn.getX() - FlatCell::kDivider, 0, getHeight());
 
     // Show analyzing indicator while ODF is computing
     if (! odfReady)
@@ -112,63 +105,55 @@ void AutoChopPanel::paint (juce::Graphics& g)
     // Draw each param cell
     auto drawCell = [&] (const ParamCell& cell)
     {
-        // Background
-        g.setColour (getTheme().surface3);
-        g.fillRoundedRectangle (cell.bounds.toFloat(), 3.0f);
+        const int index = &cell == &sensCell ? 0 : &cell == &minCell ? 1 : 2;
+        const bool hovered = index == (activeDragCell >= 0 ? activeDragCell : hoveredCell);
+        FlatCell::paintBackground (g, cell.bounds, { false, hovered });
 
-        auto content = cell.bounds.reduced (4, 0);
+        // The same label and value as the parameters below.
+        g.setFont (IntersectLookAndFeel::makeFont (7.5f, true));
+        const auto hoverText = FlatCell::textColour ({ false, true });
+        g.setColour (hovered ? hoverText : getTheme().text0);
+        g.drawText (cell.label, labelArea (cell), juce::Justification::centredLeft);
+        g.setFont (IntersectLookAndFeel::makeFont (10.5f));
+        g.setColour (hovered ? hoverText : getTheme().text1);
+        g.drawText (juce::String ((int) cell.value) + cell.suffix, valueArea (cell), juce::Justification::centredLeft);
 
-        // Label
-        g.setFont (IntersectLookAndFeel::makeFont (9.0f, true));
-        g.setColour (getTheme().text2.withAlpha (0.6f));
-        g.drawText (cell.label, content.getX(), content.getY() + 1,
-                    content.getWidth(), 10, juce::Justification::centredLeft);
-
-        // Value
-        juce::String valueText = juce::String ((int) cell.value) + cell.suffix;
-        g.setFont (IntersectLookAndFeel::makeFont (11.0f));
-        g.setColour (getTheme().text1);
-        g.drawText (valueText, content.getX(), content.getY() + 11,
-                    content.getWidth(), content.getHeight() - 12, juce::Justification::centredLeft);
+        FlatCell::paintDivider (g, cell.bounds.getRight(), 0, getHeight());
     };
 
     drawCell (sensCell);
     drawCell (minCell);
     drawCell (divCell);
+    for (auto* btn : { &detectBtn, &splitEqualBtn })
+        FlatCell::paintDivider (g, btn->getRight(), 0, getHeight());
+}
+
+juce::Rectangle<int> AutoChopPanel::labelArea (const ParamCell& cell)
+{
+    return cell.bounds.reduced (10, 0).withSizeKeepingCentre (cell.bounds.getWidth() - 20, 22).withHeight (9);
+}
+
+juce::Rectangle<int> AutoChopPanel::valueArea (const ParamCell& cell)
+{
+    return labelArea (cell).translated (0, 9).withHeight (13);
 }
 
 void AutoChopPanel::resized()
 {
-    int h = getHeight();
-    int pad = 4;
-    int btnH = h - pad * 2;
-    int gap = 6;
-
-    int cancelW = 60;
-    cancelBtn.setBounds (getWidth() - cancelW - pad, pad, cancelW, btnH);
-
-    int x = pad;
-
-    // SENS cell
-    sensCell.bounds = { x, pad, 52, btnH };
-    x += 52 + gap;
-
-    // MIN cell
-    minCell.bounds = { x, pad, 56, btnH };
-    x += 56 + gap;
-
-    // SPLIT TRANSIENTS button
-    int transBtnW = 148;
-    detectBtn.setBounds (x, pad, transBtnW, btnH);
-    x += transBtnW + gap + 16;
-
-    // DIV cell
-    divCell.bounds = { x, pad, 48, btnH };
-    x += 48 + gap;
-
-    // SPLIT EQUAL button
-    int equalBtnW = 96;
-    splitEqualBtn.setBounds (x, pad, equalBtnW, btnH);
+    // SENS | MIN | SPLIT TRANSIENTS | DIV | SPLIT EQUAL |        | CANCEL
+    auto area = getLocalBounds().withTrimmedTop (FlatCell::kDivider);
+    const auto next = [&area] (int width)
+    {
+        const auto cell = area.removeFromLeft (width);
+        area.removeFromLeft (FlatCell::kDivider);
+        return cell;
+    };
+    cancelBtn.setBounds (area.removeFromRight (80));
+    sensCell.bounds = next (62);
+    minCell.bounds = next (68);
+    detectBtn.setBounds (next (150));
+    divCell.bounds = next (62);
+    splitEqualBtn.setBounds (next (110));
 }
 
 int AutoChopPanel::hitTestCell (juce::Point<int> pos) const
@@ -177,6 +162,24 @@ int AutoChopPanel::hitTestCell (juce::Point<int> pos) const
     if (minCell.bounds.contains (pos))  return 1;
     if (divCell.bounds.contains (pos))  return 2;
     return -1;
+}
+
+void AutoChopPanel::setHoveredCell (int index)
+{
+    if (index == hoveredCell)
+        return;
+    hoveredCell = index;
+    repaint();
+}
+
+void AutoChopPanel::mouseMove (const juce::MouseEvent& e)
+{
+    setHoveredCell (hitTestCell (e.getPosition()));
+}
+
+void AutoChopPanel::mouseExit (const juce::MouseEvent&)
+{
+    setHoveredCell (-1);
 }
 
 void AutoChopPanel::mouseDown (const juce::MouseEvent& e)
@@ -225,7 +228,7 @@ void AutoChopPanel::mouseDrag (const juce::MouseEvent& e)
     repaint();
 }
 
-void AutoChopPanel::mouseUp (const juce::MouseEvent&)
+void AutoChopPanel::mouseUp (const juce::MouseEvent& e)
 {
     // Flush any pending debounced preview on mouse up
     if (activeDragCell <= 1 && debounceScheduled && odfReady)
@@ -236,6 +239,8 @@ void AutoChopPanel::mouseUp (const juce::MouseEvent&)
     }
 
     activeDragCell = -1;
+    hoveredCell = hitTestCell (e.getPosition());   // a drag may end somewhere else
+    repaint();
 }
 
 void AutoChopPanel::mouseDoubleClick (const juce::MouseEvent& e)
@@ -252,11 +257,12 @@ void AutoChopPanel::showTextEditor (ParamCell& cell)
 {
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
+    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
 
-    auto valueBounds = cell.bounds.reduced (4, 0).withTrimmedTop (11).expanded (1, 1);
+    auto valueBounds = valueArea (cell).expanded (5, 1);   // the field's own inset puts the text back in place
     textEditor->setBounds (valueBounds);
-    textEditor->setFont (IntersectLookAndFeel::makeFont (11.0f));
+    textEditor->setFont (IntersectLookAndFeel::makeFont (10.5f));
     textEditor->setColour (juce::TextEditor::backgroundColourId, getTheme().surface2.brighter (0.12f).withAlpha (0.98f));
     textEditor->setColour (juce::TextEditor::textColourId, getTheme().text1.brighter (0.3f));
     textEditor->setColour (juce::TextEditor::outlineColourId, getTheme().surface5.withAlpha (0.85f));

@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../audio/AudioAnalysis.h"
+#include <functional>
 #include <memory>
 #include <atomic>
 
@@ -14,8 +15,13 @@ public:
     AutoChopPanel (IntersectProcessor& p, WaveformView& wv);
     ~AutoChopPanel() override;
 
+    /** One of its own buttons took it out of the editor; the owner still has to delete it. */
+    std::function<void()> onClosed;
+
     void paint (juce::Graphics& g) override;
     void resized() override;
+    void mouseMove (const juce::MouseEvent& e) override;
+    void mouseExit (const juce::MouseEvent& e) override;
     void mouseDown (const juce::MouseEvent& e) override;
     void mouseDrag (const juce::MouseEvent& e) override;
     void mouseUp (const juce::MouseEvent& e) override;
@@ -32,10 +38,14 @@ private:
         juce::String suffix;
     };
 
+    void close();
     void updatePreview();
     void updatePreviewFromCachedODF();
     void startODFComputation();
     int hitTestCell (juce::Point<int> pos) const;
+    void setHoveredCell (int index);
+    static juce::Rectangle<int> labelArea (const ParamCell& cell);
+    static juce::Rectangle<int> valueArea (const ParamCell& cell);
     void showTextEditor (ParamCell& cell);
     void dismissTextEditor();
 
@@ -52,6 +62,7 @@ private:
     juce::TextButton detectBtn     { "SPLIT TRANSIENTS" };
     juce::TextButton cancelBtn     { "CANCEL" };
 
+    int hoveredCell = -1;
     int activeDragCell = -1;
     int dragStartY = 0;
     float dragStartValue = 0.0f;

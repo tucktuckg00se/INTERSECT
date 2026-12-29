@@ -14,6 +14,15 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+### Changed
+- The top bar, the **AUTO** and **RESEQ** strips, the popups and the menus now look like the **ADD** / **LAZY** row: flat buttons split by thin lines, with a background that changes when you hover. The top bar is also shorter, which leaves more room for the waveform.
+- The **AUTO** and **RESEQ** strips open right above the action row, with the time ruler on top. The waveform gets a little shorter instead of being covered, and opening one strip closes the other.
+- When grouping samples, **GROUP** and **ADD** are greyed out until you tick a sample.
+
+### Fixed
+- Text under the mouse was hard to read in some themes, most of all the light one.
+- The dB values in a group's **MIX** were white on white in the light theme.
+
 ## [0.21.0] - 2026-12-29
 
 ### Added

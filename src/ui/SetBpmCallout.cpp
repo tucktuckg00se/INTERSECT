@@ -1,5 +1,6 @@
 #include "SetBpmCallout.h"
 #include "Callout.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include "settings/SettingsControls.h"
 #include <cmath>
@@ -38,6 +39,7 @@ public:
         setSelectAllWhenFocused (true);
         setJustification (juce::Justification::centred);
         setFont (IntersectLookAndFeel::makeFont (10.5f));
+        FlatCell::makeSquare (*this);
         setBorder (juce::BorderSize<int> (1, 2, 1, 2));
         setIndents (0, 0);
         setColour (backgroundColourId, getTheme().surface2.brighter (0.12f).withAlpha (0.98f));
@@ -87,6 +89,7 @@ public:
     {
         setFocusContainerType (FocusContainerType::keyboardFocusContainer);   // Tab stays in the popover
 
+        modeControl.setFlat (true);
         modeControl.setOptions ({ "BAR", "NOTE" });
         modeControl.setSelectedIndex (mode == SetBpmLength::Mode::bars ? 0 : 1);
         modeControl.onChange = [this] (int index)
@@ -118,17 +121,16 @@ public:
         bars.setTooltip ("How many bars the length is");
         noteDenominator.setTooltip ("1/4 = quarter note, 1/6 = quarter-note triplet, 1/16 = sixteenth");
 
-        for (auto* button : { &cancelButton, &setButton })
-            addAndMakeVisible (*button);
-        SettingsUi::styleButton (cancelButton);
-        SettingsUi::styleButton (setButton, true);
+        FlatCell::style (cancelButton);
+        FlatCell::style (setButton, FlatCell::Tone::primary);
+        setFooter ({ &cancelButton, &setButton });
         setButton.setTooltip ("Return");
         cancelButton.setTooltip ("Esc");
         cancelButton.onClick = [this] { dismiss(); };
         setButton.onClick = [this] { returnKeyPressed(); };
 
         const int height = 2 * Callout::kPadding + Callout::kHeadingH + 6 + kLineH + 4 + SettingsUi::kRowH + 6 + kFieldH + 6
-                           + kLineH + 8 + Callout::kButtonH + Callout::kShadow;
+                           + kLineH + Callout::kFooterH + Callout::kShadow;
         setSize (kWidth, height);
         showModeFields();
         updatePreview();
@@ -160,6 +162,7 @@ public:
 
     void resized() override
     {
+        Popover::resized();
         auto area = getContentArea();
         headingArea = area.removeFromTop (Callout::kHeadingH);
         area.removeFromTop (6);
@@ -170,11 +173,6 @@ public:
         layoutFields (area.removeFromTop (kFieldH));
         area.removeFromTop (6);
         previewArea = area.removeFromTop (kLineH);
-
-        auto buttons = getContentArea().removeFromBottom (Callout::kButtonH);
-        setButton.setBounds (buttons.removeFromRight (SettingsUi::buttonWidthFor (setButton.getButtonText(), 64)));
-        buttons.removeFromRight (SettingsUi::kButtonGap + 2);
-        cancelButton.setBounds (buttons.removeFromRight (SettingsUi::buttonWidthFor (cancelButton.getButtonText(), 64)));
     }
 
 private:

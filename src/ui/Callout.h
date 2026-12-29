@@ -1,6 +1,8 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include "IntersectLookAndFeel.h"
 #include <functional>
+#include <vector>
 
 /**
     Popovers inside the plugin editor (the remove prompt, SET BPM) and the box look they share
@@ -11,13 +13,20 @@ namespace Callout
 {
 constexpr int kShadow = 2;    // the soft drop under the box, inside the component's bounds
 constexpr int kPadding = 10;
-constexpr int kButtonH = 22;
+constexpr int kFooterH = 24;  // a row of buttons along the bottom edge: line, buttons, the box's outline
 constexpr int kHeadingH = 14;
 
 /** The shared box: a soft drop below, surface2 body, thin outline. bounds includes the drop. */
 void paintBox (juce::Graphics& g, juce::Rectangle<int> bounds);
+/** The box's buttons fill its bottom edge as equally wide flat cells, in reading order; hidden ones
+    take no room. bounds is the whole component. paintFooter draws the lines around them. */
+void layoutFooter (juce::Rectangle<int> bounds, const std::vector<juce::TextButton*>& buttons);
+void paintFooter (juce::Graphics& g, juce::Rectangle<int> bounds, const std::vector<juce::TextButton*>& buttons);
+/** The area inside the padding, above the footer (if there is one) and the drop. */
+juce::Rectangle<int> contentArea (juce::Rectangle<int> bounds, bool hasFooter);
 /** A popover's bold heading (e.g. "SET BPM"). */
-void paintHeading (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> area);
+void paintHeading (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> area,
+                   juce::Colour colour = getTheme().text1);
 
 /**
     A modal popover placed just below anchorArea with right edges aligned, flipped above when
@@ -35,6 +44,7 @@ public:
     void show (juce::Component& anchor, juce::Rectangle<int> anchorArea);
 
     void paint (juce::Graphics& g) override;   // the box; subclasses paint on top
+    void resized() override;                   // the footer; subclasses lay out getContentArea()
     bool keyPressed (const juce::KeyPress& key) override;
     void inputAttemptWhenModal() override;
     void parentHierarchyChanged() override;
@@ -45,10 +55,14 @@ protected:
     void dismiss();
     /** Closes, then runs action (this popover is deleted once it leaves modal state). */
     void dismissAndRun (std::function<void()> action);
-    /** The area inside the padding, above the drop. */
+    /** Adds the buttons along the bottom edge (see layoutFooter). Style them with FlatCell::style.
+        They take no keyboard focus, so Return and Esc keep reaching the popover. */
+    void setFooter (std::vector<juce::TextButton*> buttons);
+    /** The area inside the padding, above the footer. */
     juce::Rectangle<int> getContentArea() const;
 
 private:
+    std::vector<juce::TextButton*> footer;
     juce::Component::SafePointer<juce::Component> previousFocus;
     bool shown = false;
 };

@@ -46,7 +46,7 @@ void paintBadge (juce::Graphics& g, juce::Rectangle<int> area, int memberIndex)
 void paintMute (juce::Graphics& g, juce::Rectangle<int> area, bool muted, float alpha = 1.0f)
 {
     g.setColour ((muted ? kMutedBg : getTheme().surface4).withMultipliedAlpha (alpha));
-    g.fillRoundedRectangle (area.toFloat(), 2.0f);
+    g.fillRect (area);
     g.setColour ((muted ? kMutedText : getTheme().text1).withMultipliedAlpha (alpha));
     g.setFont (IntersectLookAndFeel::makeFont (7.2f, true));
     g.drawText ("M", area, juce::Justification::centred, false);
@@ -67,9 +67,9 @@ void paintChip (juce::Graphics& g, juce::Rectangle<int> area, const juce::String
 {
     const float alpha = enabled ? 1.0f : 0.45f;
     g.setColour (getTheme().surface0.withAlpha (0.88f));
-    g.fillRoundedRectangle (area.toFloat(), 3.0f);
+    g.fillRect (area);
     juce::Path outline;
-    outline.addRoundedRectangle (area.toFloat().reduced (0.5f), 3.0f);
+    outline.addRectangle (area.toFloat().reduced (0.5f));
     juce::Path dashed;
     const float dashes[] = { 3.0f, 2.0f };
     juce::PathStrokeType (1.0f).createDashedStroke (dashed, outline, dashes, 2);
@@ -253,7 +253,8 @@ void GroupLaneControls::layoutHeader (Header& h) const
         h.dots = { x, row.getY(), kIconW, rowH };
         x = h.dots.getRight() + 1;
     }
-    h.box = juce::Rectangle<int> (row.getX(), row.getY(), x + 2 - row.getX(), rowH).getIntersection (h.lane);
+    const int contentRight = h.open ? x : h.mute.getRight();   // closed: M sits as close to the edge as the badge
+    h.box = juce::Rectangle<int> (row.getX(), row.getY(), contentRight + 2 - row.getX(), rowH).getIntersection (h.lane);
 }
 
 void GroupLaneControls::refresh (const TimelineMap& map, const TimelineMap::View& view)
@@ -370,14 +371,11 @@ void GroupLaneControls::paint (juce::Graphics& g)
     for (const auto& h : headers)
     {
         g.setColour (getTheme().surface0.withAlpha (h.dense ? 0.82f : 0.9f));
-        if (h.dense)
-            g.fillRect (h.box);
-        else
-            g.fillRoundedRectangle (h.box.toFloat(), (float) h.box.getHeight() * 0.5f);
+        g.fillRect (h.box);
         if (! h.dense)
         {
             g.setColour ((h.open ? getTheme().surface5 : getTheme().surface4).withAlpha (0.8f));
-            g.drawRoundedRectangle (h.box.toFloat().reduced (0.5f), (float) h.box.getHeight() * 0.5f, 1.0f);
+            g.drawRect (h.box, 1);
         }
 
         paintBadge (g, h.badge, h.memberIndex);

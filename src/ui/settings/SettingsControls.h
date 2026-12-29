@@ -80,6 +80,8 @@ public:
     void setSelectedIndex (int index);
     int getSelectedIndex() const noexcept { return selected; }
     int getHeightForWidth (int width) const;
+    /** Flat cells (ui/FlatCell.h) that share the width equally, for popovers. Set before the options. */
+    void setFlat (bool shouldBeFlat) { flat = shouldBeFlat; repaint(); }
 
     std::function<void (int)> onChange;
 
@@ -95,6 +97,7 @@ private:
     juce::StringArray options;
     int selected = -1;
     int hovered = -1;
+    bool flat = false;
 };
 
 /** The current value with a chevron; a click opens a menu of the options, current one ticked.

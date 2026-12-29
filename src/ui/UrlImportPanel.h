@@ -2,6 +2,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../urlimport/UrlImportJob.h"
 #include <functional>
+#include <vector>
 
 class IntersectProcessor;
 
@@ -51,6 +52,8 @@ private:
     View view = View::entry;
 
     juce::TextEditor urlField;
+    /** In reading order: the main button is the rightmost. */
+    std::vector<juce::TextButton*> footerButtons() { return { &tertiaryButton, &secondaryButton, &primaryButton }; }
     juce::TextButton primaryButton;
     juce::TextButton secondaryButton;
     juce::TextButton tertiaryButton;

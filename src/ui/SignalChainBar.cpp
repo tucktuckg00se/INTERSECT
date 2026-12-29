@@ -1,4 +1,5 @@
 #include "SignalChainBar.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include "SetBpmCallout.h"
 #include "ValueFormat.h"
@@ -164,7 +165,7 @@ void drawMiniButton (juce::Graphics& g,
     auto buttonOutline = enabled ? outline : outline.withAlpha (outline.getFloatAlpha() * 0.35f);
     auto buttonText = enabled ? textColour : textColour.withAlpha (textColour.getFloatAlpha() * 0.45f);
 
-    IntersectLookAndFeel::drawShellButton (g, bounds.toFloat(), buttonFill, buttonOutline, 4.0f);
+    IntersectLookAndFeel::drawShellButton (g, bounds.toFloat(), buttonFill, buttonOutline, 0.0f);
     g.setFont (IntersectLookAndFeel::fitFontToWidth (text, maxFontSize, minFontSize,
                                                      bounds.getWidth() - 8, true));
     g.setColour (buttonText);
@@ -2211,6 +2212,7 @@ void SignalChainBar::showTextEditor (const Cell& cell)
 {
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
+    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
     auto valueBounds = cell.bounds.reduced (kCellInsetX, 0).withTrimmedTop (kValueYOffset).expanded (1, 1);
     textEditor->setBounds (valueBounds);
@@ -2289,6 +2291,7 @@ void SignalChainBar::showRootEditor()
 
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
+    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
     textEditor->setBounds (editorBounds);
     textEditor->setFont (IntersectLookAndFeel::makeFont (10.0f));

@@ -228,7 +228,7 @@ void SampleLane::paint (juce::Graphics& g)
         if (bounds.getWidth() < 6)
             return;
         g.setColour (quiet ? juce::Colours::black.withAlpha (0.18f) : getTheme().surface4.withAlpha (0.92f));
-        g.fillRoundedRectangle (bounds.toFloat(), 2.0f);
+        g.fillRect (bounds);
         const float side = (float) juce::jmin (bounds.getWidth(), bounds.getHeight()) - 4.0f;
         ChipIcons::draw (g, icon, bounds.toFloat().withSizeKeepingCentre (side, side),
                          getTheme().text2.withAlpha (quiet ? 0.86f : 0.92f));

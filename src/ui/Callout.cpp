@@ -1,5 +1,5 @@
 #include "Callout.h"
-#include "FullViewBar.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -14,16 +14,47 @@ void paintBox (juce::Graphics& g, juce::Rectangle<int> bounds)
 {
     const auto box = bounds.toFloat().withTrimmedBottom ((float) kShadow);
     g.setColour (juce::Colours::black.withAlpha (0.24f));
-    g.fillRoundedRectangle (box.translated (0.0f, (float) kShadow), 4.0f);
-    g.setColour (getTheme().surface2.brighter (0.03f));
-    g.fillRoundedRectangle (box, 4.0f);
+    g.fillRect (box.translated (0.0f, (float) kShadow));
+    g.setColour (getTheme().surface2);
+    g.fillRect (box);
     g.setColour (getTheme().surface4);
-    g.drawRoundedRectangle (box.reduced (0.5f), 4.0f, 1.0f);
+    g.drawRect (box, 1.0f);
 }
 
-void paintHeading (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> area)
+void layoutFooter (juce::Rectangle<int> bounds, const std::vector<juce::TextButton*>& buttons)
 {
-    g.setColour (getTheme().text1);
+    std::vector<juce::TextButton*> shown;
+    for (auto* button : buttons)
+        if (button->isVisible())
+            shown.push_back (button);
+
+    auto row = bounds.withTrimmedBottom (kShadow).reduced (1).removeFromBottom (kFooterH - 2);
+    for (size_t i = 0; i < shown.size(); ++i)
+    {
+        const int left = (int) (shown.size() - i);
+        shown[i]->setBounds (row.removeFromLeft ((row.getWidth() - (left - 1) * FlatCell::kDivider) / left));
+        row.removeFromLeft (FlatCell::kDivider);
+    }
+}
+
+void paintFooter (juce::Graphics& g, juce::Rectangle<int> bounds, const std::vector<juce::TextButton*>& buttons)
+{
+    const auto row = bounds.withTrimmedBottom (kShadow).reduced (1).removeFromBottom (kFooterH - 2);
+    g.setColour (getTheme().surface4);
+    g.fillRect (row.getX(), row.getY() - 1, row.getWidth(), 1);
+    for (const auto* button : buttons)
+        if (button->isVisible() && button->getRight() < row.getRight())
+            g.fillRect (button->getRight(), row.getY(), FlatCell::kDivider, row.getHeight());
+}
+
+juce::Rectangle<int> contentArea (juce::Rectangle<int> bounds, bool hasFooter)
+{
+    return bounds.withTrimmedBottom (kShadow + (hasFooter ? kFooterH : 0)).reduced (kPadding);
+}
+
+void paintHeading (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> area, juce::Colour colour)
+{
+    g.setColour (colour);
     g.setFont (IntersectLookAndFeel::makeFont (8.5f, true));
     g.drawText (text, area, juce::Justification::centredLeft, true);
 }
@@ -64,6 +95,23 @@ void Popover::show (juce::Component& anchor, juce::Rectangle<int> anchorArea)
 void Popover::paint (juce::Graphics& g)
 {
     paintBox (g, getLocalBounds());
+    if (! footer.empty())
+        paintFooter (g, getLocalBounds(), footer);
+}
+
+void Popover::resized()
+{
+    layoutFooter (getLocalBounds(), footer);
+}
+
+void Popover::setFooter (std::vector<juce::TextButton*> buttons)
+{
+    footer = std::move (buttons);
+    for (auto* button : footer)
+    {
+        button->setWantsKeyboardFocus (false);
+        addAndMakeVisible (*button);
+    }
 }
 
 bool Popover::keyPressed (const juce::KeyPress& key)
@@ -112,7 +160,7 @@ void Popover::dismissAndRun (std::function<void()> action)
 
 juce::Rectangle<int> Popover::getContentArea() const
 {
-    return getLocalBounds().withTrimmedBottom (kShadow).reduced (kPadding);
+    return contentArea (getLocalBounds(), ! footer.empty());
 }
 } // namespace Callout
 
@@ -121,7 +169,8 @@ juce::Rectangle<int> Popover::getContentArea() const
 namespace
 {
 constexpr int kConfirmWidth = 248;
-constexpr int kConfirmHeight = 78;
+constexpr int kMessageH = 26;   // two lines
+constexpr int kConfirmHeight = 2 * Callout::kPadding + kMessageH + Callout::kFooterH + Callout::kShadow;
 
 class ConfirmPopover final : public Callout::Popover
 {
@@ -130,15 +179,9 @@ public:
         : message (messageIn), onConfirm (std::move (onConfirmIn))
     {
         confirmButton.setButtonText (confirmText);
-        for (auto* button : { &cancelButton, &confirmButton })
-            addAndMakeVisible (*button);
-
-        // CANCEL looks like every other button; the destructive action stands out in the warning colour.
-        FullViewBar::styleButton (cancelButton);
-        FullViewBar::styleButton (confirmButton);
-        confirmButton.setColour (juce::TextButton::buttonColourId, getTheme().color5);
-        confirmButton.setColour (juce::TextButton::textColourOnId, juce::Colours::white);
-        confirmButton.setColour (juce::TextButton::textColourOffId, juce::Colours::white);
+        FlatCell::style (cancelButton);
+        FlatCell::style (confirmButton, FlatCell::Tone::destructive);
+        setFooter ({ &cancelButton, &confirmButton });
         confirmButton.setTooltip ("Return");
         cancelButton.setTooltip ("Esc");
 
@@ -158,13 +201,8 @@ public:
 
     void resized() override
     {
-        auto area = getContentArea();
-        auto buttons = area.removeFromBottom (Callout::kButtonH);
-        confirmButton.setBounds (buttons.removeFromRight (78));
-        buttons.removeFromRight (6);
-        cancelButton.setBounds (buttons.removeFromRight (70));
-        area.removeFromBottom (8);
-        messageArea = area;
+        Popover::resized();
+        messageArea = getContentArea();
     }
 
 private:

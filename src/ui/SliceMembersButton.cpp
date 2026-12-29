@@ -60,9 +60,9 @@ void SliceMembersButton::paint (juce::Graphics& g)
 
     auto box = area.reduced (0, 3);
     g.setColour (own ? kOwnColour.withAlpha (0.18f) : getTheme().surface3);
-    g.fillRoundedRectangle (box.toFloat(), 3.0f);
+    g.fillRect (box);
     g.setColour (own ? kOwnColour.withAlpha (0.85f) : getTheme().surface5);
-    g.drawRoundedRectangle (box.toFloat().reduced (0.5f), 3.0f, 1.0f);
+    g.drawRect (box, 1);
 
     auto inner = box.reduced (3, 0);
     for (const auto& [memberIndex, number] : badges)

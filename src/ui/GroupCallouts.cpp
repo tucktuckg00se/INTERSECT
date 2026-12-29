@@ -1,5 +1,6 @@
 #include "GroupCallouts.h"
 #include "Callout.h"
+#include "FlatCell.h"
 #include "GroupUi.h"
 #include "IntersectLookAndFeel.h"
 #include "settings/SettingsControls.h"
@@ -41,6 +42,7 @@ public:
 
 void styleMuteButton (juce::TextButton& button)
 {
+    FlatCell::makeSquare (button);
     button.setClickingTogglesState (true);
     button.setColour (juce::TextButton::buttonColourId, getTheme().surface4);
     button.setColour (juce::TextButton::buttonOnColourId, kMutedBg);
@@ -62,9 +64,9 @@ public:
         const auto box = area.removeFromLeft (16).withSizeKeepingCentre (11, 11).toFloat();
         const float alpha = isEnabled() ? 1.0f : 0.4f;
         g.setColour ((getToggleState() ? theme.accent : theme.surface3).withMultipliedAlpha (alpha));
-        g.fillRoundedRectangle (box, 2.0f);
+        g.fillRect (box);
         g.setColour ((highlighted ? theme.text1 : theme.surface5).withMultipliedAlpha (alpha));
-        g.drawRoundedRectangle (box.reduced (0.5f), 2.0f, 1.0f);
+        g.drawRect (box, 1.0f);
         if (getToggleState())
         {
             juce::Path tick;
@@ -184,17 +186,16 @@ public:
         }
         addAndMakeVisible (list);
 
-        for (auto* button : { &cancelButton, &confirmButton })
-            addAndMakeVisible (*button);
-        SettingsUi::styleButton (cancelButton);
-        SettingsUi::styleButton (confirmButton, true);
+        FlatCell::style (cancelButton);
+        FlatCell::style (confirmButton, FlatCell::Tone::primary);
+        setFooter ({ &cancelButton, &confirmButton });
         confirmButton.setButtonText (adding ? "ADD" : "GROUP");
         cancelButton.onClick = [this] { dismiss(); };
         confirmButton.onClick = [this] { returnKeyPressed(); };
 
         const int listH = juce::jmax (kRowH, list.getPreferredHeight());
-        setSize (330, 2 * Callout::kPadding + Callout::kHeadingH + 4 + 13 + 6 + listH + 6 + 26 + 8
-                      + Callout::kButtonH + Callout::kShadow);
+        setSize (330, 2 * Callout::kPadding + Callout::kHeadingH + 4 + 13 + 6 + listH + 6 + 26
+                      + Callout::kFooterH + Callout::kShadow);
         update();
     }
 
@@ -216,6 +217,7 @@ public:
 
     void resized() override
     {
+        Popover::resized();
         auto area = getContentArea();
         headingArea = area.removeFromTop (Callout::kHeadingH);
         area.removeFromTop (4);
@@ -224,10 +226,6 @@ public:
         list.setBounds (area.removeFromTop (juce::jmax (kRowH, list.getPreferredHeight())));
         area.removeFromTop (6);
         warningArea = area.removeFromTop (26);
-        auto buttons = area.removeFromBottom (Callout::kButtonH);
-        confirmButton.setBounds (buttons.removeFromRight (70));
-        buttons.removeFromRight (6);
-        cancelButton.setBounds (buttons.removeFromRight (70));
     }
 
 protected:
@@ -273,7 +271,7 @@ private:
         warning = losing.isEmpty() ? juce::String()
                                    : losing.joinIntoString (", ") + (losing.size() == 1 ? "'s own slices will be removed."
                                                                                        : ": their own slices will be removed.");
-        confirmButton.setEnabled (ticked > 0);
+        SettingsUi::setButtonEnabled (confirmButton, ticked > 0);
         repaint();
     }
 
@@ -365,11 +363,13 @@ private:
         };
         controls.db.setText (GroupUi::formatDb (group.gainDb[(size_t) m]), juce::dontSendNotification);
         controls.db.setFont (IntersectLookAndFeel::makeFont (8.5f));
+        controls.db.setColour (juce::Label::textColourId, getTheme().text1);
         controls.db.setJustificationType (juce::Justification::centredRight);
 
         juce::StringArray outputs { "Slice OUT" };
         for (int bus = 0; bus < 16; ++bus)
             outputs.add ("Out " + juce::String (bus + 1));
+        FlatCell::makeSquare (controls.output);
         controls.output.setOptions (outputs);
         controls.output.setSelectedIndex (group.outputBus[(size_t) m] + 1);   // -1 (slice OUT) is the first item
         controls.output.onChange = [this, id] (int index)
@@ -377,7 +377,8 @@ private:
             GroupUi::push (processor, IntersectProcessor::CmdSetMemberOutput, id, {}, index - 1);
         };
 
-        SettingsUi::styleButton (controls.remove);
+        controls.remove.setWantsKeyboardFocus (false);
+        FlatCell::style (controls.remove, FlatCell::Tone::normal, 13.0f);   // a bare "x" is small at the usual size
         controls.remove.setButtonText (juce::String (juce::CharPointer_UTF8 ("\xc3\x97")));
         controls.remove.setTooltip ("Remove from the group (it keeps a copy of the slices)");
         controls.remove.onClick = [this, id]
@@ -461,7 +462,8 @@ public:
             }
             refresh();
         };
-        SettingsUi::styleButton (unmuteAll);
+        unmuteAll.setWantsKeyboardFocus (false);
+        FlatCell::style (unmuteAll);
         unmuteAll.setButtonText ("UNMUTE ALL");
         unmuteAll.onClick = [this]
         {
