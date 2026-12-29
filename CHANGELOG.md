@@ -14,6 +14,8 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-29
+
 ### Added
 - **TAIL** has a third setting, **END**: a note starts at its slice and plays on to the end of the sample, as you'd want with breakbeats (#38, #49). Set it on the SAMPLE tab for every slice, or on the SLICE tab for one. With **REV** it plays back to the sample's start, and with **LOOP** it loops to the sample's end. Slice edges stay where they are. A project saved with END opens in v0.20.2 with TAIL on ON.
 - **OUT** on the SAMPLE tab sends all of a sample's slices to one output (#58). A slice with its own OUT keeps it.
