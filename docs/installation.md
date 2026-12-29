@@ -6,7 +6,7 @@ description: "Install INTERSECT on Windows, macOS, or Linux (x64 and ARM64) — 
 
 # Installation
 
-Download the latest release zip from [Releases](https://github.com/tucktuckg00se/INTERSECT/releases), then place plugin files in your system plugin folders.
+Download the latest zip for your system from [Gumroad]({{ site.gumroad_url }}) (free: type 0 at checkout) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases), then place plugin files in your system plugin folders.
 
 ## Release package contents
 
@@ -95,7 +95,7 @@ If a GPU runtime is missing or fails to load at export time, INTERSECT shows the
 
 ## Updating
 
-**SET → General** shows when a newer release is out; `VIEW RELEASE` opens its download page. To update to a newer release, download the latest zip and overwrite the existing files in the install paths above, then restart your DAW. Your themes, settings, and saved sessions persist across updates — they live in the per-user settings folder, not in the plugin bundle.
+**SET → General** shows when a newer release is out; `VIEW RELEASE` opens its download page. To update to a newer release, download the latest zip from [Gumroad]({{ site.gumroad_url }}) or the release page and overwrite the existing files in the install paths above, then restart your DAW. Your themes, settings, and saved sessions persist across updates — they live in the per-user settings folder, not in the plugin bundle.
 
 ## Uninstall
 

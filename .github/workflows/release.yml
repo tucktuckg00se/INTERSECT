@@ -399,6 +399,16 @@ jobs:
           if [ ! -s release_notes.md ]; then
             echo "Release ${{ github.ref_name }}" > release_notes.md
           fi
+          # Stable releases start with the Gumroad download link (-rc pre-releases aren't on Gumroad)
+          if [[ "$GITHUB_REF_NAME" != *-rc* ]]; then
+            {
+              echo "**Download:** [Get INTERSECT on Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) (free: type 0 at checkout, or pay what you want)."
+              echo "Builds are also attached below."
+              echo
+              cat release_notes.md
+            } > release_notes_with_link.md
+            mv release_notes_with_link.md release_notes.md
+          fi
 
       - uses: actions/download-artifact@v5
         with:
@@ -416,3 +426,18 @@ jobs:
             artifacts/INTERSECT-Linux-arm64/INTERSECT-${{ github.ref_name }}-Linux-arm64.zip
             artifacts/INTERSECT-macOS-arm64/INTERSECT-${{ github.ref_name }}-macOS-arm64.zip
             artifacts/INTERSECT-macOS-x64/INTERSECT-${{ github.ref_name }}-macOS-x64.zip
+
+  # Puts this release's zips on the Gumroad product (see gumroad-sync.yml). The release job publishes
+  # with GITHUB_TOKEN, which starts no other workflow, so the sync is called from here. Skipped for
+  # -rc pre-releases and until the repo variable GUMROAD_PRODUCT_ID is set.
+  gumroad:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-rc') && vars.GUMROAD_PRODUCT_ID != '' }}
+    uses: ./.github/workflows/gumroad-sync.yml
+    with:
+      tag: ${{ github.ref_name }}
+      dry_run: false
+    secrets:
+      GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+    permissions:
+      contents: read

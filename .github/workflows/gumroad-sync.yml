@@ -1,0 +1,266 @@
+name: Gumroad sync
+
+# Puts a release's zips on the Gumroad product, in a folder named after the version at the top of
+# the content page. Older versions stay in their own folders below it. The release workflow calls
+# this after it publishes a release. Run it by hand (Actions > Gumroad sync > Run workflow) to see
+# what would change (dry run, the default) or to sync a tag again.
+#
+# Needs the repo secret GUMROAD_ACCESS_TOKEN (a Gumroad seller token) and the repo variable
+# GUMROAD_PRODUCT_ID. Nothing on the product is ever deleted.
+# The logs are public: print file names only, never the product JSON (it holds sales figures).
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to sync, e.g. v0.21.0
+        type: string
+        required: true
+      dry_run:
+        description: Only show what would change on Gumroad
+        type: boolean
+        default: false
+    secrets:
+      GUMROAD_ACCESS_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to sync, e.g. v0.21.0
+        type: string
+        required: true
+      dry_run:
+        description: Only show what would change on Gumroad
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One sync at a time, so two releases can't edit the product together.
+    concurrency:
+      group: gumroad-sync
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.tag }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      PRODUCT_ID: ${{ vars.GUMROAD_PRODUCT_ID }}
+      GUMROAD_ACCESS_TOKEN: ${{ secrets.GUMROAD_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      CLI_VERSION: v0.20261212.0
+      CLI_SHA256: 7dad7816dfa192af212be2d032fc305c7a663afd28de072801a9ae891d069756
+    steps:
+      - name: Check settings
+        run: |
+          if [ -z "$PRODUCT_ID" ]; then
+            echo "::error::The repo variable GUMROAD_PRODUCT_ID isn't set (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+          if ! [[ "$PRODUCT_ID" =~ ^[A-Za-z0-9_=+-]+$ ]]; then
+            echo "::error::GUMROAD_PRODUCT_ID doesn't look like a Gumroad product id (letters, digits, - _ = +)."
+            exit 1
+          fi
+          if [ -z "$GUMROAD_ACCESS_TOKEN" ]; then
+            echo "::error::The repo secret GUMROAD_ACCESS_TOKEN isn't set (Settings > Secrets and variables > Actions > Secrets)."
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' isn't a release tag like v0.21.0 (pre-releases aren't synced)."
+            exit 1
+          fi
+
+      - name: Install the Gumroad CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/gumroad-cli"
+          cd "$RUNNER_TEMP/gumroad-cli"
+          curl -fsSLo cli.tgz "https://github.com/antiwork/gumroad-cli/releases/download/$CLI_VERSION/gumroad-cli_linux_amd64.tar.gz"
+          echo "$CLI_SHA256  cli.tgz" | sha256sum -c -
+          tar -xzf cli.tgz gumroad
+          echo "$RUNNER_TEMP/gumroad-cli" >> "$GITHUB_PATH"
+
+      - name: Download the release zips
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --dir dist --pattern "INTERSECT-$TAG-*.zip"
+          shopt -s nullglob
+          zips=(dist/*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "::error::Release $TAG has no INTERSECT-$TAG-*.zip files."
+            exit 1
+          fi
+          (cd dist && ls -1 -- *.zip) > zips.txt
+          cat zips.txt
+
+      - name: Plan
+        id: plan
+        run: |
+          gumroad products view "$PRODUCT_ID" --json --no-input --non-interactive > before.json
+          if ! jq -e '.product.id' before.json > /dev/null; then
+            echo "::error::Couldn't read the Gumroad product $PRODUCT_ID."
+            exit 1
+          fi
+
+          # Release zips are named INTERSECT-vX.Y.Z-<OS>-<arch>.zip. Names are compared without
+          # ".zip", in case Gumroad shows a file's name without its extension.
+          jq -n --rawfile zips zips.txt --slurpfile p before.json '
+            def stem: sub("\\.zip$"; "");
+            def release_zip: stem | test("^INTERSECT-v[0-9]+\\.[0-9]+\\.[0-9]+-[A-Za-z]+-[A-Za-z0-9]+$");
+            ($zips | split("\n") | map(select(length > 0))) as $new
+            | [($p[0].product.files // [])[] | {id, name: (.name // "")}] as $files
+            | {
+                upload: [$new[] | select(stem as $s | any($files[]; (.name | stem) == $s) | not)],
+                versions: [$files[] | select(.name | release_zip) | .name | capture("^INTERSECT-(?<v>v[^-]+)-").v] | unique
+              }' > plan.json
+
+          # The newest version's folder goes on top, so never sync an older tag after a newer one.
+          newest=$( { jq -r '.versions[]' plan.json; echo "$TAG"; } | sort -V | tail -n 1)
+          if [ "$newest" != "$TAG" ]; then
+            echo "::error::The Gumroad product already has $newest, which is newer than $TAG."
+            exit 1
+          fi
+
+          echo "Product: $(jq -r '.product.name' before.json) ($(jq -r '.product.short_url' before.json))"
+          echo "Files on the product now:"
+          jq -r '.product.files[]?.name | "  " + .' before.json
+          echo "To upload:"
+          jq -r '.upload[] | "  " + .' plan.json
+          echo "The $TAG zips go in the folder \"$TAG\" at the top of the content page."
+          echo "upload_count=$(jq '.upload | length' plan.json)" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Gumroad sync: $TAG"
+            echo
+            echo "Product: $(jq -r '.product.short_url' before.json)"
+            if [ "$DRY_RUN" = "true" ]; then echo; echo "**Dry run: nothing was changed.**"; fi
+            echo
+            cell='if length == 0 then "none" else join("<br>") end'
+            echo "| | Files |"
+            echo "| --- | --- |"
+            echo "| On the product | $(jq -r "[.product.files[]?.name] | $cell" before.json) |"
+            echo "| Upload | $(jq -r ".upload | $cell" plan.json) |"
+            echo "| Folder | $TAG, at the top of the content page |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry run
+        if: env.DRY_RUN == 'true' && steps.plan.outputs.upload_count != '0'
+        run: |
+          # Checks that the CLI accepts the files and can read the product; uploads nothing.
+          args=()
+          while IFS= read -r name; do args+=(--file "dist/$name" --file-name "$name"); done < <(jq -r '.upload[]' plan.json)
+          gumroad products update "$PRODUCT_ID" "${args[@]}" --dry-run --json --no-input --non-interactive > dry-run.json
+          echo "The CLI would upload:"
+          jq -c '.uploads[]?' dry-run.json
+
+      - name: Upload the new zips
+        if: env.DRY_RUN != 'true' && steps.plan.outputs.upload_count != '0'
+        run: |
+          args=()
+          while IFS= read -r name; do args+=(--file "dist/$name" --file-name "$name"); done < <(jq -r '.upload[]' plan.json)
+          gumroad products update "$PRODUCT_ID" "${args[@]}" --json --no-input --non-interactive > /dev/null
+          echo "Uploaded $(jq '.upload | length' plan.json) files."
+
+      - name: Check the new zips are on the product
+        if: env.DRY_RUN != 'true'
+        run: |
+          gumroad products view "$PRODUCT_ID" --json --no-input --non-interactive > after.json
+          missing=$(jq -r --rawfile zips zips.txt '
+            def stem: sub("\\.zip$"; "");
+            [.product.files[]?.name // "" | stem] as $have
+            | $zips | split("\n") | map(select(length > 0))[]
+            | select(stem as $s | any($have[]; . == $s) | not)' after.json)
+          if [ -n "$missing" ]; then
+            echo "::error::These zips aren't on the Gumroad product after the upload: $missing"
+            exit 1
+          fi
+          echo "All $(wc -l < zips.txt) zips for $TAG are on the product."
+
+      - name: Put the new zips in a folder
+        if: env.DRY_RUN != 'true'
+        run: |
+          # The CLI adds uploads to the content page but can't make folders (if the page's files
+          # are all in one folder, it even puts them in there). This step moves this release's
+          # files into a folder named after the tag, placed above the older versions' folders,
+          # and writes the content page with one call to the Gumroad API.
+          # folder_check holds a jq program, so its $names are jq variables, not shell ones.
+          # shellcheck disable=SC2016
+          folder_check='
+            def stem: sub("\\.zip$"; "");
+            ($zips | split("\n") | map(select(length > 0) | stem)) as $new
+            | .product as $p
+            | [$new[] as $s | $p.files[] | select((.name // "" | stem) == $s) | .id] as $ids
+            | any(($p.rich_content // [])[] | .. | objects
+                  | select(.type == "fileEmbedGroup" and .attrs.name == $tag);
+                  ([.content[]?.attrs.id] | sort) == ($ids | sort))'
+          if jq -e --arg tag "$TAG" --rawfile zips zips.txt "$folder_check" after.json > /dev/null; then
+            echo "The $TAG zips are already in their folder."
+            exit 0
+          fi
+
+          uid=$(cat /proc/sys/kernel/random/uuid)
+          jq --arg tag "$TAG" --arg uid "$uid" --rawfile zips zips.txt '
+            def stem: sub("\\.zip$"; "");
+            def is_new($ids): type == "object" and .type == "fileEmbed" and (.attrs.id as $i | any($ids[]; . == $i));
+            def embed_ids: [.. | objects | select(.type == "fileEmbed") | .attrs.id] | sort;
+            ($zips | split("\n") | map(select(length > 0) | stem)) as $new
+            | .product as $p
+            | [$new[] as $s | $p.files[] | select((.name // "" | stem) == $s) | .id] as $ids
+            | ($p.rich_content // []) as $rc
+            | ([$rc[] | .. | objects | select(is_new($ids))] | map({key: .attrs.id, value: .}) | from_entries) as $nodes
+            | if ($ids | all(. as $i | $nodes | has($i)) | not) then
+                error("a new zip has no place on the content page")
+              else . end
+            # The page the CLI put the uploads on gets the folder.
+            | ([range(0; $rc | length) | select([$rc[.] | .. | objects | select(is_new($ids))] | length > 0)] | first) as $page
+            # Take the new files out wherever they are, and drop folders that end up empty.
+            | ($rc | walk(if type == "object" and (.content | type) == "array" then
+                            .content |= map(select(is_new($ids) | not)
+                                            | select((type == "object" and .type == "fileEmbedGroup"
+                                                      and (.content | length) == 0) | not))
+                          else . end)) as $out
+            | ($out[$page].description.content // []) as $c
+            # The folder goes above the first folder or file, so text at the top stays on top.
+            | ([range(0; $c | length) | select($c[.] | type == "object"
+                                                and (.type == "fileEmbedGroup" or .type == "fileEmbed"))]
+               | first) as $first_file
+            | (if $first_file != null then $first_file
+               elif ($c | length) > 0 and ($c[-1] | type == "object" and .type == "paragraph"
+                                           and ((.content // []) | length) == 0) then ($c | length) - 1
+               else ($c | length) end) as $at
+            | {type: "fileEmbedGroup", attrs: {uid: $uid, name: $tag, expandedByDefault: false},
+               content: [$ids[] as $i | $nodes[$i]]} as $folder
+            | ($out | .[$page].description |= ((. // {}) + {type: "doc", content: ($c[:$at] + [$folder] + $c[$at:])})) as $result
+            # Same pages, and every file is still on the page exactly as often as before.
+            | if ($result | map(.id)) != ($rc | map(.id)) or ($result | embed_ids) != ($rc | embed_ids) then
+                error("the reorganized content page lost something")
+              else {rich_content: $result} end' after.json > content.json
+
+          if ! curl -sS --fail-with-body -X PUT "https://api.gumroad.com/v2/products/$PRODUCT_ID" \
+                 -H 'Content-Type: application/json' \
+                 --config <(printf 'header = "Authorization: Bearer %s"\n' "$GUMROAD_ACCESS_TOKEN") \
+                 --data-binary @content.json > put.json; then
+            echo "::error::Gumroad refused the content page: $(jq -r '.message // .error // "no message"' put.json 2> /dev/null || echo "no message")"
+            exit 1
+          fi
+          if ! jq -e '.success == true' put.json > /dev/null; then
+            echo "::error::Gumroad refused the content page: $(jq -r '.message // "no message"' put.json)"
+            exit 1
+          fi
+
+          gumroad products view "$PRODUCT_ID" --json --no-input --non-interactive > final.json
+          if ! jq -e --arg tag "$TAG" --rawfile zips zips.txt "$folder_check" final.json > /dev/null; then
+            echo "::error::Gumroad accepted the content page, but the $TAG folder isn't there as sent."
+            exit 1
+          fi
+          echo "The $TAG zips are in the folder \"$TAG\" at the top of the content page. Folders now:"
+          jq -r '.product.rich_content[]? | .. | objects | select(.type == "fileEmbedGroup") | "  " + (.attrs.name // "(no name)")' final.json
+          {
+            echo
+            echo "Folders now: $(jq -r '[.product.rich_content[]? | .. | objects | select(.type == "fileEmbedGroup") | .attrs.name // "(no name)"] | join(", ")' final.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
