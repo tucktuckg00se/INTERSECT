@@ -12,11 +12,11 @@ INTERSECT persists user-wide preferences (the ones that aren't part of a saved s
 
 | OS | Settings file |
 | --- | --- |
-| Windows | `%APPDATA%\Roaming\INTERSECT\settings.yaml` |
-| macOS | `~/Library/Application Support/INTERSECT/settings.yaml` |
+| Windows | `%APPDATA%\INTERSECT\settings.yaml` |
+| macOS | `~/Library/INTERSECT/settings.yaml` |
 | Linux | `~/.config/INTERSECT/settings.yaml` |
 
-The folder is created on first launch. `themes/`, `presets/` (your saved presets), `preset-samples/` (audio unpacked from presets exported with samples), downloaded ONNX Runtime bundles, downloaded stem models, and the Import from URL tools (`url-import/`: yt-dlp, ffmpeg and QuickJS) also live alongside it. On Linux, ONNX Runtime bundles and `url-import/` live in `~/.local/share/INTERSECT/` instead. **SET → URL Import → REMOVE** deletes `url-import/`.
+The folder is created on first launch. `themes/`, `presets/` (your saved presets), `preset-samples/` (audio unpacked from presets exported with samples), downloaded ONNX Runtime bundles, downloaded stem models, and the Import from URL tools (`url-import/`: yt-dlp, ffmpeg and QuickJS) also live alongside it. On Linux, ONNX Runtime bundles, stem models and `url-import/` live in `~/.local/share/INTERSECT/` instead. **SET → URL Import → REMOVE** deletes `url-import/`.
 
 ## When it's written
 
@@ -56,7 +56,7 @@ browserDefaultFolderMode: folder
 browserDefaultFolder: /home/you/samples
 auditionAutoPlay: true
 auditionGainDb: -6.0
-stemModelFolder: /home/you/.config/INTERSECT/stem-models
+stemModelFolder: /home/you/.local/share/INTERSECT/models
 presetFolder: /home/you/Sync/intersect-presets
 stemComputeDevice: GPU
 stemLastModel: scnet

@@ -12,8 +12,8 @@ INTERSECT loads custom `.intersectstyle` theme files from a per-user themes fold
 
 | OS | Themes folder |
 | --- | --- |
-| Windows | `%APPDATA%\Roaming\INTERSECT\themes\` |
-| macOS | `~/Library/Application Support/INTERSECT/themes/` |
+| Windows | `%APPDATA%\INTERSECT\themes\` |
+| macOS | `~/Library/INTERSECT/themes/` |
 | Linux | `~/.config/INTERSECT/themes/` |
 
 INTERSECT creates this folder automatically on first launch. Themes you save here appear under **Theme** on the **General** page of **SET** in the header bar.
@@ -104,8 +104,8 @@ A fully-commented starting file:
 # INTERSECT Custom Theme — minimal template
 #
 # Themes folder:
-#   Windows:  %APPDATA%\Roaming\INTERSECT\themes\
-#   macOS:    ~/Library/Application Support/INTERSECT/themes/
+#   Windows:  %APPDATA%\INTERSECT\themes\
+#   macOS:    ~/Library/INTERSECT/themes/
 #   Linux:    ~/.config/INTERSECT/themes/
 #
 # Colours are 6-digit hex (RRGGBB). Restart the plugin to apply changes.

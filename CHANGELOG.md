@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Being worked on for upcoming releases; not in a release yet.
 
 ### Fixed
-- GPU stem separation with Mini-BS-RoFormer on AMD cards on Linux (MIGraphX), reported on an RX 5700 XT, which needs an updated model (#67).
+- GPU stem separation with Mini-BS-RoFormer and BS-RoFormer SW on AMD cards on Linux (MIGraphX), which need updated models (#67).
 - MVSep Mega 53 on a Mac's GPU (Core ML) can take about 28 minutes per segment on an M5 Ultra, where the CPU takes about 2.5 seconds (#68).
 
 ## [Unreleased]
@@ -30,7 +30,7 @@ Being worked on for upcoming releases; not in a release yet.
 - With **TAIL** on, a note with a long release that reached the end of the sample jumped back to the end of its slice and played that part again.
 - Undoing an added file broke up the kit's groups.
 - An edit while notes were playing could make the audio wait for the DAW for a moment.
-- GPU stem separation on AMD cards on Linux (MIGraphX) couldn't start any model (#67). A model file that the AMD runtime doesn't support now stops with a message; before, it would have run on the CPU without telling you.
+- GPU stem separation on AMD cards on Linux (MIGraphX) couldn't start any model (#67). This still needs confirming on a real AMD card, and Mini-BS-RoFormer and BS-RoFormer SW need updated models first. A model file that the AMD runtime doesn't support now stops with a message; before, it would have run on the CPU without telling you.
 
 ## [0.20.2] - 2026-11-30
 

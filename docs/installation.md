@@ -105,8 +105,8 @@ To wipe your user data as well — themes, UI scale, NRPN settings, browser book
 
 | OS | Settings folder |
 | --- | --- |
-| Windows | `%APPDATA%\Roaming\INTERSECT\` |
-| macOS | `~/Library/Application Support/INTERSECT/` |
+| Windows | `%APPDATA%\INTERSECT\` |
+| macOS | `~/Library/INTERSECT/` |
 | Linux | `~/.config/INTERSECT/` |
 
-Downloaded ONNX Runtime bundles and stem models live in this folder too, so removing it also frees up that disk space. See the [Settings file]({{ site.baseurl }}{% link settings-file.md %}) page for what gets stored where.
+Downloaded ONNX Runtime bundles and stem models live in this folder too (on Linux, in `~/.local/share/INTERSECT/`), so removing them also frees up that disk space. See the [Settings file]({{ site.baseurl }}{% link settings-file.md %}) page for what gets stored where.

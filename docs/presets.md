@@ -14,8 +14,8 @@ A preset does **not** change your personal preferences. UI scale, theme, NRPN se
 
 | OS | Presets folder |
 | --- | --- |
-| Windows | `%APPDATA%\Roaming\INTERSECT\presets\` |
-| macOS | `~/Library/Application Support/INTERSECT/presets/` |
+| Windows | `%APPDATA%\INTERSECT\presets\` |
+| macOS | `~/Library/INTERSECT/presets/` |
 | Linux | `~/.config/INTERSECT/presets/` |
 
 The folder sits next to `themes/` and is created the first time you open it or save into it. To install a preset someone sent you, drop the file into this folder (or any folder you browse to). `OPEN` next to **Default folder** in **SET → Presets** opens it in your file manager, which is handy because it's a hidden folder on macOS and Linux.
