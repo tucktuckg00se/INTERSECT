@@ -3,6 +3,7 @@
 #include "Callout.h"
 #include "ChipIcons.h"
 #include "ExternalFileDrag.h"
+#include "FlatCell.h"
 #include "browser/BrowserTypes.h"
 #include "GroupUi.h"
 #include "TimelineMap.h"
@@ -10,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 
 namespace
 {
@@ -31,6 +33,11 @@ bool isStemJobRunningForSample (const IntersectProcessor::UiSliceSnapshot& ui, i
 }
 
 SampleLane::SampleLane (IntersectProcessor& p) : processor (p) {}
+
+juce::Colour SampleLane::blockColour (const VisibleSample& sample)
+{
+    return getTheme().surface0.overlaidWith (sample.colour.darker (sample.selected ? 0.78f : 0.82f).withAlpha (0.92f));
+}
 
 SampleLane::~SampleLane() = default;
 
@@ -91,29 +98,31 @@ std::vector<SampleLane::VisibleSample> SampleLane::buildVisibleSamples() const
 
 void SampleLane::layoutChips (VisibleSample& v, int laneHeight)
 {
+    // Cells between the lane's top and bottom lines, flush with the block's right edge.
     const int blockW = v.x2 - v.x1;
-    const int buttonH = juce::jmax (12, laneHeight - 6);
-    const int buttonY = (laneHeight - buttonH) / 2;
-    const int chipW = buttonH + 4;
-    constexpr int gap = 2;
-    constexpr int groupGap = 4;   // between the exports, the tool and remove
+    const juce::Rectangle<int> inner { v.x1, 1, blockW, juce::jmax (1, laneHeight - 2) };
+    constexpr int chipW = 18;
+    constexpr int gap = FlatCell::kDivider;
     const int deleteW = juce::jmin (16, juce::jmax (12, blockW / 6));
-    const juce::Rectangle<int> inner { v.x1 + 1, buttonY, juce::jmax (1, blockW - 2), buttonH };
-    const auto chipEndingAt = [&] (int right, int width) { return juce::Rectangle<int> (right - width, buttonY, width, buttonH); };
+    const auto chipEndingAt = [&] (int right, int width) { return inner.withX (right - width).withWidth (width); };
 
-    v.deleteBounds = chipEndingAt (v.x2 - 3, deleteW).getIntersection (inner);
+    v.deleteBounds = chipEndingAt (v.x2, deleteW).getIntersection (inner);
     if (v.missing)
         return;   // only removal applies; clicking the block relinks it
 
     auto& tool = v.isGroup ? v.mixBounds : v.stemsBounds;   // CANCEL takes STEMS' place while it runs
-    tool = chipEndingAt (v.x2 - 3 - deleteW - groupGap, chipW);
-    const int exportsRight = tool.getX() - groupGap;
+    tool = chipEndingAt (v.x2 - deleteW - gap, chipW);
+    const int exportsRight = tool.getX() - gap;
     tool = tool.getIntersection (inner);
     if (v.jobRunning)
         return;
 
     // As many exports as fit: MIDI stays longest, then AUDIO, then SLICES. Laid out left to right.
-    const int fit = juce::jlimit (0, 3, (exportsRight - inner.getX() + gap) / (chipW + gap));
+    // Only MIDI may take the space the name needs.
+    constexpr int nameW = 26;
+    const auto fitting = [&] (int width) { return juce::jlimit (0, 3, (width + gap) / (chipW + gap)); };
+    const int exportsW = exportsRight - inner.getX();
+    const int fit = juce::jmax (fitting (exportsW - nameW), juce::jmin (1, fitting (exportsW)));
     juce::Rectangle<int>* const exports[] = { &v.audioBounds, &v.slicesBounds, &v.midiBounds };
     const bool shown[] = { fit >= 2, fit >= 3, fit >= 1 };
     int right = exportsRight;
@@ -154,10 +163,8 @@ void SampleLane::paint (juce::Graphics& g)
             if (sample.selected != drawSelected)
                 continue;
 
-            const int blockW = sample.x2 - sample.x1;
-            g.setColour ((sample.selected ? sample.colour.darker (0.78f)
-                                          : sample.colour.darker (0.82f)).withAlpha (0.92f));
-            g.fillRect (sample.x1, 0, blockW, h);
+            g.setColour (blockColour (sample));
+            g.fillRect (sample.x1, 0, sample.x2 - sample.x1, h);
         }
     }
 
@@ -203,43 +210,50 @@ void SampleLane::paint (juce::Graphics& g)
                 buttonsLeft = juce::jmin (buttonsLeft, chip->getX());
         const int maxLabelRight = juce::jmin (buttonsLeft - 2, getWidth());
         const int availableLabelW = juce::jmax (1, maxLabelRight - labelX - 2);
+        // The selected sample's name is plain; the others keep some of their own colour.
+        const auto block = blockColour (sample);
+        const auto text = FlatCell::readableOn (block, getTheme().text2);
+        const auto labelColour = sample.selected ? text.withAlpha (0.9f)
+                                                 : FlatCell::readableOn (block, text.interpolatedWith (sample.colour, 0.5f));
         if (availableLabelW >= 8 && sample.isGroup)
         {
             // The group icon: two overlapping squares.
             const auto icon = juce::Rectangle<float> ((float) labelX, (float) h * 0.5f - 4.0f, 8.0f, 8.0f);
-            g.setColour (sample.selected ? getTheme().text2.withAlpha (0.9f) : sample.colour.withAlpha (0.8f));
+            g.setColour (labelColour);
             g.drawRect (icon.withSize (5.5f, 5.5f), 1.0f);
             g.drawRect (icon.translated (2.5f, 2.5f).withSize (5.5f, 5.5f), 1.0f);
             labelX += 11;
         }
         if (availableLabelW >= 8)
         {
-            g.setColour (sample.selected ? getTheme().text2.withAlpha (0.9f)
-                                         : sample.colour.withAlpha (0.7f));
+            g.setColour (labelColour);
             g.drawFittedText (label, labelX, 0, availableLabelW, h, juce::Justification::centredLeft, 1, 1.0f);
             if (labelEndCount < (int) labelEnds.size())
                 labelEnds[(size_t) labelEndCount++] = labelX + juce::jmin (labelW, availableLabelW);
         }
     }
 
-    // The chips: icons in the chip's text colour; CANCEL and remove on a quieter background.
-    const auto drawChip = [&] (const juce::Rectangle<int>& bounds, ChipIcons::Icon icon, bool quiet)
-    {
-        if (bounds.getWidth() < 6)
-            return;
-        g.setColour (quiet ? juce::Colours::black.withAlpha (0.18f) : getTheme().surface4.withAlpha (0.92f));
-        g.fillRect (bounds);
-        const float side = (float) juce::jmin (bounds.getWidth(), bounds.getHeight()) - 4.0f;
-        ChipIcons::draw (g, icon, bounds.toFloat().withSizeKeepingCentre (side, side),
-                         getTheme().text2.withAlpha (quiet ? 0.86f : 0.92f));
-    };
-
+    // The chips: icons split by lines, in whatever can be read on the block. CANCEL and remove are quieter.
     for (const auto& sample : visible)
     {
-        drawChip (sample.audioBounds, ChipIcons::Icon::audio, false);
-        drawChip (sample.slicesBounds, ChipIcons::Icon::slices, false);
-        drawChip (sample.midiBounds, ChipIcons::Icon::midi, false);
-        drawChip (sample.mixBounds, ChipIcons::Icon::mix, false);
+        const auto iconColour = FlatCell::readableOn (blockColour (sample), getTheme().text2);
+        const auto drawChip = [&] (const juce::Rectangle<int>& bounds, ChipIcons::Icon icon, bool quiet = false)
+        {
+            if (bounds.getWidth() < 6)
+                return;
+            const bool hovered = bounds == hoveredChip;
+            FlatCell::paintBackground (g, bounds, { false, hovered });
+            g.setColour (iconColour.withAlpha (0.25f));
+            g.fillRect (bounds.withX (bounds.getX() - FlatCell::kDivider).withWidth (FlatCell::kDivider));
+            const float side = (float) juce::jmin (bounds.getWidth(), bounds.getHeight()) - 6.0f;
+            ChipIcons::draw (g, icon, bounds.toFloat().withSizeKeepingCentre (side, side),
+                             hovered ? FlatCell::hoverTextColour (getTheme().text2) : iconColour.withAlpha (quiet ? 0.75f : 0.92f));
+        };
+
+        drawChip (sample.audioBounds, ChipIcons::Icon::audio);
+        drawChip (sample.slicesBounds, ChipIcons::Icon::slices);
+        drawChip (sample.midiBounds, ChipIcons::Icon::midi);
+        drawChip (sample.mixBounds, ChipIcons::Icon::mix);
         drawChip (sample.stemsBounds, sample.jobRunning ? ChipIcons::Icon::cancel : ChipIcons::Icon::stems, sample.jobRunning);
         drawChip (sample.deleteBounds, ChipIcons::Icon::remove, true);
     }
@@ -480,6 +494,24 @@ void SampleLane::mouseUp (const juce::MouseEvent& e)
     dragTargetIndex = -1;
     dragging = false;
     repaint();
+}
+
+void SampleLane::mouseMove (const juce::MouseEvent& e)
+{
+    juce::Rectangle<int> under;
+    for (const auto& sample : buildVisibleSamples())
+        for (const auto* chip : { &sample.audioBounds, &sample.slicesBounds, &sample.midiBounds,
+                                  &sample.mixBounds, &sample.stemsBounds, &sample.deleteBounds })
+            if (chip->contains (e.getPosition()))
+                under = *chip;
+    if (std::exchange (hoveredChip, under) != under)
+        repaint();
+}
+
+void SampleLane::mouseExit (const juce::MouseEvent&)
+{
+    if (! std::exchange (hoveredChip, {}).isEmpty())
+        repaint();
 }
 
 juce::String SampleLane::getTooltip()

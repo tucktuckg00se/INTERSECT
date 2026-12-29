@@ -28,7 +28,6 @@ UrlImportPanel::UrlImportPanel (IntersectProcessor& p) : processor (p)
     setWantsKeyboardFocus (true);
     seenOutcomeSerial = processor.getLastUrlImportOutcome().serial;   // don't replay an old ending
 
-    FlatCell::makeSquare (urlField);
     urlField.setMultiLine (false);
     urlField.setReturnKeyStartsNewLine (false);
     urlField.setScrollbarsShown (false);
@@ -308,8 +307,6 @@ void UrlImportPanel::showView (View newView)
     }
 
     FlatCell::style (primaryButton, accentPrimary ? FlatCell::Tone::primary : FlatCell::Tone::normal);
-    FlatCell::style (secondaryButton);
-    FlatCell::style (tertiaryButton);
 
     const auto height = getPreferredHeight();
     if (getHeight() != height || getWidth() != kWidth)

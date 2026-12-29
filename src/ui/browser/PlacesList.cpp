@@ -1,7 +1,7 @@
 #include "PlacesList.h"
 #include "BrowserIcons.h"
 #include "BrowserTypes.h"
-#include "../IntersectLookAndFeel.h"
+#include "../FullViewBar.h"
 #include "../../AppFiles.h"
 #include <algorithm>
 
@@ -53,6 +53,7 @@ PlacesList::PlacesList()
     list.setMultipleSelectionEnabled (false);
     list.setClickingTogglesRowSelection (false);
     list.setWantsKeyboardFocus (false);
+    list.addMouseListener (this, true);   // for the hovered row
     addAndMakeVisible (list);
     refreshThemeColours();
     rebuild();
@@ -245,23 +246,17 @@ void PlacesList::paintListBoxItem (int rowIndex, juce::Graphics& g, int width, i
         return;
 
     const auto& row = rows[(size_t) rowIndex];
-    auto bounds = juce::Rectangle<int> (0, 0, width, height).reduced (4, 1);
+    const auto bounds = juce::Rectangle<int> (0, 0, width, height);
+    auto content = bounds.reduced (12, 0);
 
     if (row.kind == Kind::section)
     {
-        g.setColour (getTheme().text0.withAlpha (0.85f));
-        g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-        g.drawText (row.label.toUpperCase(), bounds.reduced (4, 0).withTrimmedTop (4),
-                    juce::Justification::centredLeft, true);
+        FullViewBar::paintHeading (g, row.label, content.withTrimmedTop (4));
         return;
     }
 
     const bool active = Browser::samePath (row.file, currentDirectory);
-    if (active)
-    {
-        g.setColour (getTheme().surface3.interpolatedWith (getTheme().accent, 0.14f));
-        g.fillRoundedRectangle (bounds.toFloat(), 3.0f);
-    }
+    FlatCell::paintRow (g, bounds, active, rowIndex == hoveredRow && ! row.unavailable);
 
     const auto textColour = row.unavailable ? getTheme().text0.withAlpha (0.5f)
                           : active          ? getTheme().text2
@@ -280,13 +275,34 @@ void PlacesList::paintListBoxItem (int rowIndex, juce::Graphics& g, int width, i
         case Kind::section:  break;
     }
 
-    auto content = bounds.reduced (6, 0);
     BrowserIcons::draw (g, icon, content.removeFromLeft (12).toFloat(),
                         row.unavailable ? iconColour.withAlpha (0.4f) : iconColour);
     content.removeFromLeft (7);
     g.setColour (textColour);
     g.setFont (IntersectLookAndFeel::makeFont (9.5f));
     g.drawText (row.label, content, juce::Justification::centredLeft, true);
+}
+
+void PlacesList::setHoveredRow (int row)
+{
+    if (! juce::isPositiveAndBelow (row, (int) rows.size()) || rows[(size_t) row].kind == Kind::section)
+        row = -1;
+    if (row == hoveredRow)
+        return;
+    list.repaintRow (hoveredRow);
+    hoveredRow = row;
+    list.repaintRow (hoveredRow);
+}
+
+void PlacesList::mouseMove (const juce::MouseEvent& e)
+{
+    const auto position = e.getEventRelativeTo (&list).getPosition();
+    setHoveredRow (list.getRowContainingPosition (position.x, position.y));
+}
+
+void PlacesList::mouseExit (const juce::MouseEvent&)
+{
+    setHoveredRow (-1);
 }
 
 void PlacesList::listBoxItemClicked (int rowIndex, const juce::MouseEvent& e)
@@ -371,5 +387,5 @@ void PlacesList::paint (juce::Graphics& g)
 
 void PlacesList::resized()
 {
-    list.setBounds (getLocalBounds().reduced (2, 4));
+    list.setBounds (getLocalBounds().withTrimmedTop (4));
 }

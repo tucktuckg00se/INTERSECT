@@ -140,6 +140,8 @@ UrlImportSettingsPage::UrlImportSettingsPage (IntersectProcessor& p, SettingsHos
                             });
     };
 
+    for (auto* button : { &chooseButton, &defaultButton, &openButton, &updateButton, &removeButton })
+        styleButton (*button);
     refreshThemeColours();
 }
 
@@ -239,7 +241,7 @@ void UrlImportSettingsPage::reload()
     saveModeChips.setSelectedIndex (settings.askEachTime ? 1 : 0);
     // The default folder doesn't exist until the first import creates it: not a warning.
     folderField.setPath (processor.getResolvedUrlImportFolder(), {}, settings.folder != juce::File());
-    setButtonEnabled (defaultButton, settings.folder != juce::File());
+    defaultButton.setEnabled (settings.folder != juce::File());
     channelChips.setSelectedIndex (settings.channel == UrlImport::Channel::nightly ? 1 : 0);
 
     const auto tools = processor.getUrlImportJob().readInstalled();
@@ -278,8 +280,8 @@ void UrlImportSettingsPage::tick()
             text = "Working...";
     }
 
-    setButtonEnabled (updateButton, ! busy);
-    setButtonEnabled (removeButton, ! busy && toolsInstalled);
+    updateButton.setEnabled (! busy);
+    removeButton.setEnabled (! busy && toolsInstalled);
 
     if (busy != jobWasBusy)
     {
@@ -300,13 +302,9 @@ void UrlImportSettingsPage::tick()
 
 void UrlImportSettingsPage::refreshThemeColours()
 {
-    for (auto* button : { &chooseButton, &defaultButton, &openButton, &removeButton })
-        styleButton (*button);
-    styleButton (updateButton);
-
     const auto& theme = getTheme();
     customRateField.setColour (juce::TextEditor::backgroundColourId, theme.surface1.withAlpha (0.92f));
-    customRateField.setColour (juce::TextEditor::outlineColourId, theme.surface4.withAlpha (0.92f));
+    customRateField.setColour (juce::TextEditor::outlineColourId, theme.surface4);
     customRateField.setColour (juce::TextEditor::focusedOutlineColourId, theme.accent.withAlpha (0.85f));
     customRateField.setColour (juce::TextEditor::textColourId, theme.text2);
     customRateField.setColour (juce::TextEditor::highlightColourId, theme.accent.withAlpha (0.35f));
@@ -324,7 +322,7 @@ void UrlImportSettingsPage::layout (RowLayout& rows)
                                     : "Each import is saved in the folder below, then added to the kit");
 
     auto folderRow = rows.row ("Folder");
-    folderField.setBounds (placeButtonsRight (folderRow, { &chooseButton, &defaultButton, &openButton }).withTrimmedRight (4));
+    folderField.setBounds (placeButtonsRight (folderRow, { &chooseButton, &defaultButton, &openButton }));
     if (settings.folder != juce::File() && folderField.isMissing())
         rows.hint ("Folder not found; it is created on the next import", true);
     else
@@ -338,7 +336,7 @@ void UrlImportSettingsPage::layout (RowLayout& rows)
                                                     : "Very loud tracks can clip slightly; 32-bit float never does");
 
     const int rateWidth = juce::jmin (rows.getControlWidth(), 330);
-    auto rateRow = rows.row ("Sample rate", juce::jmax (SettingsUi::kRowH, rateChips.getHeightForWidth (rateWidth)));
+    auto rateRow = rows.row ("Sample rate");
     rateChips.setBounds (rateRow.removeFromLeft (rateWidth));
     customRateField.setVisible (customRateSelected);
     if (customRateSelected)

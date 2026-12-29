@@ -8,14 +8,15 @@ void setTheme (const ThemeData& t);
 class IntersectLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
-    static constexpr const char* outlineOnlyButtonProperty = "intersectOutlineOnlyButton";
-
     IntersectLookAndFeel();
     ~IntersectLookAndFeel() override;
 
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&,
                                bool isHighlighted, bool isDown) override;
     void drawButtonText (juce::Graphics&, juce::TextButton&, bool, bool) override;
+
+    void drawScrollbar (juce::Graphics&, juce::ScrollBar&, int x, int y, int width, int height, bool isVertical,
+                        int thumbStart, int thumbSize, bool isMouseOver, bool isMouseDown) override;
 
     void drawPopupMenuBackground (juce::Graphics&, int width, int height) override;
     void drawPopupMenuItem (juce::Graphics&, const juce::Rectangle<int>& area,
@@ -46,11 +47,6 @@ public:
     static juce::Font makeFont (float pointSize, bool bold = false);
     static juce::Font fitFontToWidth (const juce::String& text, float maxPointSize,
                                       float minPointSize, int width, bool bold = false);
-    static void drawShellButton (juce::Graphics& g,
-                                 juce::Rectangle<float> bounds,
-                                 const juce::Colour& fill,
-                                 const juce::Colour& outline,
-                                 float cornerRadius);
 
 private:
     static juce::Typeface::Ptr sRegularTypeface;

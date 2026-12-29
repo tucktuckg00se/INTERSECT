@@ -225,10 +225,7 @@ void ActionPanel::showReseqPanel()
             label.setText ("Resequence MIDI notes from root note:", juce::dontSendNotification);
 
             for (auto* btn : { &byPosBtn, &byOrderBtn, &cancelBtn })
-            {
-                FlatCell::style (*btn);
                 addAndMakeVisible (btn);
-            }
 
             byPosBtn.setTooltip ("Assign MIDI notes by slice position");
             byOrderBtn.setTooltip ("Assign MIDI notes by creation order");

@@ -34,6 +34,8 @@ public:
 
     void paint (juce::Graphics& g) override;
     void resized() override;
+    void mouseMove (const juce::MouseEvent& e) override;
+    void mouseExit (const juce::MouseEvent& e) override;
 
     std::function<void (const juce::File&)> onPlaceChosen;
     std::function<void()> onBookmarksChanged;
@@ -67,6 +69,7 @@ private:
     void paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool selected) override;
     void listBoxItemClicked (int row, const juce::MouseEvent& e) override;
 
+    void setHoveredRow (int row);
     void showMenu (const Row& row, juce::Point<int> screenPos);
     void removeBookmark (const juce::File& dir);
     void removeRecentFolder (const juce::File& dir);
@@ -77,6 +80,7 @@ private:
     juce::StringArray recentPaths;
     juce::File customPresetsFolder;
     juce::File currentDirectory;
+    int hoveredRow = -1;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PlacesList)
 };

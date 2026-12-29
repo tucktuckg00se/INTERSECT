@@ -49,6 +49,9 @@ public:
     /** Re-reads the kit and lays out the controls (the waveform view calls this when it paints). */
     void refresh (const TimelineMap& map, const TimelineMap::View& view);
 
+    /** True when a lane header or an in-slice M is drawn over part of area. */
+    bool covers (juce::Rectangle<int> area) const;
+
     bool hitTest (int x, int y) override;
     void paint (juce::Graphics& g) override;
     void mouseMove (const juce::MouseEvent& e) override;

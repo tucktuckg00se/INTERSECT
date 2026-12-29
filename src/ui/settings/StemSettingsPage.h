@@ -17,7 +17,6 @@ public:
 
     void reload() override;
     void tick() override;
-    void refreshThemeColours() override;
 
 protected:
     void layout (SettingsUi::RowLayout& rows) override;

@@ -1,12 +1,14 @@
 #include "PreviewPane.h"
 #include "BrowserIcons.h"
 #include "FileInfoCache.h"
-#include "../IntersectLookAndFeel.h"
+#include "../FullViewBar.h"
 #include <algorithm>
 #include <cmath>
 
 namespace
 {
+constexpr int kControlRowH = 21;   // 20 px of cells and the line above them
+
 juce::String channelsText (int channels)
 {
     switch (channels)
@@ -35,10 +37,8 @@ void drawLabelValue (juce::Graphics& g, juce::Rectangle<int>& area, const juce::
 PreviewPane::PreviewPane (FileInfoCache& infoCache) : info (infoCache)
 {
     for (auto* button : { &playButton, &autoButton, &primaryButton, &secondaryButton })
-    {
-        button->getProperties().set (IntersectLookAndFeel::outlineOnlyButtonProperty, true);
         addChildComponent (*button);
-    }
+    FlatCell::style (primaryButton, FlatCell::Tone::primary);
     addChildComponent (gainStrip);
 
     playButton.setTooltip ("Play or pause the preview (Space). Right arrow restarts it from the top.");
@@ -74,8 +74,6 @@ PreviewPane::PreviewPane (FileInfoCache& infoCache) : info (infoCache)
         if ((mode == Mode::audio || mode == Mode::multi) && onLoad != nullptr)
             onLoad();
     };
-
-    refreshThemeColours();
 }
 
 void PreviewPane::setSelection (std::vector<Browser::FileRow> selected, const Browser::FileRow* focused)
@@ -137,7 +135,7 @@ void PreviewPane::setAutoPlay (bool shouldAutoPlay)
 {
     autoPlay = shouldAutoPlay;
     autoButton.setToggleState (autoPlay, juce::dontSendNotification);
-    refreshThemeColours();
+    repaint();   // the waveform's "Press PLAY" note
 }
 
 void PreviewPane::setGainDb (float db)
@@ -219,48 +217,36 @@ void PreviewPane::updateButtons()
     }
 }
 
-void PreviewPane::refreshThemeColours()
-{
-    for (auto* button : { &playButton, &autoButton, &primaryButton, &secondaryButton })
-    {
-        button->setColour (juce::TextButton::buttonColourId, getTheme().surface4.withAlpha (0.95f));
-        button->setColour (juce::TextButton::textColourOffId, getTheme().text2.withAlpha (0.88f));
-        button->setColour (juce::TextButton::textColourOnId, getTheme().accent);
-    }
-    // The default action reads as the primary one.
-    primaryButton.setColour (juce::TextButton::buttonColourId, getTheme().accent.withAlpha (0.55f));
-    primaryButton.setColour (juce::TextButton::textColourOffId, getTheme().accent);
-    repaint();
-}
-
 void PreviewPane::resized()
 {
-    auto area = getLocalBounds().reduced (10, 10);
+    auto area = getLocalBounds();
+
+    // The controls: rows of cells along the bottom, edge to edge. Hidden ones give their room back.
+    const auto takeRow = [&area] (bool visible)
+    {
+        return visible ? area.removeFromBottom (kControlRowH) : juce::Rectangle<int>();
+    };
+    actionRow = takeRow (primaryButton.isVisible());
+    gainRow = takeRow (gainStrip.isVisible());
+    playRow = takeRow (playButton.isVisible());
+
+    const auto placePair = [] (juce::Rectangle<int> row, juce::Button& left, juce::Button& right)
+    {
+        auto cells = row.withTrimmedTop (FlatCell::kDivider);
+        left.setBounds (FullViewBar::cellFromLeft (cells, (cells.getWidth() - FlatCell::kDivider) / 2));
+        right.setBounds (cells);
+    };
+    placePair (playRow, playButton, autoButton);
+    gainStrip.setBounds (gainRow.withTrimmedTop (FlatCell::kDivider));
+    if (secondaryButton.isVisible())
+        placePair (actionRow, primaryButton, secondaryButton);
+    else
+        primaryButton.setBounds (actionRow.withTrimmedTop (FlatCell::kDivider));
+
+    area.reduce (10, 10);
     titleArea = area.removeFromTop (28);
     subtitleArea = area.removeFromTop (13);
     area.removeFromTop (8);
-
-    auto actions = area.removeFromBottom (22);
-    if (secondaryButton.isVisible())
-    {
-        const int half = (actions.getWidth() - 6) / 2;
-        primaryButton.setBounds (actions.removeFromLeft (half));
-        actions.removeFromLeft (6);
-        secondaryButton.setBounds (actions);
-    }
-    else
-    {
-        primaryButton.setBounds (actions);
-    }
-
-    area.removeFromBottom (10);
-    gainStrip.setBounds (area.removeFromBottom (16));
-    area.removeFromBottom (6);
-    auto playRow = area.removeFromBottom (20);
-    playButton.setBounds (playRow.removeFromLeft (64));
-    playRow.removeFromLeft (4);
-    autoButton.setBounds (playRow.removeFromLeft (52));
-    area.removeFromBottom (10);
 
     waveArea = mode == Mode::audio || mode == Mode::multi
         ? area.removeFromTop (juce::jmin (72, area.getHeight() / 2))
@@ -273,6 +259,12 @@ void PreviewPane::resized()
 void PreviewPane::paint (juce::Graphics& g)
 {
     g.fillAll (getTheme().surface0);
+    for (const auto& row : { playRow, gainRow, actionRow })
+        FlatCell::paintStrip (g, row);
+    if (! playRow.isEmpty())
+        FlatCell::paintDividersAround (g, playButton.getBounds());
+    if (secondaryButton.isVisible())
+        FlatCell::paintDividersAround (g, primaryButton.getBounds());
 
     if (mode == Mode::none)
     {
@@ -337,11 +329,10 @@ void PreviewPane::paint (juce::Graphics& g)
 
 void PreviewPane::paintWaveform (juce::Graphics& g, juce::Rectangle<int> area) const
 {
-    const auto box = area.toFloat();
     g.setColour (getTheme().surface1);
-    g.fillRoundedRectangle (box, 3.0f);
-    g.setColour (getTheme().surface4.withAlpha (0.8f));
-    g.drawRoundedRectangle (box.reduced (0.5f), 3.0f, 1.0f);
+    g.fillRect (area);
+    g.setColour (getTheme().surface4);
+    g.drawRect (area, 1);
 
     const bool focusIsAudio = hasFocus && focus.kind == Browser::FileKind::audio;
     const bool clipMatches = focusIsAudio && audition.clip != nullptr
@@ -485,17 +476,12 @@ void PreviewPane::paintMeta (juce::Graphics& g, juce::Rectangle<int> area) const
 
 void PreviewPane::GainStrip::paint (juce::Graphics& g)
 {
-    const auto bounds = getLocalBounds().toFloat();
     const float norm = (owner.gainDb - kMinGainDb) / (kMaxGainDb - kMinGainDb);
 
-    g.setColour (getTheme().surface1);
-    g.fillRoundedRectangle (bounds, 3.0f);
     g.setColour (getTheme().accent.withAlpha (0.28f));
-    g.fillRoundedRectangle (bounds.withWidth (bounds.getWidth() * norm), 3.0f);
-    g.setColour (getTheme().surface4.withAlpha (0.9f));
-    g.drawRoundedRectangle (bounds.reduced (0.5f), 3.0f, 1.0f);
+    g.fillRect (getLocalBounds().toFloat().withWidth ((float) getWidth() * norm));
 
-    auto text = getLocalBounds().reduced (6, 0);
+    const auto text = getLocalBounds().reduced (10, 0);
     g.setFont (IntersectLookAndFeel::makeFont (7.8f, true));
     g.setColour (getTheme().text1);
     g.drawText ("VOL", text, juce::Justification::centredLeft, false);

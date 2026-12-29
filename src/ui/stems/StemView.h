@@ -42,6 +42,8 @@ public:
     void resized() override;
     bool keyPressed (const juce::KeyPress& key) override;
     void mouseDown (const juce::MouseEvent& e) override;
+    void mouseMove (const juce::MouseEvent& e) override;
+    void mouseExit (const juce::MouseEvent& e) override;
     void visibilityChanged() override;
 
     std::function<void()> onCloseRequested;
@@ -109,8 +111,10 @@ private:
     OptionCell deviceCell;
     OptionCell modeCell;
     OptionCell outputCell;
+    const OptionCell* hoveredCell = nullptr;   // one of the three above
     juce::Rectangle<int> detailArea;
     juce::Rectangle<int> progressArea;
+    juce::Rectangle<int> toolbarArea;
     juce::Rectangle<int> headerArea;
     juce::Rectangle<int> messageArea;
 

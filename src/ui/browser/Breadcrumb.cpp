@@ -1,7 +1,7 @@
 #include "Breadcrumb.h"
 #include "../../urlimport/UrlImportLogic.h"
 #include "BrowserIcons.h"
-#include "../IntersectLookAndFeel.h"
+#include "../FullViewBar.h"
 #include "../../AppFiles.h"
 
 namespace
@@ -113,32 +113,25 @@ void Breadcrumb::layoutSegments()
         if (i > firstVisibleSegment)
             x += kChevronW;
         const int w = juce::jmin (textWidth (segment.label) + kSegmentPadX * 2, area.getRight() - x);
-        segment.bounds = { x, area.getY() + 2, juce::jmax (0, w), area.getHeight() - 4 };
+        segment.bounds = { x, area.getY(), juce::jmax (0, w), area.getHeight() };
         x += w;
     }
 }
 
 void Breadcrumb::refreshThemeColours()
 {
-    const auto warning = getTheme().color5;
-    editor.setColour (juce::TextEditor::backgroundColourId,
-                      errorTicks > 0 ? getTheme().surface1.interpolatedWith (warning, 0.18f) : getTheme().surface1);
-    editor.setColour (juce::TextEditor::outlineColourId, getTheme().surface4);
-    editor.setColour (juce::TextEditor::focusedOutlineColourId,
-                      errorTicks > 0 ? warning.withAlpha (0.9f) : getTheme().accent.withAlpha (0.85f));
-    editor.setColour (juce::TextEditor::textColourId, getTheme().text2);
-    editor.setColour (juce::TextEditor::highlightColourId, getTheme().accent.withAlpha (0.35f));
+    FullViewBar::colourField (editor);
+    if (errorTicks > 0)
+    {
+        const auto warning = getTheme().color5;
+        editor.setColour (juce::TextEditor::backgroundColourId, getTheme().surface1.interpolatedWith (warning, 0.18f));
+        editor.setColour (juce::TextEditor::focusedOutlineColourId, warning.withAlpha (0.9f));
+    }
     repaint();
 }
 
 void Breadcrumb::paint (juce::Graphics& g)
 {
-    const auto bounds = getLocalBounds().toFloat();
-    g.setColour (getTheme().surface1.withAlpha (0.92f));
-    g.fillRoundedRectangle (bounds, 3.0f);
-    g.setColour (getTheme().surface4.withAlpha (0.92f));
-    g.drawRoundedRectangle (bounds.reduced (0.5f), 3.0f, 1.0f);
-
     if (editing || segments.empty())
         return;
 
@@ -160,13 +153,11 @@ void Breadcrumb::paint (juce::Graphics& g)
         const auto& segment = segments[(size_t) i];
         const bool last = i == (int) segments.size() - 1;
 
-        if (i == hoverSegment && ! last)
-        {
-            g.setColour (getTheme().surface3);
-            g.fillRoundedRectangle (segment.bounds.toFloat(), 2.5f);
-        }
-
-        g.setColour (last ? getTheme().text2 : getTheme().text1);
+        const bool hovered = i == hoverSegment && ! last;
+        FlatCell::paintBackground (g, segment.bounds, { false, hovered });
+        g.setColour (last      ? getTheme().text2
+                     : hovered ? FlatCell::hoverTextColour (getTheme().text2)
+                               : getTheme().text1);
         g.drawText (segment.label, segment.bounds.reduced (kSegmentPadX, 0), juce::Justification::centredLeft, true);
 
         if (i > firstVisibleSegment)

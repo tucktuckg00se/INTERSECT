@@ -1,9 +1,11 @@
 #include "GroupLanes.h"
 #include "CalloutMenu.h"
+#include "FlatCell.h"
 #include "GroupCallouts.h"
 #include "GroupUi.h"
 #include "IntersectLookAndFeel.h"
 #include "UIHelpers.h"
+#include <algorithm>
 #include <utility>
 
 namespace
@@ -23,33 +25,12 @@ constexpr int kSliceMInset = 7;   // past the slice edge's drag zone (6 px)
 constexpr int kSliceMW = 14;
 constexpr int kSliceMH = 11;
 
-const juce::Colour kMutedBg { 0xff6b5a1e };
-const juce::Colour kMutedText { 0xfff5d77a };
-
 juce::Rectangle<int> slotBounds (juce::Rectangle<int> bounds, const TimelineMap& map, const TimelineMap::View& view,
                                  const TimelineMap::Segment& segment)
 {
     const int x1 = juce::jlimit (bounds.getX(), bounds.getRight(), map.timelineToPixel (view, segment.timelineStart));
     const int x2 = juce::jlimit (bounds.getX(), bounds.getRight(), map.timelineToPixel (view, segment.timelineStart + segment.numFrames));
     return { x1, bounds.getY(), juce::jmax (0, x2 - x1), bounds.getHeight() };
-}
-
-void paintBadge (juce::Graphics& g, juce::Rectangle<int> area, int memberIndex)
-{
-    g.setColour (GroupUi::memberColour (memberIndex));
-    g.fillEllipse (area.toFloat());
-    g.setColour (juce::Colours::black.withAlpha (0.85f));
-    g.setFont (IntersectLookAndFeel::makeFont (7.2f, true));
-    g.drawText (juce::String (GroupUi::memberNumber (memberIndex)), area, juce::Justification::centred, false);
-}
-
-void paintMute (juce::Graphics& g, juce::Rectangle<int> area, bool muted, float alpha = 1.0f)
-{
-    g.setColour ((muted ? kMutedBg : getTheme().surface4).withMultipliedAlpha (alpha));
-    g.fillRect (area);
-    g.setColour ((muted ? kMutedText : getTheme().text1).withMultipliedAlpha (alpha));
-    g.setFont (IntersectLookAndFeel::makeFont (7.2f, true));
-    g.drawText ("M", area, juce::Justification::centred, false);
 }
 
 void paintHatch (juce::Graphics& g, juce::Rectangle<int> area)
@@ -229,8 +210,8 @@ void GroupLaneControls::layoutHeader (Header& h) const
     // Badge and M keep their places when the header opens, so M never moves out from under the pointer.
     int x = row.getX() + 2;
     h.badge = { x, row.getCentreY() - kBadge / 2, kBadge, kBadge };
-    x = h.badge.getRight() + kGap;
-    h.mute = { x, row.getCentreY() - 5, kMuteW, 10 };
+    x = h.badge.getRight() + 1;
+    h.mute = h.badge.withX (x).withWidth (kMuteW);   // on one line with the badge
     x = h.mute.getRight() + kGap;
     h.nameArea = {};
     if (h.open)
@@ -253,8 +234,8 @@ void GroupLaneControls::layoutHeader (Header& h) const
         h.dots = { x, row.getY(), kIconW, rowH };
         x = h.dots.getRight() + 1;
     }
-    const int contentRight = h.open ? x : h.mute.getRight();   // closed: M sits as close to the edge as the badge
-    h.box = juce::Rectangle<int> (row.getX(), row.getY(), contentRight + 2 - row.getX(), rowH).getIntersection (h.lane);
+    const int contentRight = h.open ? x + 2 : h.mute.getRight() + 1;
+    h.box = juce::Rectangle<int> (row.getX(), row.getY(), contentRight - row.getX(), rowH).getIntersection (h.lane);
 }
 
 void GroupLaneControls::refresh (const TimelineMap& map, const TimelineMap::View& view)
@@ -350,6 +331,13 @@ void GroupLaneControls::refresh (const TimelineMap& map, const TimelineMap::View
     }
 }
 
+bool GroupLaneControls::covers (juce::Rectangle<int> area) const
+{
+    const auto isCovered = [area] (const juce::Rectangle<int>& control) { return control.intersects (area); };
+    return std::any_of (headers.begin(), headers.end(), [&] (const Header& h) { return isCovered (h.box); })
+        || std::any_of (sliceMutes.begin(), sliceMutes.end(), [&] (const SliceMute& m) { return isCovered (m.area); });
+}
+
 bool GroupLaneControls::hitTest (int x, int y)
 {
     const juce::Point<int> p { x, y };
@@ -378,8 +366,8 @@ void GroupLaneControls::paint (juce::Graphics& g)
             g.drawRect (h.box, 1);
         }
 
-        paintBadge (g, h.badge, h.memberIndex);
-        paintMute (g, h.mute, h.muted);
+        GroupUi::paintBadge (g, h.badge.toFloat(), h.memberIndex);
+        FlatCell::paintMute (g, h.mute, h.muted, h.mute.contains (pointer));
         if (! h.nameArea.isEmpty())
         {
             g.setColour (GroupUi::memberColour (h.memberIndex));
@@ -399,16 +387,24 @@ void GroupLaneControls::paint (juce::Graphics& g)
             g.setFont (IntersectLookAndFeel::makeFont (7.0f));
             g.drawText (GroupUi::formatDb (h.gainDb), h.dbArea, juce::Justification::centredRight, false);
         }
-        g.setColour (getTheme().text1);
-        g.setFont (IntersectLookAndFeel::makeFont (8.5f, true));
-        if (! h.remove.isEmpty())
-            g.drawText (juce::String (juce::CharPointer_UTF8 ("\xc3\x97")), h.remove, juce::Justification::centred, false);
-        if (! h.dots.isEmpty())
-            g.drawText (juce::String (juce::CharPointer_UTF8 ("\xe2\x8b\xaf")), h.dots, juce::Justification::centred, false);
+        for (const auto& [area, text] : { std::pair (h.remove, "\xc3\x97"), std::pair (h.dots, "\xe2\x8b\xaf") })
+        {
+            if (area.isEmpty())
+                continue;
+            const FlatCell::State state { false, area.contains (pointer) };
+            FlatCell::paintBackground (g, area.reduced (0, 1), state);
+            g.setColour (state.hovered ? FlatCell::hoverTextColour (getTheme().text1) : getTheme().text1);
+            g.setFont (IntersectLookAndFeel::makeFont (8.5f, true));
+            FlatCell::drawCentredShape (g, juce::CharPointer_UTF8 (text), area.toFloat());
+        }
     }
 
     for (const auto& m : sliceMutes)
-        paintMute (g, m.area, ! m.played, sliceHasOwnMembers ? 1.0f : 0.55f);
+    {
+        g.setColour (getTheme().surface0.withAlpha (0.82f));   // keeps it readable on the waveform
+        g.fillRect (m.area);
+        FlatCell::paintMute (g, m.area, ! m.played, m.area.contains (pointer), sliceHasOwnMembers ? 1.0f : 0.55f);
+    }
 
     for (const auto& c : addChips)
         paintChip (g, c.area, "+ ADD SAMPLE", c.enabled);

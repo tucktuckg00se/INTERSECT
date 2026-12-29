@@ -1,9 +1,19 @@
 #include "GroupUi.h"
+#include "FlatCell.h"
 #include "IntersectLookAndFeel.h"
 
 juce::Colour GroupUi::memberColour (int index)
 {
     return getTheme().slicePalette[(size_t) (juce::jmax (0, index) % 16)].brighter (0.35f);
+}
+
+void GroupUi::paintBadge (juce::Graphics& g, juce::Rectangle<float> area, int memberIndex)
+{
+    g.setColour (memberColour (memberIndex));
+    g.fillEllipse (area);
+    g.setColour (juce::Colours::black.withAlpha (0.85f));
+    g.setFont (IntersectLookAndFeel::makeFont (juce::jmin (8.0f, area.getHeight() * 0.65f), true));
+    FlatCell::drawCentredShape (g, juce::String (memberNumber (memberIndex)), area);
 }
 
 const GroupUi::Snapshot::UiSessionSample* GroupUi::findSample (const Snapshot& ui, int sampleId)

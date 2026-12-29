@@ -39,7 +39,6 @@ public:
         setSelectAllWhenFocused (true);
         setJustification (juce::Justification::centred);
         setFont (IntersectLookAndFeel::makeFont (10.5f));
-        FlatCell::makeSquare (*this);
         setBorder (juce::BorderSize<int> (1, 2, 1, 2));
         setIndents (0, 0);
         setColour (backgroundColourId, getTheme().surface2.brighter (0.12f).withAlpha (0.98f));
@@ -89,7 +88,6 @@ public:
     {
         setFocusContainerType (FocusContainerType::keyboardFocusContainer);   // Tab stays in the popover
 
-        modeControl.setFlat (true);
         modeControl.setOptions ({ "BAR", "NOTE" });
         modeControl.setSelectedIndex (mode == SetBpmLength::Mode::bars ? 0 : 1);
         modeControl.onChange = [this] (int index)
@@ -121,7 +119,6 @@ public:
         bars.setTooltip ("How many bars the length is");
         noteDenominator.setTooltip ("1/4 = quarter note, 1/6 = quarter-note triplet, 1/16 = sixteenth");
 
-        FlatCell::style (cancelButton);
         FlatCell::style (setButton, FlatCell::Tone::primary);
         setFooter ({ &cancelButton, &setButton });
         setButton.setTooltip ("Return");
@@ -252,7 +249,7 @@ private:
             previewText = "= " + juce::String (bpm, 2) + " BPM";
             previewOk = true;
         }
-        SettingsUi::setButtonEnabled (setButton, previewOk);
+        setButton.setEnabled (previewOk);
         if (mode == SetBpmLength::Mode::bars)
             resized();   // "BAR" / "BARS"
         repaint();

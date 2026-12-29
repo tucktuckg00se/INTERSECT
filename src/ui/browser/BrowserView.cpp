@@ -9,7 +9,8 @@ namespace
 {
 constexpr int kPlacesW = 168;
 constexpr int kPreviewW = 226;
-constexpr int kToolbarRowH = 20;
+constexpr int kNavButtonW = 24;
+constexpr int kRelinkCancelW = 60;
 constexpr int kAuditionDelayMs = 150;
 constexpr int kSearchDelayMs = 100;   // refining filters the in-memory index, so this can be short
 
@@ -46,7 +47,6 @@ BrowserView::BrowserView()
     for (auto* button : std::initializer_list<juce::Button*> { &backButton, &forwardButton, &upButton, &refreshButton,
                                                                &openButton, &clearSearchButton, &relinkCancelButton })
     {
-        button->getProperties().set (IntersectLookAndFeel::outlineOnlyButtonProperty, true);
         button->setWantsKeyboardFocus (false);
         addAndMakeVisible (*button);
     }
@@ -959,25 +959,12 @@ bool BrowserView::keyPressed (const juce::KeyPress& key)
 
 void BrowserView::refreshThemeColours()
 {
-    for (auto* button : std::initializer_list<juce::Button*> { &backButton, &forwardButton, &upButton, &refreshButton,
-                                                               &openButton, &clearSearchButton, &relinkCancelButton })
-    {
-        button->setColour (juce::TextButton::buttonColourId, getTheme().surface4.withAlpha (0.95f));
-        button->setColour (juce::TextButton::textColourOnId, getTheme().text2.withAlpha (0.88f));
-        button->setColour (juce::TextButton::textColourOffId, getTheme().text2.withAlpha (0.88f));
-    }
-
-    searchEditor.setColour (juce::TextEditor::backgroundColourId, getTheme().surface1.withAlpha (0.92f));
-    searchEditor.setColour (juce::TextEditor::outlineColourId, getTheme().surface4.withAlpha (0.92f));
-    searchEditor.setColour (juce::TextEditor::focusedOutlineColourId, getTheme().accent.withAlpha (0.85f));
-    searchEditor.setColour (juce::TextEditor::textColourId, getTheme().text2);
-    searchEditor.setColour (juce::TextEditor::highlightColourId, getTheme().accent.withAlpha (0.35f));
+    FullViewBar::colourField (searchEditor);
     searchEditor.setTextToShowWhenEmpty (kSearchPlaceholder, getTheme().text0.withAlpha (0.7f));
 
-    FullViewBar::styleButton (closeButton);
     places.refreshThemeColours();
     table.refreshThemeColours();
-    preview.refreshThemeColours();
+    preview.repaint();
     breadcrumb.refreshThemeColours();
     searchEditor.repaint();
     repaint();
@@ -988,10 +975,18 @@ void BrowserView::paint (juce::Graphics& g)
     g.fillAll (getTheme().surface0);
 
     const auto bar = getLocalBounds().removeFromBottom (FullViewBar::kHeight);
-    g.setColour (getTheme().surface4.withAlpha (0.85f));
-    g.fillRect (places.getRight(), 0, 1, bar.getY());
-    g.fillRect (preview.getX() - 1, 0, 1, bar.getY());
-    FullViewBar::paintTopLine (g, bar);
+    FullViewBar::paintColumnLine (g, places.getRight(), 0, bar.getY());
+    FullViewBar::paintColumnLine (g, preview.getX() - 1, 0, bar.getY());
+    FullViewBar::paintBar (g, bar);
+    FlatCell::paintDividersAround (g, closeButton.getBounds());
+
+    FullViewBar::paintToolbar (g, navRow);
+    for (const auto* button : std::initializer_list<const juce::Button*> { &backButton, &upButton, &openButton })
+        FlatCell::paintDividersAround (g, button->getBounds());
+    FlatCell::paintDivider (g, refreshButton.getRight(), refreshButton.getY(), refreshButton.getHeight());
+    FullViewBar::paintToolbar (g, searchRow);
+    if (clearSearchButton.isVisible())
+        FlatCell::paintDividersAround (g, clearSearchButton.getBounds());
 
     // Status line: item count / selection / search, or a passing note in accent.
     const bool showingNote = temporaryStatus.isNotEmpty();
@@ -1002,10 +997,11 @@ void BrowserView::paint (juce::Graphics& g)
     if (isRelinking() && ! relinkBannerBounds.isEmpty())
     {
         g.setColour (getTheme().color5.withAlpha (0.22f));
-        g.fillRoundedRectangle (relinkBannerBounds.toFloat(), 3.0f);
+        g.fillRect (relinkBannerBounds);
+        FlatCell::paintDividersAround (g, relinkCancelButton.getBounds());
         g.setColour (getTheme().text2);
         g.setFont (IntersectLookAndFeel::makeFont (10.0f, true));
-        const auto textArea = relinkBannerBounds.withTrimmedRight (relinkCancelButton.getWidth() + 8).reduced (8, 0);
+        const auto textArea = relinkBannerBounds.withRight (relinkCancelButton.getX()).reduced (10, 0);
         g.drawFittedText ("RELINK " + relinkFileName + "  -  pick the file to use in its place",
                           textArea, juce::Justification::centredLeft, 1, 0.8f);
     }
@@ -1015,47 +1011,33 @@ void BrowserView::resized()
 {
     auto area = getLocalBounds();
     auto bar = FullViewBar::content (area.removeFromBottom (FullViewBar::kHeight));
-    closeButton.setBounds (bar.removeFromRight (FullViewBar::kCloseWidth));
-    bar.removeFromRight (12);
-    statusArea = bar.withTrimmedLeft (4);
+    closeButton.setBounds (FullViewBar::cellFromRight (bar, FullViewBar::kCloseWidth));
+    statusArea = bar.reduced (12, 0);
 
     places.setBounds (area.removeFromLeft (kPlacesW));
     area.removeFromLeft (1);
     preview.setBounds (area.removeFromRight (kPreviewW));
     area.removeFromRight (1);
 
-    auto middle = area.reduced (8, 7);
-    const int gap = 3;
-
     relinkBannerBounds = {};
     if (isRelinking())
     {
-        relinkBannerBounds = middle.removeFromTop (kToolbarRowH + 2);
-        relinkCancelButton.setBounds (relinkBannerBounds.withTrimmedLeft (relinkBannerBounds.getWidth() - 60)
-                                                        .reduced (2, 2));
-        middle.removeFromTop (5);
+        relinkBannerBounds = area.removeFromTop (FullViewBar::kToolbarHeight);
+        relinkCancelButton.setBounds (relinkBannerBounds.withLeft (relinkBannerBounds.getRight() - kRelinkCancelW));
     }
 
-    auto nav = middle.removeFromTop (kToolbarRowH);
+    navRow = area.removeFromTop (FullViewBar::kToolbarHeight);
+    auto nav = FullViewBar::toolbarContent (navRow);
     for (auto* button : { &backButton, &forwardButton, &upButton, &refreshButton })
-    {
-        button->setBounds (nav.removeFromLeft (22));
-        nav.removeFromLeft (gap);
-    }
-    nav.removeFromLeft (gap);
-    openButton.setBounds (nav.removeFromRight (24));
-    nav.removeFromRight (gap);
+        button->setBounds (FullViewBar::cellFromLeft (nav, kNavButtonW));
+    openButton.setBounds (FullViewBar::cellFromRight (nav, kNavButtonW));
     breadcrumb.setBounds (nav);
 
-    middle.removeFromTop (5);
-    auto searchRow = middle.removeFromTop (kToolbarRowH);
+    searchRow = area.removeFromTop (FullViewBar::kToolbarHeight);
+    auto search = FullViewBar::toolbarContent (searchRow);
     if (clearSearchButton.isVisible())
-    {
-        clearSearchButton.setBounds (searchRow.removeFromRight (20));
-        searchRow.removeFromRight (gap);
-    }
-    searchEditor.setBounds (searchRow);
+        clearSearchButton.setBounds (FullViewBar::cellFromRight (search, kNavButtonW));
+    searchEditor.setBounds (search);
 
-    middle.removeFromTop (6);
-    table.setBounds (middle);
+    table.setBounds (area);
 }

@@ -53,6 +53,8 @@ public:
     void mouseDown (const juce::MouseEvent& e) override;
     void mouseDrag (const juce::MouseEvent& e) override;
     void mouseUp (const juce::MouseEvent& e) override;
+    void mouseMove (const juce::MouseEvent& e) override;
+    void mouseExit (const juce::MouseEvent& e) override;
     juce::String getTooltip() override;
 
 private:
@@ -89,11 +91,13 @@ private:
     /** Places a block's chips: the exports (AUDIO, SLICES, MIDI), its tool (STEMS, or MIX on a
         group), then remove; a narrow block drops SLICES first, then AUDIO, then MIDI. */
     static void layoutChips (VisibleSample& sample, int laneHeight);
+    static juce::Colour blockColour (const VisibleSample& sample);
     int hitTestSample (juce::Point<int> pos) const;
     static juce::Rectangle<int> boundsOf (const VisibleSample& sample, ExportChip chip);
 
     IntersectProcessor& processor;
     ChipPress chipPress;
+    juce::Rectangle<int> hoveredChip;
     int dragSampleId = -1;
     int dragStartX = 0;
     int dragTargetIndex = -1;

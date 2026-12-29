@@ -11,17 +11,6 @@ namespace
 constexpr int kRowH = 22;
 constexpr int kMaxVisibleRows = 10;   // more rows scroll, so a 16-member group still fits the editor
 
-const juce::Colour kMutedBg { 0xff6b5a1e };
-const juce::Colour kMutedText { 0xfff5d77a };
-
-void paintBadge (juce::Graphics& g, juce::Rectangle<float> area, int memberIndex)
-{
-    g.setColour (GroupUi::memberColour (memberIndex));
-    g.fillEllipse (area);
-    g.setColour (juce::Colours::black.withAlpha (0.85f));
-    g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-    g.drawText (juce::String (GroupUi::memberNumber (memberIndex)), area, juce::Justification::centred, false);
-}
 
 /** A popover M: JUCE buttons click on any mouse button, but a middle click shouldn't mute anything. */
 class MuteButton final : public juce::TextButton
@@ -42,12 +31,8 @@ public:
 
 void styleMuteButton (juce::TextButton& button)
 {
-    FlatCell::makeSquare (button);
     button.setClickingTogglesState (true);
-    button.setColour (juce::TextButton::buttonColourId, getTheme().surface4);
-    button.setColour (juce::TextButton::buttonOnColourId, kMutedBg);
-    button.setColour (juce::TextButton::textColourOffId, getTheme().text1);
-    button.setColour (juce::TextButton::textColourOnId, kMutedText);
+    FlatCell::style (button, FlatCell::Tone::mute);
 }
 
 /** A tick box and its text in the popovers' own small font (juce::ToggleButton's default look sizes
@@ -61,21 +46,8 @@ public:
     {
         const auto& theme = getTheme();
         auto area = getLocalBounds();
-        const auto box = area.removeFromLeft (16).withSizeKeepingCentre (11, 11).toFloat();
-        const float alpha = isEnabled() ? 1.0f : 0.4f;
-        g.setColour ((getToggleState() ? theme.accent : theme.surface3).withMultipliedAlpha (alpha));
-        g.fillRect (box);
-        g.setColour ((highlighted ? theme.text1 : theme.surface5).withMultipliedAlpha (alpha));
-        g.drawRect (box, 1.0f);
-        if (getToggleState())
-        {
-            juce::Path tick;
-            tick.startNewSubPath (box.getX() + 2.5f, box.getCentreY());
-            tick.lineTo (box.getX() + 4.6f, box.getBottom() - 2.8f);
-            tick.lineTo (box.getRight() - 2.3f, box.getY() + 2.6f);
-            g.setColour (theme.surface0);
-            g.strokePath (tick, juce::PathStrokeType (1.6f));
-        }
+        FlatCell::paintTickBox (g, area.removeFromLeft (16).withSizeKeepingCentre (11, 11), getToggleState(), highlighted,
+                                isEnabled() ? 1.0f : 0.4f);
         g.setColour ((isEnabled() ? theme.text1 : theme.text0).withMultipliedAlpha (isEnabled() ? 1.0f : 0.7f));
         g.setFont (IntersectLookAndFeel::makeFont (8.5f));
         g.drawText (getButtonText(), area.withTrimmedLeft (4), juce::Justification::centredLeft, true);
@@ -91,7 +63,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         auto area = getLocalBounds().toFloat();
-        paintBadge (g, area.removeFromLeft (18.0f).withSizeKeepingCentre (16.0f, 16.0f), memberIndex);
+        GroupUi::paintBadge (g, area.removeFromLeft (18.0f).withSizeKeepingCentre (16.0f, 16.0f), memberIndex);
         g.setColour (GroupUi::memberColour (memberIndex));
         g.setFont (IntersectLookAndFeel::makeFont (8.8f, true));
         g.drawText (name, area.withTrimmedLeft (6.0f).withWidth ((float) nameWidth), juce::Justification::centredLeft, true);
@@ -186,7 +158,6 @@ public:
         }
         addAndMakeVisible (list);
 
-        FlatCell::style (cancelButton);
         FlatCell::style (confirmButton, FlatCell::Tone::primary);
         setFooter ({ &cancelButton, &confirmButton });
         confirmButton.setButtonText (adding ? "ADD" : "GROUP");
@@ -271,7 +242,7 @@ private:
         warning = losing.isEmpty() ? juce::String()
                                    : losing.joinIntoString (", ") + (losing.size() == 1 ? "'s own slices will be removed."
                                                                                        : ": their own slices will be removed.");
-        SettingsUi::setButtonEnabled (confirmButton, ticked > 0);
+        confirmButton.setEnabled (ticked > 0);
         repaint();
     }
 
@@ -369,7 +340,6 @@ private:
         juce::StringArray outputs { "Slice OUT" };
         for (int bus = 0; bus < 16; ++bus)
             outputs.add ("Out " + juce::String (bus + 1));
-        FlatCell::makeSquare (controls.output);
         controls.output.setOptions (outputs);
         controls.output.setSelectedIndex (group.outputBus[(size_t) m] + 1);   // -1 (slice OUT) is the first item
         controls.output.onChange = [this, id] (int index)
@@ -378,7 +348,7 @@ private:
         };
 
         controls.remove.setWantsKeyboardFocus (false);
-        FlatCell::style (controls.remove, FlatCell::Tone::normal, 13.0f);   // a bare "x" is small at the usual size
+        FlatCell::style (controls.remove, FlatCell::Tone::normal, FlatCell::Frame::none, 13.0f);   // a bare "x" is small at the usual size
         controls.remove.setButtonText (juce::String (juce::CharPointer_UTF8 ("\xc3\x97")));
         controls.remove.setTooltip ("Remove from the group (it keeps a copy of the slices)");
         controls.remove.onClick = [this, id]
@@ -463,7 +433,6 @@ public:
             refresh();
         };
         unmuteAll.setWantsKeyboardFocus (false);
-        FlatCell::style (unmuteAll);
         unmuteAll.setButtonText ("UNMUTE ALL");
         unmuteAll.onClick = [this]
         {

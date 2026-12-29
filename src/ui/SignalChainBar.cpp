@@ -13,6 +13,7 @@
 #include <iterator>
 #include <cmath>
 #include <numeric>
+#include <utility>
 
 namespace
 {
@@ -145,30 +146,43 @@ juce::Colour getInactiveBooleanValueColour()
                                               isLightSurfaceTheme() ? 0.7f : 0.5f);
 }
 
-juce::Colour getInactiveHeaderButtonOutlineColour()
+constexpr float kSmallBoxFontHeight = 7.0f;
+
+/** The box beside a module's name, with the same space around its text in every module. */
+juce::Rectangle<int> boxBesideName (juce::Rectangle<int> header, const juce::String& name, const juce::String& widestText)
 {
-    return isLightSurfaceTheme() ? getTheme().surface5.withAlpha (0.92f)
-                                 : getTheme().surface3.withAlpha (0.82f);
+    const auto nameFont = IntersectLookAndFeel::fitFontToWidth (name, 8.5f, 7.2f, header.getWidth() - 6, true);
+    const auto textFont = IntersectLookAndFeel::makeFont (kSmallBoxFontHeight, true);
+    return header.reduced (0, 2)
+        .withTrimmedLeft ((int) std::ceil (measureTextWidth (nameFont, name)) + 6)
+        .withWidth ((int) std::ceil (measureTextWidth (textFont, widestText)) + 12);
 }
 
-void drawMiniButton (juce::Graphics& g,
-                     juce::Rectangle<int> bounds,
-                     const juce::String& text,
-                     const juce::Colour& fill,
-                     const juce::Colour& outline,
-                     const juce::Colour& textColour,
-                     float maxFontSize,
-                     float minFontSize,
-                     bool enabled)
+/** The small boxes between the parameters. Beside a module's name (SET BPM, the filter's OFF / ON) they
+    are framed; in the bottom row (NOTE / RANGE) they are cells with a line on each side. While on, a
+    tint of the filter's colour marks them. */
+void drawSmallBox (juce::Graphics& g, juce::Rectangle<int> bounds, const juce::String& text, juce::Colour textColour,
+                   bool on, bool hovered, bool framed, float alpha)
 {
-    auto buttonFill = enabled ? fill : fill.withAlpha (fill.getFloatAlpha() * 0.35f);
-    auto buttonOutline = enabled ? outline : outline.withAlpha (outline.getFloatAlpha() * 0.35f);
-    auto buttonText = enabled ? textColour : textColour.withAlpha (textColour.getFloatAlpha() * 0.45f);
-
-    IntersectLookAndFeel::drawShellButton (g, bounds.toFloat(), buttonFill, buttonOutline, 0.0f);
-    g.setFont (IntersectLookAndFeel::fitFontToWidth (text, maxFontSize, minFontSize,
-                                                     bounds.getWidth() - 8, true));
-    g.setColour (buttonText);
+    const auto& theme = getTheme();
+    if (framed)
+    {
+        g.setColour (theme.surface4.withMultipliedAlpha (alpha));
+        g.drawRect (bounds, FlatCell::kDivider);
+        bounds = bounds.reduced (FlatCell::kDivider);
+    }
+    else
+    {
+        FlatCell::paintDividersAround (g, bounds);
+    }
+    if (on || hovered)
+    {
+        g.setColour ((on ? theme.surface5.interpolatedWith (theme.color2, 0.18f) : theme.surface5).withMultipliedAlpha (alpha));
+        g.fillRect (bounds);
+        textColour = FlatCell::hoverTextColour (textColour);
+    }
+    g.setFont (IntersectLookAndFeel::fitFontToWidth (text, kSmallBoxFontHeight, 6.4f, bounds.getWidth() - 6, true));
+    g.setColour (textColour.withMultipliedAlpha (alpha));
     g.drawFittedText (text, bounds, juce::Justification::centred, 1);
 }
 
@@ -999,14 +1013,8 @@ void SignalChainBar::rebuildTimePitchModule (const LayoutInput& input,
     Cell setBpmCell;
     setBpmCell.kind = CellKind::SetBpm;
     setBpmCell.module = Module::TimePitch;
-    auto nameFont = IntersectLookAndFeel::fitFontToWidth (
-        moduleLayout.name, 8.5f, 7.2f, moduleLayout.headerBounds.getWidth() - 6, true);
-    const int nameW = (int) std::ceil (measureTextWidth (nameFont, moduleLayout.name));
-    setBpmCell.bounds = juce::Rectangle<int> (
-        moduleLayout.headerBounds.getX() + nameW + 5,
-        moduleLayout.headerBounds.getY() + 2,
-        38, moduleLayout.headerBounds.getHeight() - 4);
     setBpmCell.valueText = "SET BPM";
+    setBpmCell.bounds = boxBesideName (moduleLayout.headerBounds, moduleLayout.name, setBpmCell.valueText);
     setBpmCell.isEnabled = input.sliceScope ? input.hasValidSlice : input.sampleLoaded;
     addParamCell (setBpmCell);
 
@@ -1299,13 +1307,7 @@ void SignalChainBar::rebuildFilterModule (const LayoutInput& input,
 
     Cell cell;
     cell.module = Module::Filter;
-    auto nameFont = IntersectLookAndFeel::fitFontToWidth (
-        moduleLayout.name, 8.5f, 7.2f, moduleLayout.headerBounds.getWidth() - 6, true);
-    const int nameW = (int) std::ceil (measureTextWidth (nameFont, moduleLayout.name));
-    cell.bounds = juce::Rectangle<int> (
-        moduleLayout.headerBounds.getX() + nameW + 5,
-        moduleLayout.headerBounds.getY() + 2,
-        28, moduleLayout.headerBounds.getHeight() - 4);
+    cell.bounds = boxBesideName (moduleLayout.headerBounds, moduleLayout.name, "OFF");   // ON is narrower
     cell.fieldId = IntersectProcessor::FieldFilterEnabled;
     cell.lockBit = kLockFilterEnabled;
     cell.currentValue = filterEnabled ? 1.0f : 0.0f;
@@ -1798,10 +1800,15 @@ void SignalChainBar::paint (juce::Graphics& g)
     {
         switch (cell.kind)
         {
-            case CellKind::Tab:              drawTabCell (g, cell);             break;
-            case CellKind::SetBpm:           drawSetBpmCell (g, cell);          break;
-            case CellKind::NoteRangeToggle:  drawNoteRangeToggleCell (g, cell); break;
-            case CellKind::Param:            drawParamCell (g, cell);           break;
+            case CellKind::Tab:              drawTabCell (g, cell);      break;
+            case CellKind::SetBpm:
+            case CellKind::NoteRangeToggle:  drawSmallBoxCell (g, cell); break;
+            case CellKind::Param:
+                if (cell.isHeaderControl)
+                    drawSmallBoxCell (g, cell);
+                else
+                    drawParamCell (g, cell);
+                break;
         }
     }
 }
@@ -1830,31 +1837,19 @@ void SignalChainBar::drawTabCell (juce::Graphics& g, const Cell& cell) const
     }
 }
 
-void SignalChainBar::drawSetBpmCell (juce::Graphics& g, const Cell& cell) const
+bool SignalChainBar::isSmallBox (const Cell& cell)
 {
-    drawMiniButton (g, cell.bounds,
-                    cell.valueText,
-                    getTheme().surface4.withAlpha (0.96f),
-                    getTheme().surface3.withAlpha (0.72f),
-                    getTheme().accent,
-                    7.0f, 6.4f,
-                    cell.isEnabled);
+    return cell.kind == CellKind::SetBpm || cell.kind == CellKind::NoteRangeToggle || cell.isHeaderControl;
 }
 
-void SignalChainBar::drawNoteRangeToggleCell (juce::Graphics& g, const Cell& cell) const
+void SignalChainBar::drawSmallBoxCell (juce::Graphics& g, const Cell& cell) const
 {
-    const bool rangeOn = cell.currentValue > 0.5f;
-    const auto fill = (rangeOn
-        ? getTheme().surface5.interpolatedWith (getTheme().color2, 0.18f)
-        : getTheme().surface4).withAlpha (0.96f);
-    const auto outline = (rangeOn
-        ? getTheme().color2.withAlpha (0.75f)
-        : getTheme().surface3.withAlpha (0.72f));
-    const auto text = rangeOn
-        ? getTheme().color2.brighter (0.5f)
-        : getTheme().accent;
-    auto buttonBounds = cell.bounds.reduced (0, 4);
-    drawMiniButton (g, buttonBounds, cell.valueText, fill, outline, text, 7.0f, 6.4f, cell.isEnabled);
+    const bool on = cell.kind != CellKind::SetBpm && cell.currentValue > 0.5f;
+    const auto text = on ? getTheme().color2.brighter (0.5f)
+                         : cell.isHeaderControl ? getInactiveBooleanValueColour() : getTheme().accent;
+    const float alpha = (cell.isVisuallyDimmed ? getDimmedContentAlpha() : 1.0f) * (cell.isEnabled ? 1.0f : 0.35f);
+    drawSmallBox (g, cell.bounds, cell.valueText, text, on, cell.isEnabled && cell.bounds == hoveredBox,
+                  cell.kind != CellKind::NoteRangeToggle, alpha);
 }
 
 void SignalChainBar::drawParamCell (juce::Graphics& g, const Cell& cell) const
@@ -1865,22 +1860,6 @@ void SignalChainBar::drawParamCell (juce::Graphics& g, const Cell& cell) const
     const float alpha = dimAlpha * enabledAlpha;
 
     const auto contentBounds = cell.bounds.reduced (kCellInsetX, 0);
-
-    if (cell.isHeaderControl)
-    {
-        const auto fill = (cell.currentValue > 0.5f
-            ? getTheme().surface5.interpolatedWith (getTheme().color2, 0.18f)
-            : getTheme().surface4).withMultipliedAlpha (alpha);
-        const auto outline = (cell.currentValue > 0.5f
-            ? getTheme().color2.withAlpha (0.75f)
-            : getInactiveHeaderButtonOutlineColour()).withMultipliedAlpha (alpha);
-        const auto text = (cell.currentValue > 0.5f
-            ? getTheme().color2.brighter (0.5f)
-            : getInactiveBooleanValueColour().withAlpha (0.96f)).withMultipliedAlpha (alpha);
-
-        drawMiniButton (g, cell.bounds, cell.valueText, fill, outline, text, 7.0f, 6.4f, cell.isEnabled);
-        return;
-    }
 
     if (! hasContent)
         return;
@@ -2212,7 +2191,6 @@ void SignalChainBar::showTextEditor (const Cell& cell)
 {
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
-    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
     auto valueBounds = cell.bounds.reduced (kCellInsetX, 0).withTrimmedTop (kValueYOffset).expanded (1, 1);
     textEditor->setBounds (valueBounds);
@@ -2291,7 +2269,6 @@ void SignalChainBar::showRootEditor()
 
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
-    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
     textEditor->setBounds (editorBounds);
     textEditor->setFont (IntersectLookAndFeel::makeFont (10.0f));
@@ -2523,6 +2500,22 @@ void SignalChainBar::mouseDown (const juce::MouseEvent& e)
         }
         return;
     }
+}
+
+void SignalChainBar::mouseMove (const juce::MouseEvent& e)
+{
+    juce::Rectangle<int> under;
+    for (const auto& cell : cells)
+        if (isSmallBox (cell) && cell.isEnabled && cell.bounds.contains (e.getPosition()))
+            under = cell.bounds;
+    if (std::exchange (hoveredBox, under) != under)
+        repaint();
+}
+
+void SignalChainBar::mouseExit (const juce::MouseEvent&)
+{
+    if (! std::exchange (hoveredBox, {}).isEmpty())
+        repaint();
 }
 
 void SignalChainBar::mouseDrag (const juce::MouseEvent& e)

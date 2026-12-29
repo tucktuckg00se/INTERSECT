@@ -14,6 +14,9 @@ namespace GroupUi
     /** Member `index` (lane order, 0 = top) in the theme's slice colours. */
     juce::Colour memberColour (int index);
 
+    /** A member's round number badge. */
+    void paintBadge (juce::Graphics& g, juce::Rectangle<float> area, int memberIndex);
+
     /** The number the UI shows for member `index`: lane order, 1-based. Labels only. */
     inline int memberNumber (int index) { return index + 1; }
 

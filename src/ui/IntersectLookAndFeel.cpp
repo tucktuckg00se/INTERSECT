@@ -71,19 +71,6 @@ juce::Font IntersectLookAndFeel::fitFontToWidth (const juce::String& text, float
     return font;
 }
 
-void IntersectLookAndFeel::drawShellButton (juce::Graphics& g,
-                                            juce::Rectangle<float> bounds,
-                                            const juce::Colour& fill,
-                                            const juce::Colour& outline,
-                                            float cornerRadius)
-{
-    auto buttonBounds = bounds.reduced (0.5f, 1.0f);
-    g.setColour (fill);
-    g.fillRoundedRectangle (buttonBounds, cornerRadius);
-    g.setColour (outline);
-    g.drawRoundedRectangle (buttonBounds, cornerRadius, 1.0f);
-}
-
 juce::Typeface::Ptr IntersectLookAndFeel::getTypefaceForFont (const juce::Font& f)
 {
     if (f.isBold())
@@ -95,58 +82,13 @@ void IntersectLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button
                                                   const juce::Colour& /*bgColour*/,
                                                   bool isHighlighted, bool isDown)
 {
-    if (FlatCell::isFlat (button))
-    {
-        FlatCell::paintBackground (g, button.getLocalBounds(), FlatCell::stateOf (button, isHighlighted || isDown));
-        return;
-    }
-
-    auto bounds = button.getLocalBounds().toFloat();
-    const bool outlineOnly = static_cast<bool> (button.getProperties()[outlineOnlyButtonProperty]);
-    // A toggled-on button that sets buttonOnColourId (the group M buttons) fills with it.
-    const bool onColour = button.getToggleState() && button.isColourSpecified (juce::TextButton::buttonOnColourId);
-    const auto baseFill = onColour ? button.findColour (juce::TextButton::buttonOnColourId)
-        : button.findColour (juce::TextButton::buttonColourId).isTransparent()
-        ? (outlineOnly ? juce::Colours::transparentBlack : getTheme().surface4)
-        : button.findColour (juce::TextButton::buttonColourId);
-    const auto textColour = button.findColour (button.getToggleState()
-        ? juce::TextButton::textColourOnId
-        : juce::TextButton::textColourOffId);
-
-    auto fill = outlineOnly ? juce::Colours::transparentBlack : baseFill;
-    auto outline = outlineOnly ? baseFill : juce::Colour (0xFF181C24);
-
-    if (isHighlighted)
-    {
-        if (! outlineOnly)
-            fill = fill.brighter (0.08f);
-
-        outline = outlineOnly ? outline.brighter (0.06f)
-                              : juce::Colour (0xFF283040);
-    }
-    if (isDown)
-    {
-        if (! outlineOnly)
-            fill = fill.brighter (0.14f);
-
-        outline = outlineOnly ? outline.brighter (0.14f)
-                              : outline;
-    }
-
-    if (button.getToggleState())
-        outline = outline.interpolatedWith (textColour, 0.25f);
-
-    drawShellButton (g, bounds, fill, outline, FlatCell::cornerRadius (button, 4.0f));
+    FlatCell::paintButton (g, button, isHighlighted || isDown);
 }
 
 void IntersectLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& button,
                                             bool isHighlighted, bool isDown)
 {
-    auto textCol = FlatCell::isFlat (button)
-        ? FlatCell::textColour (FlatCell::stateOf (button, isHighlighted || isDown))
-        : button.findColour (button.getToggleState() ? juce::TextButton::textColourOnId
-                                                     : juce::TextButton::textColourOffId);
-    g.setColour (textCol.isTransparent() ? getTheme().text2 : textCol);
+    g.setColour (FlatCell::textColour (FlatCell::stateOf (button, isHighlighted || isDown)));
     const float automaticHeight = juce::jlimit (8.5f, 11.0f, button.getHeight() * 0.44f);
     auto font = fitFontToWidth (button.getButtonText(),
                                 (float) button.getProperties().getWithDefault (FlatCell::fontHeightProperty(), automaticHeight),
@@ -154,8 +96,21 @@ void IntersectLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& 
                                 button.getWidth() - 12,
                                 false);
     g.setFont (font);
-    g.drawFittedText (button.getButtonText(), button.getLocalBounds(),
-                      juce::Justification::centred, 1);
+    const auto text = button.getButtonText();
+    if (text.length() == 1 || text == "...")   // an M, a cross, an arrow
+        FlatCell::drawCentredShape (g, text, button.getLocalBounds().toFloat());
+    else
+        g.drawFittedText (text, button.getLocalBounds(), juce::Justification::centred, 1);
+}
+
+void IntersectLookAndFeel::drawScrollbar (juce::Graphics& g, juce::ScrollBar& bar, int x, int y, int width, int height,
+                                          bool isVertical, int thumbStart, int thumbSize, bool isMouseOver, bool isMouseDown)
+{
+    const auto thumb = isVertical ? juce::Rectangle<int> (x, thumbStart, width, thumbSize)
+                                  : juce::Rectangle<int> (thumbStart, y, thumbSize, height);
+    const auto colour = bar.findColour (juce::ScrollBar::thumbColourId);
+    g.setColour (isMouseOver || isMouseDown ? colour.brighter (0.25f) : colour);
+    g.fillRect (thumb.reduced (1));
 }
 
 void IntersectLookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int width, int height)
@@ -281,10 +236,8 @@ juce::PopupMenu::Options IntersectLookAndFeel::makeEditorMenuOptions (juce::Comp
 
 void IntersectLookAndFeel::fillTextEditorBackground (juce::Graphics& g, int width, int height, juce::TextEditor& textEditor)
 {
-    const float radius = FlatCell::cornerRadius (textEditor, 3.0f);
-    auto bounds = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (0.5f);
     g.setColour (textEditor.findColour (juce::TextEditor::backgroundColourId));
-    g.fillRoundedRectangle (bounds, radius);
+    g.fillRect (0, 0, width, height);
 }
 
 void IntersectLookAndFeel::drawTextEditorOutline (juce::Graphics& g, int width, int height, juce::TextEditor& textEditor)
@@ -300,8 +253,7 @@ void IntersectLookAndFeel::drawTextEditorOutline (juce::Graphics& g, int width, 
         return;
 
     g.setColour (outline.withAlpha (focused ? 0.92f : 0.72f));
-    g.drawRoundedRectangle (juce::Rectangle<float> (0.5f, 0.5f, (float) width - 1.0f, (float) height - 1.0f),
-                            FlatCell::cornerRadius (textEditor, 3.0f), 1.0f);
+    g.drawRect (0, 0, width, height, 1);
 }
 
 void IntersectLookAndFeel::drawTooltip (juce::Graphics& g, const juce::String& text, int width, int height)

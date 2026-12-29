@@ -179,7 +179,6 @@ public:
         : message (messageIn), onConfirm (std::move (onConfirmIn))
     {
         confirmButton.setButtonText (confirmText);
-        FlatCell::style (cancelButton);
         FlatCell::style (confirmButton, FlatCell::Tone::destructive);
         setFooter ({ &cancelButton, &confirmButton });
         confirmButton.setTooltip ("Return");

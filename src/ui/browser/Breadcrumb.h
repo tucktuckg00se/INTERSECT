@@ -6,7 +6,7 @@
 /**
     Clickable path for the browser toolbar: "Home > Samples > Breaks". Clicking a segment
     navigates there; clicking the empty space (or double-clicking) turns it into a text field
-    for typing a path. When the path doesn't fit, leading segments collapse into "...". A web link
+    for typing a path. It lies on the toolbar's strip, so it has no background of its own. When the path doesn't fit, leading segments collapse into "...". A web link
     typed or pasted there instead of a path goes to onUrlEntered (Import from URL).
 
     The TextEditor is a permanent child that is only shown and hidden, never destroyed from

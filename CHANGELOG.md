@@ -15,13 +15,16 @@ Being worked on for upcoming releases; not in a release yet.
 ## [Unreleased]
 
 ### Changed
-- The top bar, the **AUTO** and **RESEQ** strips, the popups and the menus now look like the **ADD** / **LAZY** row: flat buttons split by thin lines, with a background that changes when you hover. The top bar is also shorter, which leaves more room for the waveform.
+- One flat look for the whole plugin. The top bar, **FILES**, **STEMS**, **SET**, the **AUTO** and **RESEQ** strips, the popups and the menus now use the same buttons as the **ADD** / **LAZY** row: split by thin lines, with a background that changes when you hover. The top bar and the bottom bars of FILES, STEMS and SET are also shorter, which leaves more room for everything else.
+- **STEMS** lists a model's stems in an even grid with tick boxes, so long lists are easier to scan.
+- The icons in the sample lane fill its height and react when you hover, and with many samples loaded you see more of each name.
 - The **AUTO** and **RESEQ** strips open right above the action row, with the time ruler on top. The waveform gets a little shorter instead of being covered, and opening one strip closes the other.
 - When grouping samples, **GROUP** and **ADD** are greyed out until you tick a sample.
 
 ### Fixed
 - Text under the mouse was hard to read in some themes, most of all the light one.
-- The dB values in a group's **MIX** were white on white in the light theme.
+- The dB values in a group's **MIX** were white on white in the light theme, and sample names and icons in the sample lane were hard to read in some themes.
+- The **M** buttons on a group's samples sat slightly higher than the number next to them, and in narrow slices they were drawn over the slice's name.
 
 ## [0.21.0] - 2026-12-29
 

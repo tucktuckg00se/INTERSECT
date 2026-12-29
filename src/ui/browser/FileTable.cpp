@@ -1,6 +1,7 @@
 #include "FileTable.h"
 #include "BrowserIcons.h"
 #include "FileInfoCache.h"
+#include "../FlatCell.h"
 #include "../IntersectLookAndFeel.h"
 #include <algorithm>
 #include <cmath>
@@ -54,7 +55,7 @@ FileTable::FileTable (FileInfoCache& infoCache) : info (infoCache)
 FileTable::Columns FileTable::layoutColumns (juce::Rectangle<int> bounds)
 {
     Columns c;
-    bounds = bounds.reduced (6, 0);
+    bounds = bounds.reduced (10, 0);
     c.icon = bounds.removeFromLeft (kIconW);
     bounds.removeFromLeft (6);
     c.rate = bounds.removeFromRight (kRateW);
@@ -145,12 +146,12 @@ void FileTable::beginRename (const juce::File& file, const juce::String& initial
     const int row = list.getLastRowSelected();
     list.scrollToEnsureRowIsOnscreen (row);
     const auto rowBounds = list.getRowPosition (row, true).translated (list.getX(), list.getY());
-    const auto cols = layoutColumns (rowBounds.reduced (2, 1));
+    const auto cols = layoutColumns (rowBounds);
 
     renamingFile = file;
     renaming = true;
     renameScrollPosition = list.getVerticalPosition();
-    renameEditor.setBounds (cols.name.getUnion (cols.length).withTrimmedLeft (-4).reduced (0, 1));
+    renameEditor.setBounds (cols.name.getUnion (cols.length).withTrimmedLeft (-4));
     renameEditor.setText (initialName.isNotEmpty() ? initialName : file.getFileNameWithoutExtension(),
                           juce::dontSendNotification);
     renameEditor.setVisible (true);
@@ -285,12 +286,8 @@ void FileTable::paintListBoxItem (int rowIndex, juce::Graphics& g, int width, in
         return;
 
     const auto& row = rows[(size_t) rowIndex];
-    const auto bounds = juce::Rectangle<int> (0, 0, width, height).reduced (2, 1);
-    if (selected)
-    {
-        g.setColour (getTheme().surface3.interpolatedWith (getTheme().accent, 0.16f));
-        g.fillRoundedRectangle (bounds.toFloat(), 3.0f);
-    }
+    const auto bounds = juce::Rectangle<int> (0, 0, width, height);
+    FlatCell::paintRow (g, bounds, selected, false);
 
     const auto cols = layoutColumns (bounds);
 
@@ -306,7 +303,7 @@ void FileTable::paintListBoxItem (int rowIndex, juce::Graphics& g, int width, in
         icon = BrowserIcons::Icon::preset;
         iconColour = getTheme().accent;
     }
-    BrowserIcons::draw (g, icon, cols.icon.toFloat().reduced (0.0f, 1.0f), iconColour);
+    BrowserIcons::draw (g, icon, cols.icon.toFloat().reduced (0.0f, 2.0f), iconColour);
 
     g.setFont (IntersectLookAndFeel::makeFont (9.5f));
     g.setColour (selected ? getTheme().text2 : getTheme().text2.withAlpha (0.86f));
@@ -509,7 +506,7 @@ void FileTable::sortRows (bool keepSelection)
 
 void FileTable::Header::paint (juce::Graphics& g)
 {
-    const auto cols = layoutColumns (getLocalBounds().reduced (2, 0));
+    const auto cols = layoutColumns (getLocalBounds());
     g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
 
     auto drawColumn = [&] (const juce::String& label, juce::Rectangle<int> area, SortColumn column, bool rightAligned)
@@ -537,7 +534,7 @@ void FileTable::Header::paint (juce::Graphics& g)
 
 void FileTable::Header::mouseDown (const juce::MouseEvent& e)
 {
-    const auto cols = layoutColumns (getLocalBounds().reduced (2, 0));
+    const auto cols = layoutColumns (getLocalBounds());
     if (e.x >= cols.rate.getX())
         owner.setSort (SortColumn::rate);
     else if (e.x >= cols.length.getX())

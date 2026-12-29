@@ -276,13 +276,12 @@ void WaveformView::paint (juce::Graphics& g)
             groupLanes.paintLanes (g, getLocalBounds(), processor.getUiSliceSnapshot(), *sampleSnap,
                                    cachedPaintViewState.map, cachedPaintViewState.view);
         paintPlaceholders (g, sampleSnap);
+        if (cachedPaintViewState.valid)
+            groupControls.refresh (cachedPaintViewState.map, cachedPaintViewState.view);
         drawSlices (g);
         if (cachedPaintViewState.valid)
-        {
             groupLanes.paintOverlays (g, getLocalBounds(), processor.getUiSliceSnapshot(),
                                       cachedPaintViewState.map, cachedPaintViewState.view);
-            groupControls.refresh (cachedPaintViewState.map, cachedPaintViewState.view);
-        }
         drawFadeRegions (g);
         paintDrawSlicePreview (g);
         paintLazyChopOverlay (g);
@@ -594,7 +593,11 @@ void WaveformView::drawSlices (juce::Graphics& g)
 
             g.setColour (s.colour.withAlpha (0.92f));
             g.setFont (IntersectLookAndFeel::makeFont (9.0f, true));
-            g.drawText ("Slice " + juce::String (i + 1), x1, 7, sw, 12, juce::Justification::centredTop);
+            const auto label = "Slice " + juce::String (i + 1);
+            const juce::Rectangle<int> labelRow (x1, 7, sw, 12);
+            const int labelW = juce::roundToInt (juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), label)) + 6;
+            if (! groupControls.covers (labelRow.withSizeKeepingCentre (juce::jmin (sw, labelW), 12)))
+                g.drawText (label, labelRow, juce::Justification::centredTop);
         }
         else
         {

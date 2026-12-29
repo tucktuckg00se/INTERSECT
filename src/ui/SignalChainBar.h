@@ -27,6 +27,8 @@ public:
 
     void paint (juce::Graphics& g) override;
     void mouseDown (const juce::MouseEvent& e) override;
+    void mouseMove (const juce::MouseEvent& e) override;
+    void mouseExit (const juce::MouseEvent& e) override;
     void mouseDrag (const juce::MouseEvent& e) override;
     void mouseUp (const juce::MouseEvent& e) override;
     void mouseDoubleClick (const juce::MouseEvent& e) override;
@@ -167,8 +169,9 @@ private:
     void addParamCell (const Cell& cell);
 
     void drawTabCell (juce::Graphics& g, const Cell& cell) const;
-    void drawSetBpmCell (juce::Graphics& g, const Cell& cell) const;
-    void drawNoteRangeToggleCell (juce::Graphics& g, const Cell& cell) const;
+    /** SET BPM, the filter's OFF / ON and NOTE / RANGE. */
+    static bool isSmallBox (const Cell& cell);
+    void drawSmallBoxCell (juce::Graphics& g, const Cell& cell) const;
     void drawParamCell (juce::Graphics& g, const Cell& cell) const;
 
     void toggleBooleanCell (const Cell& cell);
@@ -232,6 +235,7 @@ private:
     float rootDragStartValue = (float) kDefaultRootNote;
 
     std::vector<Cell> cells;
+    juce::Rectangle<int> hoveredBox;   // the small box under the mouse
     std::array<ModuleLayout, 4> modules {};
     std::array<ModuleLayout, 4> sliceModules {};
     std::unique_ptr<juce::TextEditor> textEditor;

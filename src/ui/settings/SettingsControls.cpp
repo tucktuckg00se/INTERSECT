@@ -5,10 +5,10 @@
 
 namespace
 {
-constexpr int kChipGap = 4;
-constexpr int kMinChipW = 40;
+constexpr float kButtonFontHeight = 8.8f;   // also on the taller cells of a list of items
+constexpr int kActionW = 90;   // the buttons of a list of items line up
 
-juce::Font chipFont()   { return IntersectLookAndFeel::makeFont (8.5f, true); }
+juce::Font cellFont()   { return IntersectLookAndFeel::makeFont (8.5f, true); }
 }
 
 namespace SettingsUi
@@ -62,22 +62,12 @@ void paintTexts (juce::Graphics& g, const std::vector<PaintedText>& texts)
 void styleButton (juce::TextButton& button, bool accent)
 {
     button.setWantsKeyboardFocus (false);
-    button.setColour (juce::TextButton::buttonColourId,
-                      accent ? getTheme().accent : getTheme().surface4.withAlpha (0.95f));
-    const auto text = accent ? getTheme().surface0 : getTheme().text2.withAlpha (0.88f);
-    button.setColour (juce::TextButton::textColourOnId, text);
-    button.setColour (juce::TextButton::textColourOffId, text);
-}
-
-void setButtonEnabled (juce::Button& button, bool enabled)
-{
-    button.setEnabled (enabled);
-    button.setAlpha (enabled ? 1.0f : 0.4f);
+    FlatCell::style (button, accent ? FlatCell::Tone::primary : FlatCell::Tone::normal, FlatCell::Frame::box, kButtonFontHeight);
 }
 
 int buttonWidthFor (const juce::String& text, int minWidth)
 {
-    return juce::jmax (minWidth, juce::roundToInt (measureTextWidth (IntersectLookAndFeel::makeFont (8.8f), text)) + 22);
+    return juce::jmax (minWidth, juce::roundToInt (measureTextWidth (IntersectLookAndFeel::makeFont (kButtonFontHeight), text)) + 22);
 }
 
 juce::Rectangle<int> placeButtonsRight (juce::Rectangle<int> area, std::initializer_list<juce::TextButton*> buttons)
@@ -90,7 +80,7 @@ juce::Rectangle<int> placeButtonsRight (juce::Rectangle<int> area, std::initiali
         if (! button->isVisible())
             continue;
         button->setBounds (area.removeFromRight (buttonWidthFor (button->getButtonText())));
-        area.removeFromRight (kButtonGap);
+        area.setRight (area.getRight() + FlatCell::kDivider);   // the next one shares its line
     }
     return area;
 }
@@ -159,100 +149,40 @@ void SegmentedControl::setSelectedIndex (int index)
     }
 }
 
-std::vector<juce::Rectangle<int>> SegmentedControl::layoutChips (int width) const
+juce::Rectangle<int> SegmentedControl::cellBounds (int index) const
 {
-    std::vector<juce::Rectangle<int>> chips;
-    if (flat)
-    {
-        juce::Rectangle<int> row { 0, 0, width, SettingsUi::kRowH };
-        for (int left = options.size(); left > 0; --left)
-        {
-            chips.push_back (row.removeFromLeft ((row.getWidth() - (left - 1) * FlatCell::kDivider) / left));
-            row.removeFromLeft (FlatCell::kDivider);
-        }
-        return chips;
-    }
-
-    const auto font = chipFont();
-    int x = 0, y = 0;
-    for (const auto& label : options)
-    {
-        const int w = juce::jmin (juce::jmax (1, width),
-                                  juce::jmax (kMinChipW, juce::roundToInt (SettingsUi::measureTextWidth (font, label)) + 20));
-        if (x > 0 && x + w > width)
-        {
-            x = 0;
-            y += SettingsUi::kRowH + kChipGap;
-        }
-        chips.push_back ({ x, y, w, SettingsUi::kRowH });
-        x += w + kChipGap;
-    }
-    return chips;
+    // Neighbours overlap by the line they share.
+    const int span = getWidth() - FlatCell::kDivider;
+    const int left = span * index / options.size();
+    const int right = span * (index + 1) / options.size();
+    return { left, 0, right - left + FlatCell::kDivider, getHeight() };
 }
 
-int SegmentedControl::getHeightForWidth (int width) const
+int SegmentedControl::cellAt (juce::Point<int> position) const
 {
-    const auto chips = layoutChips (width);
-    return chips.empty() ? SettingsUi::kRowH : chips.back().getBottom();
-}
-
-int SegmentedControl::chipAt (juce::Point<int> position) const
-{
-    const auto chips = layoutChips (getWidth());
-    for (int i = 0; i < (int) chips.size(); ++i)
-        if (chips[(size_t) i].contains (position))
+    for (int i = 0; i < options.size(); ++i)
+        if (cellBounds (i).contains (position))
             return i;
     return -1;
 }
 
 void SegmentedControl::paint (juce::Graphics& g)
 {
-    const auto chips = layoutChips (getWidth());
-    g.setFont (chipFont());
-
-    if (flat)
+    g.setFont (cellFont());
+    for (int i = 0; i < options.size(); ++i)
     {
-        FlatCell::paintStrip (g, getLocalBounds().withHeight (SettingsUi::kRowH));
-        for (int i = 0; i < (int) chips.size(); ++i)
-        {
-            const FlatCell::State state { i == selected, i == hovered && isEnabled() };
-            const auto cell = chips[(size_t) i];
-            FlatCell::paintBackground (g, cell.reduced (0, FlatCell::kDivider), state);
-            g.setColour (FlatCell::textColour (state));
-            g.drawText (options[i], cell, juce::Justification::centred, true);
-            if (i > 0)
-                FlatCell::paintDivider (g, cell.getX() - FlatCell::kDivider, 0, cell.getHeight());
-        }
-        g.setColour (getTheme().surface3);
-        g.fillRect (0, SettingsUi::kRowH - FlatCell::kDivider, getWidth(), FlatCell::kDivider);
-        return;
-    }
-
-    for (int i = 0; i < (int) chips.size(); ++i)
-    {
-        const auto chip = chips[(size_t) i].toFloat().reduced (0.5f);
-        const bool isSelected = i == selected;
-        const bool isHovered = i == hovered && isEnabled();
-
-        auto fill = isSelected ? getTheme().surface3.interpolatedWith (getTheme().accent, 0.22f)
-                               : (isHovered ? getTheme().surface4 : getTheme().surface3);
-        g.setColour (fill);
-        g.fillRoundedRectangle (chip, 3.0f);
-
-        if (isSelected)
-        {
-            g.setColour (getTheme().accent.withAlpha (0.7f));
-            g.drawRoundedRectangle (chip, 3.0f, 1.0f);
-        }
-
-        g.setColour (isSelected ? getTheme().text2 : getTheme().text2.withAlpha (isHovered ? 0.9f : 0.68f));
-        g.drawText (options[i], chip.reduced (6.0f, 0.0f), juce::Justification::centred, true);
+        const FlatCell::State state { i == selected, i == hovered && i != selected, FlatCell::Tone::normal, isEnabled() };
+        const auto cell = cellBounds (i);
+        FlatCell::paintBox (g, cell);
+        FlatCell::paintBackground (g, cell.reduced (FlatCell::kDivider), state);
+        g.setColour (FlatCell::textColour (state));
+        g.drawText (options[i], cell.reduced (4, 0), juce::Justification::centred, true);
     }
 }
 
 void SegmentedControl::mouseDown (const juce::MouseEvent& e)
 {
-    const int index = chipAt (e.getPosition());
+    const int index = cellAt (e.getPosition());
     if (index < 0 || index == selected)
         return;
 
@@ -264,7 +194,7 @@ void SegmentedControl::mouseDown (const juce::MouseEvent& e)
 
 void SegmentedControl::mouseMove (const juce::MouseEvent& e)
 {
-    const int index = chipAt (e.getPosition());
+    const int index = cellAt (e.getPosition());
     if (index != hovered)
     {
         hovered = index;
@@ -305,9 +235,9 @@ void DropdownField::setSelectedIndex (int index)
 
 void DropdownField::paint (juce::Graphics& g)
 {
-    const auto box = getLocalBounds().toFloat().reduced (0.5f);
-    g.setColour (isMouseOver() ? getTheme().surface4 : getTheme().surface3);
-    g.fillRoundedRectangle (box, FlatCell::cornerRadius (*this, 3.0f));
+    const bool hovered = isMouseOver() && isEnabled();
+    FlatCell::paintBox (g, getLocalBounds());
+    FlatCell::paintBackground (g, getLocalBounds().reduced (FlatCell::kDivider), { false, hovered });
 
     auto area = getLocalBounds().reduced (8, 0);
     const auto chevronArea = area.removeFromRight (10).toFloat().withSizeKeepingCentre (8.0f, 4.0f);
@@ -315,12 +245,13 @@ void DropdownField::paint (juce::Graphics& g)
     chevron.startNewSubPath (chevronArea.getTopLeft());
     chevron.lineTo (chevronArea.getCentreX(), chevronArea.getBottom());
     chevron.lineTo (chevronArea.getTopRight());
-    g.setColour (getTheme().text1);
-    g.strokePath (chevron, juce::PathStrokeType (1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+    g.setColour (hovered ? FlatCell::hoverTextColour (getTheme().text1) : getTheme().text1);
+    g.strokePath (chevron, juce::PathStrokeType (1.3f));
 
     area.removeFromRight (6);
     const bool hasValue = juce::isPositiveAndBelow (selected, options.size());
-    g.setColour (hasValue ? getTheme().text2 : getTheme().text0);
+    const auto colour = hasValue ? getTheme().text2 : getTheme().text0;
+    g.setColour (hovered ? FlatCell::hoverTextColour (colour) : colour);
     g.setFont (IntersectLookAndFeel::makeFont (9.5f));
     g.drawText (hasValue ? options[selected] : placeholder, area, juce::Justification::centredLeft, true);
 }
@@ -350,36 +281,16 @@ void DropdownField::mouseDown (const juce::MouseEvent&)
 
 //==============================================================================
 
-void SettingsToggle::setOn (bool shouldBeOn)
+SettingsToggle::SettingsToggle()
 {
-    if (on != shouldBeOn)
+    cells.setOptions ({ "OFF", "ON" });
+    cells.setSelectedIndex (0);
+    cells.onChange = [this] (int index)
     {
-        on = shouldBeOn;
-        repaint();
-    }
-}
-
-void SettingsToggle::paint (juce::Graphics& g)
-{
-    const auto track = juce::Rectangle<float> (0.0f, (float) (getHeight() - 14) * 0.5f, 28.0f, 14.0f);
-    g.setColour (on ? getTheme().accent.withAlpha (0.85f) : getTheme().surface4);
-    g.fillRoundedRectangle (track, 7.0f);
-
-    const float knobX = on ? track.getRight() - 12.0f : track.getX() + 2.0f;
-    g.setColour (on ? getTheme().surface0 : getTheme().text1);
-    g.fillEllipse (knobX, track.getY() + 2.0f, 10.0f, 10.0f);
-
-    g.setColour (on ? getTheme().text2 : getTheme().text0);
-    g.setFont (IntersectLookAndFeel::makeFont (8.5f, true));
-    g.drawText (on ? "ON" : "OFF", getLocalBounds().withTrimmedLeft (36), juce::Justification::centredLeft, false);
-}
-
-void SettingsToggle::mouseDown (const juce::MouseEvent&)
-{
-    on = ! on;
-    repaint();
-    if (onChange != nullptr)
-        onChange (on);
+        if (onChange != nullptr)
+            onChange (index == 1);
+    };
+    addAndMakeVisible (cells);
 }
 
 //==============================================================================
@@ -388,11 +299,13 @@ Stepper::Stepper()
 {
     downButton.setButtonText (juce::String::charToString (0x2212));   // minus sign
     for (auto* button : { &downButton, &upButton })
+    {
+        SettingsUi::styleButton (*button);
         addAndMakeVisible (*button);
+    }
 
     downButton.onClick = [this] { if (onStep != nullptr) onStep (-1); };
     upButton.onClick = [this] { if (onStep != nullptr) onStep (1); };
-    refreshThemeColours();
 }
 
 void Stepper::setValueText (const juce::String& text)
@@ -406,25 +319,16 @@ void Stepper::setValueText (const juce::String& text)
 
 void Stepper::setCanStep (bool canGoDown, bool canGoUp)
 {
-    SettingsUi::setButtonEnabled (downButton, canGoDown);
-    SettingsUi::setButtonEnabled (upButton, canGoUp);
-}
-
-void Stepper::refreshThemeColours()
-{
-    SettingsUi::styleButton (downButton);
-    SettingsUi::styleButton (upButton);
-    repaint();
+    downButton.setEnabled (canGoDown);
+    upButton.setEnabled (canGoUp);
 }
 
 void Stepper::paint (juce::Graphics& g)
 {
-    const auto valueArea = getLocalBounds().reduced (downButton.getWidth() + 3, 0).toFloat().reduced (0.0f, 0.5f);
-    g.setColour (getTheme().surface3);
-    g.fillRoundedRectangle (valueArea, 3.0f);
+    FlatCell::paintBox (g, getLocalBounds());
     g.setColour (getTheme().text2);
     g.setFont (IntersectLookAndFeel::makeFont (9.5f));
-    g.drawText (valueText, valueArea, juce::Justification::centred, true);
+    g.drawText (valueText, getLocalBounds().reduced (downButton.getWidth(), 0), juce::Justification::centred, true);
 }
 
 void Stepper::resized()
@@ -451,11 +355,10 @@ void PathField::setPath (const juce::File& folderIn, const juce::String& placeho
 
 void PathField::paint (juce::Graphics& g)
 {
-    const auto box = getLocalBounds().toFloat().reduced (0.5f);
     g.setColour (getTheme().surface1.withAlpha (0.92f));
-    g.fillRoundedRectangle (box, 3.0f);
-    g.setColour (getTheme().surface4.withAlpha (0.92f));
-    g.drawRoundedRectangle (box, 3.0f, 1.0f);
+    g.fillRect (getLocalBounds());
+    g.setColour (getTheme().surface4);
+    g.drawRect (getLocalBounds(), 1);
 
     const auto textArea = getLocalBounds().reduced (7, 0);
     const auto font = IntersectLookAndFeel::makeFont (9.0f);
@@ -486,9 +389,9 @@ void PathField::paint (juce::Graphics& g)
 
 ItemRow::ItemRow()
 {
+    SettingsUi::styleButton (actionButton);
     addChildComponent (actionButton);
     actionButton.onClick = [this] { if (onAction != nullptr) onAction(); };
-    refreshThemeColours();
 }
 
 void ItemRow::setContent (const juce::String& newTitle, const juce::String& newStatus, bool highlightStatus)
@@ -509,12 +412,8 @@ void ItemRow::setAction (const juce::String& buttonText, bool enabled, bool acce
 
     actionButton.setButtonText (buttonText);
     actionButton.setVisible (visible);
-    SettingsUi::setButtonEnabled (actionButton, enabled);
-    if (accent != accentAction)
-    {
-        accentAction = accent;
-        SettingsUi::styleButton (actionButton, accentAction);
-    }
+    actionButton.setEnabled (enabled);
+    SettingsUi::styleButton (actionButton, accent);
 
     if (layoutChanged)
         resized();
@@ -529,16 +428,9 @@ void ItemRow::setProgress (float newProgress)
     }
 }
 
-void ItemRow::refreshThemeColours()
-{
-    SettingsUi::styleButton (actionButton, accentAction);
-    repaint();
-}
-
 void ItemRow::paint (juce::Graphics& g)
 {
-    g.setColour (getTheme().surface3.withAlpha (0.5f));
-    g.fillRoundedRectangle (getLocalBounds().toFloat().reduced (0.0f, 1.0f), 3.0f);
+    FlatCell::paintBox (g, getLocalBounds());
 
     auto content = getLocalBounds().reduced (10, 4);
     if (actionButton.isVisible())
@@ -553,11 +445,11 @@ void ItemRow::paint (juce::Graphics& g)
     {
         // Status on the left, a thin bar filling the rest of the line.
         const auto bar = statusLine.removeFromRight (juce::jmin (160, statusLine.getWidth() / 2))
-                             .withSizeKeepingCentre (juce::jmin (160, statusLine.getWidth() / 2), 4).toFloat();
+                             .withSizeKeepingCentre (juce::jmin (160, statusLine.getWidth() / 2), 4);
         g.setColour (getTheme().surface4);
-        g.fillRoundedRectangle (bar, 2.0f);
+        g.fillRect (bar);
         g.setColour (getTheme().accent.withAlpha (0.8f));
-        g.fillRoundedRectangle (bar.withWidth (bar.getWidth() * juce::jlimit (0.0f, 1.0f, progress)), 2.0f);
+        g.fillRect (bar.withWidth (juce::roundToInt ((float) bar.getWidth() * juce::jlimit (0.0f, 1.0f, progress))));
         statusLine.removeFromRight (8);
     }
 
@@ -570,9 +462,7 @@ void ItemRow::resized()
 {
     if (actionButton.isVisible())
     {
-        const int w = SettingsUi::buttonWidthFor (actionButton.getButtonText(), 64);
-        actionButton.setBounds (getLocalBounds().reduced (6, 0).removeFromRight (w)
-                                    .withSizeKeepingCentre (w, SettingsUi::kRowH));
+        actionButton.setBounds (getLocalBounds().removeFromRight (juce::jmax (kActionW, SettingsUi::buttonWidthFor (actionButton.getButtonText()))));
     }
     repaint();
 }

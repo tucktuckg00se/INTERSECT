@@ -11,7 +11,6 @@ constexpr int kRowH = 20;      // one control line (chips, buttons, fields)
 constexpr int kRowGap = 12;    // space between rows
 constexpr int kHintH = 13;     // muted note under a control
 constexpr int kSectionH = 16;
-constexpr int kButtonGap = 4;
 
 enum class TextStyle
 {
@@ -35,13 +34,12 @@ struct PaintedText
 void paintTexts (juce::Graphics& g, const std::vector<PaintedText>& texts);
 float measureTextWidth (const juce::Font& font, const juce::String& text);
 
-/** Filled settings button (accent = the one action that stands out, e.g. UPDATE). No keyboard
-    focus, so Esc keeps reaching the settings view. */
+/** A settings button: a flat cell in a box (accent = the one action that stands out, e.g. UPDATE).
+    No keyboard focus, so Esc keeps reaching the settings view. */
 void styleButton (juce::TextButton& button, bool accent = false);
-/** Enables and dims: the editor's look-and-feel draws disabled buttons like enabled ones. */
-void setButtonEnabled (juce::Button& button, bool enabled);
 int buttonWidthFor (const juce::String& text, int minWidth = 44);
-/** Lays buttons out right to left from the end of area; returns what is left of area. */
+/** Lays buttons out right to left from the end of area, joined up; returns what is left of area.
+    A field given all of it joins the first button. */
 juce::Rectangle<int> placeButtonsRight (juce::Rectangle<int> area, std::initializer_list<juce::TextButton*> buttons);
 
 /** Stacks section headings and "label | control" rows top to bottom; pages run it from resized(). */
@@ -71,7 +69,7 @@ private:
 };
 } // namespace SettingsUi
 
-/** A row of chips with one selected (themes, C3/C4/C5, CPU/GPU...). Chips wrap onto more lines. */
+/** Joined cells of equal width with one selected (C3/C4/C5, CPU/GPU, BAR/NOTE...). */
 class SegmentedControl : public juce::Component
 {
 public:
@@ -79,9 +77,6 @@ public:
     /** -1 selects nothing. Does not call onChange. */
     void setSelectedIndex (int index);
     int getSelectedIndex() const noexcept { return selected; }
-    int getHeightForWidth (int width) const;
-    /** Flat cells (ui/FlatCell.h) that share the width equally, for popovers. Set before the options. */
-    void setFlat (bool shouldBeFlat) { flat = shouldBeFlat; repaint(); }
 
     std::function<void (int)> onChange;
 
@@ -91,13 +86,12 @@ public:
     void mouseExit (const juce::MouseEvent& e) override;
 
 private:
-    std::vector<juce::Rectangle<int>> layoutChips (int width) const;
-    int chipAt (juce::Point<int> position) const;
+    juce::Rectangle<int> cellBounds (int index) const;
+    int cellAt (juce::Point<int> position) const;
 
     juce::StringArray options;
     int selected = -1;
     int hovered = -1;
-    bool flat = false;
 };
 
 /** The current value with a chevron; a click opens a menu of the options, current one ticked.
@@ -124,25 +118,25 @@ private:
     int selected = -1;
 };
 
-/** On/off switch with an ON / OFF label. */
+/** OFF | ON. */
 class SettingsToggle : public juce::Component
 {
 public:
-    static constexpr int kPreferredWidth = 64;
+    static constexpr int kPreferredWidth = 80;
 
-    void setOn (bool shouldBeOn);
-    bool isOn() const noexcept { return on; }
+    SettingsToggle();
+    void setOn (bool shouldBeOn) { cells.setSelectedIndex (shouldBeOn ? 1 : 0); }
+    bool isOn() const noexcept   { return cells.getSelectedIndex() == 1; }
 
     std::function<void (bool)> onChange;
 
-    void paint (juce::Graphics& g) override;
-    void mouseDown (const juce::MouseEvent& e) override;
+    void resized() override { cells.setBounds (getLocalBounds()); }
 
 private:
-    bool on = false;
+    SegmentedControl cells;
 };
 
-/** [-] value [+]. The owner formats the value and decides which directions are allowed. */
+/** - | value | +. The owner formats the value and decides which directions are allowed. */
 class Stepper : public juce::Component
 {
 public:
@@ -151,7 +145,6 @@ public:
     Stepper();
     void setValueText (const juce::String& text);
     void setCanStep (bool canGoDown, bool canGoUp);
-    void refreshThemeColours();
 
     /** -1 or +1. */
     std::function<void (int)> onStep;
@@ -182,11 +175,13 @@ private:
     bool missing = false;
 };
 
-/** One downloadable item (ONNX Runtime bundle, stem model): name, status, progress and an action. */
+/** One downloadable item (ONNX Runtime bundle, stem model): name, status, progress and an action.
+    Stack rows with kPitch, so two share a line. */
 class ItemRow : public juce::Component
 {
 public:
     static constexpr int kHeight = 32;
+    static constexpr int kPitch = kHeight - 1;
 
     ItemRow();
     void setContent (const juce::String& title, const juce::String& status, bool highlightStatus);
@@ -194,7 +189,6 @@ public:
     void setAction (const juce::String& buttonText, bool enabled, bool accent);
     /** 0-1 shows a progress bar; below 0 hides it. */
     void setProgress (float progress);
-    void refreshThemeColours();
 
     std::function<void()> onAction;
 
@@ -206,6 +200,5 @@ private:
     juce::String title;
     juce::String status;
     bool highlight = false;
-    bool accentAction = false;
     float progress = -1.0f;
 };

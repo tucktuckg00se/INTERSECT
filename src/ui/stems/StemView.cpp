@@ -5,6 +5,7 @@
 #include "../../PluginProcessor.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace
 {
@@ -12,11 +13,14 @@ constexpr int kModelsW = 210;
 constexpr int kSectionLabelH = 18;
 constexpr int kModelRowH = 34;
 constexpr int kDetailH = 142;
-constexpr int kHeaderRowH = 20;
+constexpr int kActionRowH = 21;       // 20 px of cells and the line above them
 constexpr int kBottomBarH = FullViewBar::kHeight;   // shared with FILES and SET
-constexpr int kChipH = 20;
-constexpr int kChipGap = 4;
+constexpr int kCellH = 20;            // one stem
+constexpr int kMinNameW = 60;
+constexpr int kTickW = 24;            // a stem's tick box, in front of its name
 constexpr int kGroupHeaderH = 18;
+constexpr int kPadX = 10;
+constexpr int kStartHintW = 226;      // fits the longest reason next to a disabled START
 
 juce::String separatorDot()
 {
@@ -88,17 +92,6 @@ bool isStemJobActive (StemJobState state)
         || state == StemJobState::writing || state == StemJobState::importing;
 }
 
-void styleButton (juce::TextButton& button)
-{
-    FullViewBar::styleButton (button);
-}
-
-void drawSectionLabel (juce::Graphics& g, const juce::String& text, juce::Rectangle<int> area)
-{
-    g.setColour (getTheme().text0.withAlpha (0.85f));
-    g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-    g.drawText (text.toUpperCase(), area, juce::Justification::centredLeft, true);
-}
 } // namespace
 
 // ── Model list ──────────────────────────────────────────────────────────
@@ -121,16 +114,11 @@ public:
         for (int i = 0; i < (int) owner.catalog.size(); ++i)
         {
             const auto& entry = owner.catalog[(size_t) i];
-            auto row = juce::Rectangle<int> (0, i * kModelRowH, getWidth(), kModelRowH).reduced (4, 1);
+            const auto row = juce::Rectangle<int> (0, i * kModelRowH, getWidth(), kModelRowH);
             const bool selected = i == owner.selectedModelIndex;
+            FlatCell::paintRow (g, row, selected, i == hoveredIndex);
 
-            if (selected)
-            {
-                g.setColour (getTheme().surface3.interpolatedWith (getTheme().accent, 0.14f));
-                g.fillRoundedRectangle (row.toFloat(), 3.0f);
-            }
-
-            auto content = row.reduced (8, 4);
+            auto content = row.reduced (12, 5);
             const bool installed = owner.isInstalled (entry.id);
             const bool update = owner.hasUpdate (entry.id);
 
@@ -159,16 +147,32 @@ public:
 
     void mouseDown (const juce::MouseEvent& e) override
     {
-        const int index = e.getPosition().y / kModelRowH;
-        if (index >= 0 && index < (int) owner.catalog.size())
+        if (const int index = indexAt (e.getPosition()); index >= 0)
             owner.selectModel (index);
     }
 
+    void mouseMove (const juce::MouseEvent& e) override { setHoveredIndex (indexAt (e.getPosition())); }
+    void mouseExit (const juce::MouseEvent&) override   { setHoveredIndex (-1); }
+
 private:
+    int indexAt (juce::Point<int> position) const
+    {
+        const int index = position.y / kModelRowH;
+        return getLocalBounds().contains (position) && index < (int) owner.catalog.size() ? index : -1;
+    }
+
+    void setHoveredIndex (int index)
+    {
+        if (std::exchange (hoveredIndex, index) != index)
+            repaint();
+    }
+
     StemView& owner;
+    int hoveredIndex = -1;
 };
 
 // ── Grouped stem checklist ──────────────────────────────────────────────
+// A heading per group, then its stems in a grid of cells. The columns line up across groups.
 
 class StemView::StemChecklist : public juce::Component
 {
@@ -184,11 +188,18 @@ public:
     void rebuild()
     {
         groups.clear();
+        longestName = kMinNameW;
+        longestGroup = 1;
         if (const auto* entry = owner.getSelectedModel())
         {
+            const auto font = IntersectLookAndFeel::makeFont (9.0f, true);
+            std::map<juce::String, int> groupSizes;
             for (int i = 0; i < entry->getNumOutputs(); ++i)
             {
+                // The columns come from every stem, so the grid keeps its shape while searching.
                 const auto& output = entry->outputs[(size_t) i];
+                longestName = juce::jmax (longestName, juce::roundToInt (measureTextWidth (font, output.label)));
+                longestGroup = juce::jmax (longestGroup, ++groupSizes[output.group]);
                 if (! matchesFilter (output))
                     continue;
 
@@ -197,7 +208,7 @@ public:
                                            [&groupName] (const Group& g) { return g.name == groupName; });
                 if (group == groups.end())
                 {
-                    groups.push_back ({ groupName, {}, {}, {}, {} });
+                    groups.push_back ({ groupName, {}, {}, {}, {}, {} });
                     group = std::prev (groups.end());
                 }
                 group->items.push_back ({ i, {} });
@@ -228,33 +239,35 @@ public:
 
     void layout (int width)
     {
-        const auto font = IntersectLookAndFeel::makeFont (9.0f);
-        int y = 2;
+        // As many columns as fit the longest name, but no more than the longest group fills.
+        const int columns = juce::jlimit (1, longestGroup, width / (kTickW + juce::jmin (longestName, 130) + 10));
+
+        int y = 0;
         for (auto& group : groups)
         {
-            group.header = { 0, y, width, kGroupHeaderH };
-            const int nameW = juce::roundToInt (measureTextWidth (IntersectLookAndFeel::makeFont (8.0f, true),
-                                                                  group.name.toUpperCase())) + 12;
-            group.allHit = { nameW, y, 26, kGroupHeaderH };
-            group.noneHit = { nameW + 28, y, 34, kGroupHeaderH };
+            group.header = { kPadX, y, width - kPadX, kGroupHeaderH };
+            const int headingW = juce::roundToInt (measureTextWidth (IntersectLookAndFeel::makeFont (8.0f, true),
+                                                                     group.name.toUpperCase()));
+            group.allHit = { kPadX + headingW + 10, y, 26, kGroupHeaderH };
+            group.noneHit = { group.allHit.getRight() + FlatCell::kDivider, y, 34, kGroupHeaderH };
             y += kGroupHeaderH;
 
-            int x = 0;
-            for (auto& item : group.items)
+            // Neighbours overlap by the line they share; the outer lines fall outside, so the grid is flush.
+            const int rows = ((int) group.items.size() + columns - 1) / columns;
+            group.grid = { -FlatCell::kDivider, y, width + 2 * FlatCell::kDivider, rows * (kCellH + FlatCell::kDivider) + FlatCell::kDivider };
+            const int span = group.grid.getWidth() - FlatCell::kDivider;
+            for (int i = 0; i < (int) group.items.size(); ++i)
             {
-                const auto& output = owner.getSelectedModel()->outputs[(size_t) item.outputIndex];
-                const int chipW = juce::jlimit (64, 170, juce::roundToInt (measureTextWidth (font, output.label)) + 28);
-                if (x > 0 && x + chipW > width)
-                {
-                    x = 0;
-                    y += kChipH + kChipGap;
-                }
-                item.bounds = { x, y, chipW, kChipH };
-                x += chipW + kChipGap;
+                const int column = i % columns;
+                const int left = group.grid.getX() + span * column / columns;
+                const int right = group.grid.getX() + span * (column + 1) / columns;
+                group.items[(size_t) i].bounds = { left, y + (i / columns) * (kCellH + FlatCell::kDivider),
+                                                   right - left + FlatCell::kDivider, kCellH + 2 * FlatCell::kDivider };
             }
-            y += kChipH + 10;
+            y = group.grid.getBottom() + 4;
         }
 
+        hovered = {};
         setSize (width, juce::jmax (1, y));
         repaint();
     }
@@ -269,7 +282,7 @@ public:
         {
             g.setColour (getTheme().text0);
             g.setFont (IntersectLookAndFeel::makeFont (9.5f));
-            g.drawText ("No stems match \"" + filter + "\"", getLocalBounds().withHeight (30),
+            g.drawText ("No stems match \"" + filter + "\"", getLocalBounds().withHeight (30).reduced (kPadX, 0),
                         juce::Justification::centredLeft, true);
             return;
         }
@@ -277,33 +290,64 @@ public:
         const auto& chosen = owner.selectionForSelectedModel();
         for (const auto& group : groups)
         {
-            drawSectionLabel (g, group.name, group.header);
+            FullViewBar::paintHeading (g, group.name, group.header);
             g.setFont (IntersectLookAndFeel::makeFont (8.0f));
-            g.setColour (getTheme().text1);
-            g.drawText ("all", group.allHit, juce::Justification::centred);
-            g.drawText ("none", group.noneHit, juce::Justification::centred);
+            for (const auto& [area, text] : { std::pair (group.allHit, "all"), std::pair (group.noneHit, "none") })
+            {
+                const FlatCell::State state { false, area == hovered };
+                FlatCell::paintBackground (g, area, state);
+                g.setColour (state.hovered ? FlatCell::textColour (state) : getTheme().text1);
+                g.drawText (text, area, juce::Justification::centred);
+            }
+            g.setColour (getTheme().surface4);
+            for (const int x : { group.allHit.getX() - FlatCell::kDivider, group.allHit.getRight(), group.noneHit.getRight() })
+                g.fillRect (x, group.header.getY(), FlatCell::kDivider, group.header.getHeight());
 
+            // Dark lines inside, so they also show between two ticked stems.
+            FlatCell::paintBox (g, group.grid);
+            g.setColour (getTheme().surface3);
+            for (const auto& item : group.items)
+                g.drawRect (item.bounds, FlatCell::kDivider);
+            g.setColour (getTheme().surface4);
+            g.drawRect (group.grid, FlatCell::kDivider);
             for (const auto& item : group.items)
             {
                 const auto& output = entry->outputs[(size_t) item.outputIndex];
-                const bool on = chosen.count (output.name) > 0;
-                auto chip = item.bounds.toFloat();
+                const FlatCell::State state { chosen.count (output.name) > 0, item.bounds == hovered };
+                FlatCell::paintBackground (g, item.bounds.reduced (FlatCell::kDivider), state);
 
-                g.setColour (on ? getTheme().accent.withAlpha (0.8f) : getTheme().surface4);
-                g.fillRoundedRectangle (chip, 3.0f);
-
-                auto box = item.bounds.withWidth (kChipH).reduced (5).toFloat();
-                g.setColour (on ? getTheme().surface1 : getTheme().text1);
-                g.drawRoundedRectangle (box, 1.5f, 1.0f);
-                if (on)
-                    g.fillRoundedRectangle (box.reduced (2.0f), 1.0f);
-
-                g.setFont (IntersectLookAndFeel::makeFont (9.0f, on));
-                g.setColour (on ? getTheme().surface1 : getTheme().text2);
-                g.drawText (output.label, item.bounds.withTrimmedLeft (kChipH).withTrimmedRight (4),
-                            juce::Justification::centredLeft, true);
+                auto content = item.bounds.reduced (FlatCell::kDivider);
+                FlatCell::paintTickBox (g, content.removeFromLeft (kTickW).withSizeKeepingCentre (11, 11), state.on, state.hovered);
+                g.setFont (IntersectLookAndFeel::makeFont (9.0f, state.on));
+                g.setColour (state.on        ? getTheme().text2
+                             : state.hovered ? FlatCell::hoverTextColour (getTheme().text2)
+                                             : getTheme().text1);
+                g.drawText (output.label, content.withTrimmedRight (4), juce::Justification::centredLeft, true);
             }
         }
+    }
+
+    void mouseMove (const juce::MouseEvent& e) override
+    {
+        const auto pos = e.getPosition();
+        juce::Rectangle<int> under;
+        for (const auto& group : groups)
+        {
+            for (const auto& area : { group.allHit, group.noneHit })
+                if (area.contains (pos))
+                    under = area;
+            for (const auto& item : group.items)
+                if (item.bounds.contains (pos))
+                    under = item.bounds;
+        }
+        if (std::exchange (hovered, under) != under)
+            repaint();
+    }
+
+    void mouseExit (const juce::MouseEvent&) override
+    {
+        hovered = {};
+        repaint();
     }
 
     void mouseDown (const juce::MouseEvent& e) override
@@ -357,7 +401,7 @@ private:
     struct Group
     {
         juce::String name;
-        juce::Rectangle<int> header, allHit, noneHit;
+        juce::Rectangle<int> header, allHit, noneHit, grid;
         std::vector<Item> items;
     };
 
@@ -372,6 +416,9 @@ private:
     StemView& owner;
     juce::String filter;
     std::vector<Group> groups;
+    int longestName = kMinNameW;   // over all of the model's stems, not only those the search shows
+    int longestGroup = 1;
+    juce::Rectangle<int> hovered;   // the stem, "all" or "none" under the mouse
 };
 
 // ── StemView ────────────────────────────────────────────────────────────
@@ -418,6 +465,7 @@ StemView::StemView (IntersectProcessor& p)
         addAndMakeVisible (*button);
     }
 
+    FlatCell::style (startButton, FlatCell::Tone::primary);
     allButton.setTooltip ("Select every stem shown");
     noneButton.setTooltip ("Clear the stems shown");
     browseButton.setTooltip ("Choose an output folder");
@@ -663,23 +711,15 @@ void StemView::updateControls()
 
     const bool updateAvailable = entry != nullptr && hasUpdate (entry->id);
 
-    // A newer version of an installed model: a small, bright UPDATE in place of DOWNLOAD. The earlier
-    // version keeps working until the user clicks; the download then replaces it.
+    // A newer version of an installed model: an accent UPDATE in place of DOWNLOAD. The earlier version
+    // keeps working until the user clicks; the download then replaces it.
     downloadButton.setVisible (entry != nullptr && (! installed || updateAvailable) && entry->downloadUrl.isNotEmpty());
     downloadButton.setButtonText (downloadingThis ? "CANCEL" : updateAvailable ? "UPDATE" : "DOWNLOAD");
     downloadButton.setEnabled (downloadingThis || ! anyDownload);
-    styleButton (downloadButton);
-    if (updateAvailable && ! downloadingThis)
-    {
-        downloadButton.setColour (juce::TextButton::buttonColourId, getTheme().accent);
-        downloadButton.setColour (juce::TextButton::textColourOffId, getTheme().surface0);
-        downloadButton.setColour (juce::TextButton::textColourOnId, getTheme().surface0);
-        downloadButton.setTooltip (getStemModelUpdateNote (*entry, processor.getResolvedStemModelFolder()));
-    }
-    else
-    {
-        downloadButton.setTooltip ({});
-    }
+    const bool showsUpdate = updateAvailable && ! downloadingThis;
+    FlatCell::style (downloadButton, showsUpdate ? FlatCell::Tone::primary : FlatCell::Tone::normal);
+    downloadButton.setTooltip (showsUpdate ? getStemModelUpdateNote (*entry, processor.getResolvedStemModelFolder())
+                                           : juce::String());
 
     const bool checklistUsable = ortSupported && ortInstalled && entry != nullptr;
     stemViewport.setVisible (checklistUsable);
@@ -736,14 +776,7 @@ void StemView::chooseOutputFolder()
 
 void StemView::refreshThemeColours()
 {
-    for (auto* button : { &allButton, &noneButton, &downloadButton, &browseButton, &startButton, &closeButton })
-        styleButton (*button);
-
-    searchEditor.setColour (juce::TextEditor::backgroundColourId, getTheme().surface1.withAlpha (0.92f));
-    searchEditor.setColour (juce::TextEditor::outlineColourId, getTheme().surface4.withAlpha (0.92f));
-    searchEditor.setColour (juce::TextEditor::focusedOutlineColourId, getTheme().accent.withAlpha (0.85f));
-    searchEditor.setColour (juce::TextEditor::textColourId, getTheme().text2);
-    searchEditor.setColour (juce::TextEditor::highlightColourId, getTheme().accent.withAlpha (0.35f));
+    FullViewBar::colourField (searchEditor);
     searchEditor.setTextToShowWhenEmpty ("Search stems", getTheme().text0.withAlpha (0.7f));
 
     for (auto* viewport : { &modelViewport, &stemViewport })
@@ -757,11 +790,16 @@ void StemView::paint (juce::Graphics& g)
 {
     g.fillAll (getTheme().surface0);
 
-    g.setColour (getTheme().surface4.withAlpha (0.85f));
-    g.fillRect (kModelsW, 0, 1, getHeight() - kBottomBarH);
-    FullViewBar::paintTopLine (g, getLocalBounds().removeFromBottom (kBottomBarH));
+    FullViewBar::paintColumnLine (g, kModelsW, 0, getHeight() - kBottomBarH);
+    FullViewBar::paintBar (g, getLocalBounds().removeFromBottom (kBottomBarH));
+    FullViewBar::paintToolbar (g, toolbarArea);
+    for (const auto* button : { &allButton, &noneButton, &browseButton, &startButton })
+        FlatCell::paintDividersAround (g, button->getBounds());
+    FlatCell::paintDivider (g, searchEditor.getX() - FlatCell::kDivider, searchEditor.getY(), searchEditor.getHeight());
+    if (downloadButton.isVisible())
+        FlatCell::paintStrip (g, downloadButton.getBounds().withTop (downloadButton.getY() - FlatCell::kDivider));
 
-    drawSectionLabel (g, "Models", { 12, 4, kModelsW - 16, kSectionLabelH });
+    FullViewBar::paintHeading (g, "Models", { 12, 4, kModelsW - 16, kSectionLabelH });
 
     // ---- Selected model details ----
     if (const auto* entry = getSelectedModel())
@@ -822,10 +860,9 @@ void StemView::paint (juce::Graphics& g)
         {
             const auto progress = processor.getUiSliceSnapshot().stemDownloadProgress;
             g.setColour (getTheme().surface3);
-            g.fillRoundedRectangle (progressArea.toFloat(), 2.0f);
+            g.fillRect (progressArea);
             g.setColour (getTheme().accent.withAlpha (0.8f));
-            g.fillRoundedRectangle (progressArea.withWidth (juce::roundToInt ((float) progressArea.getWidth() * progress))
-                                        .toFloat(), 2.0f);
+            g.fillRect (progressArea.withWidth (juce::roundToInt ((float) progressArea.getWidth() * progress)));
         }
     }
 
@@ -835,7 +872,7 @@ void StemView::paint (juce::Graphics& g)
         juce::String title = "Stems";
         if (const auto sampleName = getTargetSampleName(); sampleName.isNotEmpty())
             title << separatorDot() << sampleName;
-        drawSectionLabel (g, title, area.removeFromLeft (area.getWidth() / 2));
+        FullViewBar::paintHeading (g, title, area.removeFromLeft (area.getWidth() / 2));
 
         if (const auto* entry = getSelectedModel(); entry != nullptr && stemViewport.isVisible())
         {
@@ -860,19 +897,23 @@ void StemView::paint (juce::Graphics& g)
         g.drawFittedText (getStartBlockReason(), messageArea, juce::Justification::centred, 3);
     }
 
-    // ---- Bottom bar cells ----
+    // ---- Bottom bar cells: the label, then its value ----
     for (const auto* cell : { &deviceCell, &modeCell, &outputCell })
     {
-        g.setColour (getTheme().surface3);
-        g.fillRoundedRectangle (cell->bounds.toFloat(), 3.0f);
+        const FlatCell::State state { false, cell == hoveredCell && cell->enabled };
+        FlatCell::paintBackground (g, cell->bounds, state);
+        FlatCell::paintDividersAround (g, cell->bounds);
 
-        auto content = cell->bounds.reduced (6, 0);
-        g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-        g.setColour (getTheme().text2.withAlpha (0.6f));
-        g.drawText (cell->label, content.removeFromTop (12).translated (0, 2), juce::Justification::centredLeft);
+        auto content = cell->bounds.reduced (8, 0);
+        const auto labelFont = IntersectLookAndFeel::makeFont (8.0f, true);
+        g.setFont (labelFont);
+        g.setColour (state.hovered ? FlatCell::hoverTextColour (getTheme().text0) : getTheme().text0);
+        g.drawText (cell->label, content.removeFromLeft (juce::roundToInt (measureTextWidth (labelFont, cell->label)) + 7),
+                    juce::Justification::centredLeft, false);
 
-        g.setFont (IntersectLookAndFeel::makeFont (10.0f));
-        g.setColour (cell->enabled ? getTheme().text1.brighter (0.4f) : getTheme().text0);
+        const auto valueColour = cell->enabled ? getTheme().text2 : getTheme().text0;
+        g.setFont (IntersectLookAndFeel::makeFont (9.5f));
+        g.setColour (state.hovered ? FlatCell::hoverTextColour (valueColour) : valueColour);
         g.drawText (cell->value, content, juce::Justification::centredLeft, true);
     }
 
@@ -881,10 +922,9 @@ void StemView::paint (juce::Graphics& g)
     {
         g.setColour (getTheme().text0);
         g.setFont (IntersectLookAndFeel::makeFont (8.5f));
-        const auto hintArea = juce::Rectangle<int> (startButton.getX() - 180, startButton.getY(),
-                                                     176, startButton.getHeight());
-        if (hintArea.getX() > browseButton.getRight())
-            g.drawFittedText (getStartBlockReason(), hintArea, juce::Justification::centredRight, 2);
+        g.drawText (getStartBlockReason(), startButton.getBounds().withX (startButton.getX() - kStartHintW)
+                                               .withWidth (kStartHintW - 8),
+                    juce::Justification::centredRight, true);
     }
 }
 
@@ -892,51 +932,39 @@ void StemView::resized()
 {
     auto area = getLocalBounds();
 
-    // Bottom bar
+    // Bottom bar. OUTPUT gets what's left, minus room for the START hint.
     auto bar = FullViewBar::content (area.removeFromBottom (kBottomBarH));
-    closeButton.setBounds (bar.removeFromRight (FullViewBar::kCloseWidth));
-    bar.removeFromRight (6);
-    startButton.setBounds (bar.removeFromRight (70));
-    bar.removeFromRight (6);
-    deviceCell.bounds = bar.removeFromLeft (124);
-    bar.removeFromLeft (6);
-    modeCell.bounds = bar.removeFromLeft (86);
-    bar.removeFromLeft (6);
-    // OUTPUT gets what's left, minus room for the START hint.
-    const int outputW = juce::jlimit (110, 260, bar.getWidth() - 30 - 186);
-    outputCell.bounds = bar.removeFromLeft (outputW);
-    bar.removeFromLeft (4);
-    browseButton.setBounds (bar.removeFromLeft (24));
+    closeButton.setBounds (FullViewBar::cellFromRight (bar, FullViewBar::kCloseWidth));
+    startButton.setBounds (FullViewBar::cellFromRight (bar, 70));
+    bar.removeFromRight (kStartHintW);
+    deviceCell.bounds = FullViewBar::cellFromLeft (bar, 128);
+    modeCell.bounds = FullViewBar::cellFromLeft (bar, 92);
+    browseButton.setBounds (bar.removeFromRight (24));
+    outputCell.bounds = bar.withTrimmedRight (FlatCell::kDivider);
 
-    // Left: models + details
+    // Left: models, then the chosen one's details with DOWNLOAD / UPDATE below them
     auto left = area.removeFromLeft (kModelsW);
-    area.removeFromLeft (1);
+    area.removeFromLeft (FlatCell::kDivider);
     left.removeFromTop (kSectionLabelH + 4);
-    auto details = left.removeFromBottom (kDetailH).reduced (12, 6);
-    modelViewport.setBounds (left.reduced (0, 2));
+    auto details = left.removeFromBottom (kDetailH);
+    modelViewport.setBounds (left.withTrimmedTop (2));
     modelList->updateSize (modelViewport.getMaximumVisibleWidth());
 
-    downloadButton.setBounds (details.removeFromBottom (22).removeFromLeft (96));
-    details.removeFromBottom (6);
+    downloadButton.setBounds (details.removeFromBottom (kActionRowH).withTrimmedTop (FlatCell::kDivider));
     progressArea = details.removeFromBottom (4);
-    details.removeFromBottom (4);
-    detailArea = details;
+    detailArea = details.reduced (12, 6);
 
-    // Right: header + checklist
-    auto right = area.reduced (10, 6);
-    auto header = right.removeFromTop (kHeaderRowH);
-    noneButton.setBounds (header.removeFromRight (44));
-    header.removeFromRight (4);
-    allButton.setBounds (header.removeFromRight (36));
-    header.removeFromRight (8);
-    searchEditor.setBounds (header.removeFromRight (150));
-    header.removeFromRight (8);
-    headerArea = header;
+    // Right: toolbar + checklist
+    toolbarArea = area.removeFromTop (FullViewBar::kToolbarHeight);
+    auto toolbar = FullViewBar::toolbarContent (toolbarArea);
+    noneButton.setBounds (FullViewBar::cellFromRight (toolbar, 44));
+    allButton.setBounds (FullViewBar::cellFromRight (toolbar, 36));
+    searchEditor.setBounds (FullViewBar::cellFromRight (toolbar, 160));
+    headerArea = toolbar.reduced (kPadX, 0);
 
-    right.removeFromTop (6);
-    stemViewport.setBounds (right);
-    messageArea = right.reduced (20);
-    checklist->layout (stemViewport.getMaximumVisibleWidth() - 2);
+    stemViewport.setBounds (area);
+    messageArea = area.reduced (30);
+    checklist->layout (stemViewport.getMaximumVisibleWidth());
 }
 
 bool StemView::keyPressed (const juce::KeyPress& key)
@@ -1003,6 +1031,22 @@ void StemView::mouseDown (const juce::MouseEvent& e)
             chooseOutputFolder();
         }
     }
+}
+
+void StemView::mouseMove (const juce::MouseEvent& e)
+{
+    const OptionCell* under = nullptr;
+    for (const auto* cell : { &deviceCell, &modeCell, &outputCell })
+        if (cell->bounds.contains (e.getPosition()))
+            under = cell;
+    if (std::exchange (hoveredCell, under) != under)
+        repaint (getLocalBounds().removeFromBottom (kBottomBarH));
+}
+
+void StemView::mouseExit (const juce::MouseEvent&)
+{
+    hoveredCell = nullptr;
+    repaint (getLocalBounds().removeFromBottom (kBottomBarH));
 }
 
 void StemView::visibilityChanged()

@@ -84,7 +84,6 @@ public:
     MidiSettingsPage (IntersectProcessor& p, SettingsHost& h);
     void reload() override;
     void tick() override { reload(); }
-    void refreshThemeColours() override;
 
 protected:
     void layout (SettingsUi::RowLayout& rows) override;
@@ -104,7 +103,6 @@ class FilesSettingsPage final : public SettingsPage
 public:
     FilesSettingsPage (IntersectProcessor& p, SettingsHost& h);
     void reload() override;
-    void refreshThemeColours() override;
 
 protected:
     void layout (SettingsUi::RowLayout& rows) override;
@@ -125,7 +123,6 @@ class PresetsSettingsPage final : public SettingsPage
 public:
     PresetsSettingsPage (IntersectProcessor& p, SettingsHost& h);
     void reload() override;
-    void refreshThemeColours() override;
 
 protected:
     void layout (SettingsUi::RowLayout& rows) override;

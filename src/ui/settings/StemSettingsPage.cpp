@@ -73,7 +73,8 @@ StemSettingsPage::StemSettingsPage (IntersectProcessor& p, SettingsHost& h)
         updateRows();
     };
 
-    refreshThemeColours();
+    for (auto* button : { &chooseButton, &defaultButton, &openButton, &downloadMissingButton, &cancelButton })
+        styleButton (*button);
 }
 
 StemSettingsPage::~StemSettingsPage() = default;
@@ -132,7 +133,7 @@ void StemSettingsPage::reloadCatalog()
     activeBundleDir = processor.getActiveOrtBundleDirectoryName();
 
     folderField.setPath (modelFolder, {});
-    setButtonEnabled (defaultButton, processor.getStemModelFolder() != juce::File());
+    defaultButton.setEnabled (processor.getStemModelFolder() != juce::File());
 
     gpuProvider = getAvailableGpuProviderName();   // reads the active-runtime file: not per layout
     deviceChips.setOptions ({ "CPU", gpuProvider.isNotEmpty() ? "GPU (" + gpuProvider + ")" : juce::String ("GPU") });
@@ -259,7 +260,7 @@ void StemSettingsPage::updateRows()
 
     installedSummary = summary;
     downloadMissingButton.setButtonText (bulkText);
-    setButtonEnabled (downloadMissingButton, ! pending.empty() && ! modelDownloading);
+    downloadMissingButton.setEnabled (! pending.empty() && ! modelDownloading);
     cancelButton.setVisible (modelDownloading);
 
     if (layoutChanged)
@@ -362,22 +363,11 @@ void StemSettingsPage::onModelAction (size_t index)
 
 //==============================================================================
 
-void StemSettingsPage::refreshThemeColours()
-{
-    for (auto* button : { &chooseButton, &defaultButton, &openButton, &downloadMissingButton, &cancelButton })
-        styleButton (*button);
-    for (auto* rows : { &bundleRows, &modelRows })
-        for (auto& row : *rows)
-            row->refreshThemeColours();
-    repaint();
-}
-
 void StemSettingsPage::layout (RowLayout& rows)
 {
     rows.section ("Stem separation");
 
-    folderField.setBounds (placeButtonsRight (rows.row ("Model folder"), { &chooseButton, &defaultButton, &openButton })
-                               .withTrimmedRight (4));
+    folderField.setBounds (placeButtonsRight (rows.row ("Model folder"), { &chooseButton, &defaultButton, &openButton }));
     rows.hint (folderField.isMissing() ? juce::String ("Folder not found")
                : processor.getStemModelFolder() != juce::File() ? juce::String ("Custom folder; DEFAULT goes back to the standard one")
                                                                 : juce::String ("Where models are downloaded to and loaded from"),
@@ -394,9 +384,9 @@ void StemSettingsPage::layout (RowLayout& rows)
         for (auto& row : bundleRows)
         {
             row->setBounds (rows.fullRow (ItemRow::kHeight));
-            rows.gap (2 - kRowGap);
+            rows.gap (ItemRow::kPitch - ItemRow::kHeight - kRowGap);
         }
-        rows.gap (kRowGap - 2);
+        rows.gap (kRowGap);
         rows.hint ("A newly activated runtime is used after INTERSECT restarts");
     }
 
@@ -409,6 +399,6 @@ void StemSettingsPage::layout (RowLayout& rows)
     for (auto& row : modelRows)
     {
         row->setBounds (rows.fullRow (ItemRow::kHeight));
-        rows.gap (2 - kRowGap);
+        rows.gap (ItemRow::kPitch - ItemRow::kHeight - kRowGap);
     }
 }

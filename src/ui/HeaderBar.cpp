@@ -30,7 +30,7 @@ HeaderBar::HeaderBar (IntersectProcessor& p) : processor (p)
     {
         addAndMakeVisible (*btn);
         btn->setAlwaysOnTop (true);
-        FlatCell::style (*btn, FlatCell::Tone::normal, kButtonFontHeight);
+        FlatCell::style (*btn, FlatCell::Tone::normal, FlatCell::Frame::none, kButtonFontHeight);
     }
 
     panicBtn.setTooltip ("Panic: kill all sound");

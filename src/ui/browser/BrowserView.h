@@ -158,6 +158,7 @@ private:
     bool statusIsNote = false;      // summary drawn in accent (truncated search)
     juce::String temporaryStatus;   // overrides the summary while set
     juce::Rectangle<int> statusArea;
+    juce::Rectangle<int> navRow, searchRow;
     juce::TextButton clearSearchButton { juce::String::charToString (0x00D7) }; // multiplication sign
     juce::TextEditor searchEditor;
 

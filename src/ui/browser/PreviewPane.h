@@ -26,7 +26,6 @@ public:
     bool getAutoPlay() const noexcept { return autoPlay; }
     void setGainDb (float db);
     float getGainDb() const noexcept { return gainDb; }
-    void refreshThemeColours();
 
     void paint (juce::Graphics& g) override;
     void resized() override;
@@ -95,6 +94,7 @@ private:
     GainStrip gainStrip { *this };
 
     juce::Rectangle<int> titleArea, subtitleArea, waveArea, metaArea;
+    juce::Rectangle<int> playRow, gainRow, actionRow;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PreviewPane)
 };

@@ -12,6 +12,7 @@ constexpr int kSidebarW = 150;
 constexpr int kSidebarTopH = 28;   // "SETTINGS" heading above the categories
 constexpr int kCategoryRowH = 24;
 constexpr int kTitleBarH = 32;
+constexpr int kOpenFolderW = 140;
 }
 
 SettingsView::SettingsView (IntersectProcessor& p, SettingsHost& host)
@@ -126,14 +127,12 @@ int SettingsView::categoryAt (juce::Point<int> position) const
 
 juce::Rectangle<int> SettingsView::getCategoryBounds (int index) const
 {
-    return { sidebarArea.getX() + 6, sidebarArea.getY() + kSidebarTopH + index * kCategoryRowH,
-             sidebarArea.getWidth() - 12, kCategoryRowH - 2 };
+    return { sidebarArea.getX(), sidebarArea.getY() + kSidebarTopH + index * kCategoryRowH,
+             sidebarArea.getWidth(), kCategoryRowH };
 }
 
 void SettingsView::refreshThemeColours()
 {
-    FullViewBar::styleButton (closeButton);
-    FullViewBar::styleButton (openFolderButton);
     viewport.getVerticalScrollBar().setColour (juce::ScrollBar::thumbColourId, getTheme().accent.withAlpha (0.6f));
     viewport.getVerticalScrollBar().setColour (juce::ScrollBar::trackColourId, juce::Colours::transparentBlack);
 
@@ -146,9 +145,9 @@ void SettingsView::paint (juce::Graphics& g)
 {
     g.fillAll (getTheme().surface0);
 
-    g.setColour (getTheme().surface4.withAlpha (0.85f));
-    g.fillRect (sidebarArea.getRight(), 0, 1, sidebarArea.getHeight());
-    FullViewBar::paintTopLine (g, barArea);
+    FullViewBar::paintColumnLine (g, sidebarArea.getRight(), 0, sidebarArea.getHeight());
+    FullViewBar::paintBar (g, barArea);
+    FlatCell::paintDividersAround (g, openFolderButton.getBounds());
     {
         // Version, plus a note in accent when a newer release is out (visible from every page).
         const auto font = IntersectLookAndFeel::makeFont (8.5f);
@@ -171,29 +170,16 @@ void SettingsView::paint (juce::Graphics& g)
     g.fillRect (sidebarArea.getRight() + 1, viewport.getY() - 1, getWidth() - sidebarArea.getRight() - 1, 1);
 
     // ---- Sidebar ----
-    g.setColour (getTheme().text0.withAlpha (0.85f));
-    g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
-    g.drawText ("SETTINGS", sidebarArea.withHeight (kSidebarTopH).reduced (14, 0).withTrimmedTop (4),
-                juce::Justification::centredLeft, false);
+    FullViewBar::paintHeading (g, "SETTINGS", sidebarArea.withHeight (kSidebarTopH).reduced (14, 0).withTrimmedTop (4));
 
     for (int i = 0; i < (int) categories.size(); ++i)
     {
         const auto row = getCategoryBounds (i);
         const bool active = i == activeIndex;
-        if (active)
-        {
-            g.setColour (getTheme().surface3.interpolatedWith (getTheme().accent, 0.14f));
-            g.fillRoundedRectangle (row.toFloat(), 3.0f);
-        }
-        else if (i == hoveredIndex)
-        {
-            g.setColour (getTheme().surface3.withAlpha (0.6f));
-            g.fillRoundedRectangle (row.toFloat(), 3.0f);
-        }
-
+        FlatCell::paintRow (g, row, active, i == hoveredIndex);
         g.setColour (active ? getTheme().text2 : getTheme().text2.withAlpha (0.78f));
         g.setFont (IntersectLookAndFeel::makeFont (9.5f, active));
-        g.drawText (categories[(size_t) i].name, row.reduced (8, 0), juce::Justification::centredLeft, true);
+        g.drawText (categories[(size_t) i].name, row.reduced (14, 0), juce::Justification::centredLeft, true);
     }
 
     // ---- Page title ----
@@ -210,10 +196,9 @@ void SettingsView::resized()
     auto area = getLocalBounds();
     barArea = area.removeFromBottom (FullViewBar::kHeight);
     auto bar = FullViewBar::content (barArea);
-    closeButton.setBounds (bar.removeFromRight (FullViewBar::kCloseWidth));
-    bar.removeFromRight (6);
-    openFolderButton.setBounds (bar.removeFromRight (SettingsUi::buttonWidthFor (openFolderButton.getButtonText(), 140)));
-    versionArea = bar.withTrimmedLeft (6);
+    closeButton.setBounds (FullViewBar::cellFromRight (bar, FullViewBar::kCloseWidth));
+    openFolderButton.setBounds (FullViewBar::cellFromRight (bar, kOpenFolderW));
+    versionArea = bar.withTrimmedLeft (14);
 
     sidebarArea = area.removeFromLeft (kSidebarW);
     area.removeFromLeft (1);

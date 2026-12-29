@@ -1,4 +1,5 @@
 #include "SettingsPages.h"
+#include "../FlatCell.h"
 #include "../IntersectLookAndFeel.h"
 #include "../../AppFiles.h"
 #include "../../PluginProcessor.h"
@@ -100,7 +101,8 @@ GeneralSettingsPage::GeneralSettingsPage (IntersectProcessor& p, SettingsHost& h
     discordButton.onClick = [] { juce::URL ("https://discord.gg/yhNReDnQvE").launchInDefaultBrowser(); };
     coffeeButton.onClick = [] { juce::URL ("https://buymeacoffee.com/tucktuckgoose").launchInDefaultBrowser(); };
     issueButton.onClick = [this] { juce::URL (UpdateCheck::makeIssueUrl (describeEnvironment())).launchInDefaultBrowser(); };
-    refreshThemeColours();
+    for (auto* button : { &discordButton, &coffeeButton, &issueButton, &updateButton })
+        styleButton (*button);
 }
 
 void GeneralSettingsPage::reload()
@@ -182,10 +184,6 @@ void GeneralSettingsPage::updateScale()
 
 void GeneralSettingsPage::refreshThemeColours()
 {
-    scaleStepper.refreshThemeColours();
-    styleButton (discordButton);
-    styleButton (coffeeButton);
-    styleButton (updateButton, updateTextIsAccent);
     // The theme may have been switched from here: keep the dropdown on the active theme.
     themeDropdown.setSelectedIndex (themes.indexOf (getTheme().name));
     repaint();
@@ -210,7 +208,7 @@ void GeneralSettingsPage::layout (RowLayout& rows)
     rows.section ("Support");
     auto support = rows.row ("Community");
     discordButton.setBounds (support.removeFromLeft (buttonWidthFor (discordButton.getButtonText(), 120)));
-    support.removeFromLeft (6);
+    support.setLeft (support.getX() - FlatCell::kDivider);   // joined: they share a line
     coffeeButton.setBounds (support.removeFromLeft (buttonWidthFor (coffeeButton.getButtonText(), 120)));
     rows.hint ("Questions and new releases are on the Discord");
 
@@ -266,10 +264,9 @@ MidiSettingsPage::MidiSettingsPage (IntersectProcessor& p, SettingsHost& h)
     {
         setChannel (processor.midiEditState.channel.load (std::memory_order_relaxed) + direction);
     };
+    styleButton (omniButton);
     omniButton.setTooltip ("Listen on every MIDI channel");
     omniButton.onClick = [this] { setChannel (0); };
-
-    refreshThemeColours();
 }
 
 void MidiSettingsPage::setChannel (int channel)
@@ -287,14 +284,7 @@ void MidiSettingsPage::reload()
     const int channel = processor.midiEditState.channel.load (std::memory_order_relaxed);
     channelStepper.setValueText (formatChannel (channel));
     channelStepper.setCanStep (channel > 0, channel < 16);
-    setButtonEnabled (omniButton, channel != 0);
-}
-
-void MidiSettingsPage::refreshThemeColours()
-{
-    channelStepper.refreshThemeColours();
-    styleButton (omniButton);
-    repaint();
+    omniButton.setEnabled (channel != 0);
 }
 
 void MidiSettingsPage::layout (RowLayout& rows)
@@ -309,7 +299,7 @@ void MidiSettingsPage::layout (RowLayout& rows)
 
     auto channelRow = rows.row ("Channel");
     channelStepper.setBounds (channelRow.removeFromLeft (Stepper::kPreferredWidth));
-    channelRow.removeFromLeft (8);
+    channelRow.setLeft (channelRow.getX() - FlatCell::kDivider);   // joined: they share a line
     omniButton.setBounds (channelRow.removeFromLeft (buttonWidthFor (omniButton.getButtonText())));
     rows.hint ("The MIDI channel NRPN edits are read from");
 }
@@ -343,7 +333,8 @@ FilesSettingsPage::FilesSettingsPage (IntersectProcessor& p, SettingsHost& h)
         reload();
     };
 
-    refreshThemeColours();
+    styleButton (chooseButton);
+    styleButton (clearButton);
 }
 
 void FilesSettingsPage::chooseFolder()
@@ -374,15 +365,8 @@ void FilesSettingsPage::reload()
     const auto folder = host.getBrowserDefaultFolder();
     modeChips.setSelectedIndex (host.getBrowserDefaultFolderMode() == Browser::DefaultFolderMode::chosenFolder ? 1 : 0);
     folderField.setPath (folder, "No folder chosen");
-    setButtonEnabled (clearButton, folder != juce::File());
+    clearButton.setEnabled (folder != juce::File());
     relayout();
-}
-
-void FilesSettingsPage::refreshThemeColours()
-{
-    styleButton (chooseButton);
-    styleButton (clearButton);
-    repaint();
 }
 
 void FilesSettingsPage::layout (RowLayout& rows)
@@ -397,7 +381,7 @@ void FilesSettingsPage::layout (RowLayout& rows)
                           : "FILES opens where you last browsed in any INTERSECT, also after a restart");
 
     auto folderRow = rows.row ("Folder");
-    folderField.setBounds (placeButtonsRight (folderRow, { &chooseButton, &clearButton }).withTrimmedRight (4));
+    folderField.setBounds (placeButtonsRight (folderRow, { &chooseButton, &clearButton }));
 
     if (folder == juce::File())
         rows.hint (chosenMode ? "No folder chosen yet, so FILES opens where you last browsed"
@@ -437,7 +421,8 @@ PresetsSettingsPage::PresetsSettingsPage (IntersectProcessor& p, SettingsHost& h
     openCustomButton.setTooltip ("Show in the file manager");
     openCustomButton.onClick = [this] { openFolder (processor, host.getCustomPresetsFolder(), false); };
 
-    refreshThemeColours();
+    for (auto* button : { &openDefaultButton, &chooseButton, &clearButton, &openCustomButton })
+        styleButton (*button);
 }
 
 void PresetsSettingsPage::chooseCustomFolder()
@@ -465,27 +450,19 @@ void PresetsSettingsPage::reload()
     const auto custom = host.getCustomPresetsFolder();
     defaultField.setPath (AppFiles::getPresetsDir(), {}, false);   // created on first use
     customField.setPath (custom, "None");
-    setButtonEnabled (clearButton, custom != juce::File());
-    setButtonEnabled (openCustomButton, custom.isDirectory());
+    clearButton.setEnabled (custom != juce::File());
+    openCustomButton.setEnabled (custom.isDirectory());
     relayout();
-}
-
-void PresetsSettingsPage::refreshThemeColours()
-{
-    for (auto* button : { &openDefaultButton, &chooseButton, &clearButton, &openCustomButton })
-        styleButton (*button);
-    repaint();
 }
 
 void PresetsSettingsPage::layout (RowLayout& rows)
 {
     rows.section ("Preset library");
 
-    defaultField.setBounds (placeButtonsRight (rows.row ("Default folder"), { &openDefaultButton }).withTrimmedRight (4));
+    defaultField.setBounds (placeButtonsRight (rows.row ("Default folder"), { &openDefaultButton }));
     rows.hint ("SAVE stores kits here, or in the presets folder you are browsing");
 
-    customField.setBounds (placeButtonsRight (rows.row ("Custom folder"), { &chooseButton, &clearButton, &openCustomButton })
-                               .withTrimmedRight (4));
+    customField.setBounds (placeButtonsRight (rows.row ("Custom folder"), { &chooseButton, &clearButton, &openCustomButton }));
     if (customField.isMissing())
         rows.hint ("Folder not found", true);
     else

@@ -17,9 +17,6 @@ AutoChopPanel::AutoChopPanel (IntersectProcessor& p, WaveformView& wv)
     addAndMakeVisible (detectBtn);
     addAndMakeVisible (cancelBtn);
 
-    for (auto* btn : { &splitEqualBtn, &detectBtn, &cancelBtn })
-        FlatCell::style (*btn);
-
     splitEqualBtn.setTooltip ("Split equal");
     detectBtn.setTooltip ("Split transients");
     cancelBtn.setTooltip ("Close auto chop");
@@ -257,7 +254,6 @@ void AutoChopPanel::showTextEditor (ParamCell& cell)
 {
     dismissTextEditor();
     textEditor = std::make_unique<juce::TextEditor>();
-    FlatCell::makeSquare (*textEditor);
     addAndMakeVisible (*textEditor);
 
     auto valueBounds = valueArea (cell).expanded (5, 1);   // the field's own inset puts the text back in place
