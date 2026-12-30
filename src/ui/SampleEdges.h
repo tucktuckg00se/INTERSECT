@@ -7,9 +7,10 @@
 namespace SampleEdges
 {
 /** Paints the lines over what `owner` has drawn so far. From `gapTop` down, each sits in a gap that keeps
-    horizontal lines and bright waveforms off it. */
+    horizontal lines and bright waveforms off it. With `stopAtGap` they end there instead, on the horizontal
+    line that `owner` draws at `gapTop`. */
 inline void paint (juce::Graphics& g, const juce::Component& owner, const TimelineMap& map,
-                   const TimelineMap::View& view, int gapTop = 0)
+                   const TimelineMap::View& view, int gapTop = 0, bool stopAtGap = false)
 {
     constexpr int minWidth = 10;   // a narrower sample keeps the gap's space for itself
 
@@ -36,13 +37,13 @@ inline void paint (juce::Graphics& g, const juce::Component& owner, const Timeli
         const int start = previous == nullptr ? 0 : map.timelineToPixel (view, previous->timelineStart);
         const int end = map.timelineToPixel (view, segment.timelineStart + segment.numFrames);
         const float left = pixel ((float) x, corner.x);
-        if (juce::jmin (x - start, end - x) >= minWidth)
+        if (! stopAtGap && juce::jmin (x - start, end - x) >= minWidth)
         {
             g.setColour (getTheme().surface0);
             fill (left - line, gapStart, left + 2.0f * line, bottom);
         }
         g.setColour (getTheme().text0.withAlpha (0.25f));
-        fill (left, top, left + line, bottom);
+        fill (left, top, left + line, stopAtGap ? gapStart : bottom);
     }
 }
 }

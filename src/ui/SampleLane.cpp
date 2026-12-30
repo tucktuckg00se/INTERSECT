@@ -339,7 +339,7 @@ void SampleLane::paint (juce::Graphics& g)
     if (const auto snap = processor.sampleData.getSnapshot(); snap != nullptr && ! visible.empty())
     {
         const TimelineMap map (ui, snap->buffer.getNumSamples());
-        SampleEdges::paint (g, *this, map, map.viewFor (processor, getWidth()), h - 1);
+        SampleEdges::paint (g, *this, map, map.viewFor (processor, getWidth()), h - 1, fullViewBelow);
     }
 
     if (dragging && dragTargetIndex >= 0)
@@ -645,6 +645,12 @@ void SampleLane::requestRemoveSample (int sampleId, bool skipConfirm)
 void SampleLane::setShowEmptyHint (bool shouldShow)
 {
     showEmptyHint = shouldShow;
+    repaint();
+}
+
+void SampleLane::setFullViewBelow (bool isBelow)
+{
+    fullViewBelow = isBelow;
     repaint();
 }
 

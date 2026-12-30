@@ -319,6 +319,8 @@ private:
         controls.level.setDoubleClickReturnValue (true, 0.0);
         controls.level.setValue (juce::jmax (-60.0f, group.gainDb[(size_t) m]), juce::dontSendNotification);
         controls.level.setColour (juce::Slider::trackColourId, GroupUi::memberColour (m));
+        controls.level.setColour (juce::Slider::thumbColourId, GroupUi::memberColour (m));
+        controls.level.setColour (juce::Slider::backgroundColourId, getTheme().surface5);
         controls.level.onDragStart = [this]
         {
             IntersectProcessor::Command begin;

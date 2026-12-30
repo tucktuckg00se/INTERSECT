@@ -34,6 +34,7 @@ Being worked on for upcoming releases; not in a release yet.
 ### Fixed
 - Text under the mouse was hard to read in some themes, most of all the light one.
 - The dB values in a group's **MIX** were white on white in the light theme, and sample names and icons in the sample lane were hard to read in some themes.
+- The knobs in a group's **MIX** were teal in every theme. They now have the colour of their sample.
 - The **M** buttons on a group's samples sat slightly higher than the number next to them, and in narrow slices they were drawn over the slice's name.
 
 ## [0.21.0] - 2026-12-29

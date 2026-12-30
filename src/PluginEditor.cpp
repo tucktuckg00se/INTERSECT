@@ -502,6 +502,7 @@ void IntersectEditor::setEditingBandsVisible (bool shouldBeVisible)
     for (auto* band : std::initializer_list<juce::Component*> { &sliceLane, &waveformView, &scrollZoomBar,
                                                                  &actionPanel, &signalChainBar })
         band->setVisible (shouldBeVisible);
+    sampleLane.setFullViewBelow (! shouldBeVisible);
 }
 
 void IntersectEditor::setBrowserVisible (bool shouldBeVisible)
