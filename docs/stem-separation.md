@@ -1,12 +1,12 @@
 ---
 title: Stem separation
 nav_order: 6
-description: "End-to-end walkthrough for splitting a sample into stems with INTERSECT's stem models."
+description: "End-to-end walkthrough for splitting a sample into stems with Intersect's stem models."
 ---
 
 # Stem separation
 
-INTERSECT separates a sample into stems (drums, bass, vocals, and with some models dozens of individual instruments) using open models running through ONNX Runtime. The separation runs locally — no audio leaves your machine.
+Intersect separates a sample into stems (drums, bass, vocals, and with some models dozens of individual instruments) using open models running through ONNX Runtime. The separation runs locally — no audio leaves your machine.
 
 This page is a walkthrough. For runtime setup and GPU requirements, see [Installation → Stem separation setup]({{ site.baseurl }}{% link installation.md %}#stem-separation-setup).
 
@@ -36,8 +36,8 @@ All four models are MIT-licensed. Each model's license and credit are shown next
 
 ## Prerequisites
 
-1. **An ONNX Runtime bundle.** Open **SET → Stems** and press `DOWNLOAD` on the **ONNX Runtime** bundle matching your platform. Restart INTERSECT after the bundle installs.
-2. **A loaded sample.** Drag any audio file onto INTERSECT's waveform.
+1. **An ONNX Runtime bundle.** Open **SET → Stems** and press `DOWNLOAD` on the **ONNX Runtime** bundle matching your platform. Restart Intersect after the bundle installs.
+2. **A loaded sample.** Drag any audio file onto Intersect's waveform.
 
 Models can be downloaded from the stem view itself (or from **SET → Stems → Models**, which works without a sample loaded). Downloads are checked against a published checksum before they are installed. To see the files, click `OPEN` next to **Model folder** in **SET → Stems**.
 
@@ -55,19 +55,19 @@ The left column lists every model with its stem count and whether it's installed
 
 The right side lists the model's stems, grouped by instrument family. Click a stem to toggle it; `all` / `none` next to a group selects or clears that group, and `ALL` / `NONE` at the top act on every stem shown. Type in the search box to narrow the list (for example `guitar` or `drum`).
 
-INTERSECT remembers your stem choice for each model.
+Intersect remembers your stem choice for each model.
 
 ![The stem view for song.wav: the model list with SCNet selected and installed, its four stems ticked, and DEVICE, MODE and OUTPUT along the bottom]({{ site.baseurl }}/assets/images/stems-view.png)
 *The stem view: SCNet selected, all four stems ticked, MODE set to Group.*
 
 ## Step 4 — Device, mode and output
 
-- `DEVICE` toggles `CPU` / `GPU` (only when a GPU-capable runtime bundle is installed). GPU is usually 10–30× faster. If the GPU can't start, INTERSECT says so in the header instead of silently falling back. On a Mac, GPU runs each model through Apple's Core ML; the first separation with a model takes longer while macOS prepares it.
+- `DEVICE` toggles `CPU` / `GPU` (only when a GPU-capable runtime bundle is installed). GPU is usually 10–30× faster. If the GPU can't start, Intersect says so in the header instead of silently falling back. On a Mac, GPU runs each model through Apple's Core ML; the first separation with a model takes longer while macOS prepares it.
 - `MODE`:
   - `Separate` — one WAV per selected stem.
   - `Combine` — the selected stems are summed into a single WAV (handy for "everything but vocals").
   - `Group` — one WAV per selected stem, like `Separate`, and the new stems become a [sample group]({{ site.baseurl }}{% link sample-groups.md %}) named `STEMS · <source>` that starts with a copy of the source sample's slices. Slice the song once and each slice plays every stem; mute or rebalance stems for the whole group or per slice. The source sample stays as it was. A group holds up to 16 samples, so `START` is greyed while more than 16 stems are ticked.
-  - Click `MODE` to pick one from a small menu; INTERSECT remembers your choice.
+  - Click `MODE` to pick one from a small menu; Intersect remembers your choice.
 - `OUTPUT` — "Beside sample" writes a new folder next to the original file; `...` picks another folder, and clicking the cell goes back to "Beside sample".
 
 ![The MODE menu open above the bottom bar: Combine, Separate, and Group (ticked)]({{ site.baseurl }}/assets/images/stems-mode-menu.png)
@@ -86,7 +86,7 @@ Press `CANCEL` on the sample lane to stop the job. Nothing is added to the sessi
 - **macOS Intel x64** does not support stem separation. ONNX Runtime 1.24 dropped x86_64 macOS, so Intel Macs see a "Not available" message in the stem view.
 - **MVSep Mega 53** stems overlap (a piano part can appear in both `piano` and `keys`), so they don't add up to the original mix.
 - **MVSep Mega 53 on a Mac's GPU** can be far slower than on the CPU (about 28 minutes per segment on an M5 Ultra). Set `DEVICE` to `CPU` for this model until an updated Mac version is out.
-- **AMD cards on Linux** can't run Mini-BS-RoFormer or BS-RoFormer SW yet: INTERSECT stops with a message, and both need an updated model file. Use the CPU for them. AMD support is experimental.
+- **AMD cards on Linux** can't run Mini-BS-RoFormer or BS-RoFormer SW yet: Intersect stops with a message, and both need an updated model file. Use the CPU for them. AMD support is experimental.
 - **Older PCs on CPU** can take several minutes per minute of audio. This is expected.
 - **Large samples + GPU** may run out of VRAM on entry-level cards. Switch to CPU if you see a GPU memory error in the header status bar.
 

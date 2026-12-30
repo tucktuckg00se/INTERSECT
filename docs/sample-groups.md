@@ -17,7 +17,7 @@ This page walks through making a group from stems, slicing it, mixing it and giv
 ![A sliced song next to a group of its four stems, which starts with a copy of the song's eight slices]({{ site.baseurl }}/assets/images/groups-from-stems.png)
 *The song on the left, and its stems as a group on the right, with a copy of the song's slices (9–16).*
 
-**From samples you already have.** Right-click a sample in the sample lane and choose `Group with...`, or point at a sample in the waveform and press `+ GROUP`. The list offers every sample of the same length (within 10 ms, since stems can come back a frame longer than their source); the others are greyed with the reason. When samples join a group, their own slices are removed, and INTERSECT asks first if they have any. The group keeps the slices of the sample you started from.
+**From samples you already have.** Right-click a sample in the sample lane and choose `Group with...`, or point at a sample in the waveform and press `+ GROUP`. The list offers every sample of the same length (within 10 ms, since stems can come back a frame longer than their source); the others are greyed with the reason. When samples join a group, their own slices are removed, and Intersect asks first if they have any. The group keeps the slices of the sample you started from.
 
 To add more later, press `+ ADD SAMPLE` under the lanes, or right-click the group and choose `Add sample...`.
 
@@ -64,7 +64,7 @@ A slice follows the group mix until you give it its own choice of samples. Use e
 
 A slice with its own members plays only those, at the group's levels. Its `M`s light up, the lanes it doesn't play are hatched, its block in the slice lane gets a marked corner, and `MEMBERS` lights up.
 
-![Slice 11 playing only bass and vocals: the drums and other lanes are hatched inside the slice, its M buttons are lit, the slice block has an orange corner and MEMBERS reads "own"]({{ site.baseurl }}/assets/images/groups-own-members.png)
+![Slice 11 playing only bass and vocals: the drums and other lanes are hatched inside the slice, its M buttons are lit, the slice block has a marked corner and MEMBERS reads "own"]({{ site.baseurl }}/assets/images/groups-own-members.png)
 *Slice 11 with its own members: drums and other muted in this slice only.*
 
 In the `MEMBERS` list, untick `Group mix` to give the slice its own members (starting from what it plays now), or tick it to go back to the group mix. `UNMUTE ALL` plays every sample in that slice.
@@ -94,10 +94,10 @@ Items with `›` open their list in the same box; click the heading or press `Le
 ## 8. Leaving a group, copies and limits
 
 - **Take a sample out** with `x` on its header, in `MIX`, or `Remove from group`. It becomes a standalone sample with a copy of the group's slices, if there's room (128 slices in all). If it was the top sample, the next one takes over the slices and the group's settings.
-- **Ungroup** does that for every sample. If there isn't room for all the copies, the top sample keeps the slices and INTERSECT says so.
+- **Ungroup** does that for every sample. If there isn't room for all the copies, the top sample keeps the slices and Intersect says so.
 - A group left with **one sample** ends by itself; that sample keeps the slices.
 - **Remove group...** removes every sample in the group, after asking. One undo brings it all back.
 - **Duplicate sample** adds a standalone copy with the same settings and a copy of the slices on new keys. For a sample in a group it takes the group's slices and settings, so a stem can be in a group and on its own too.
 - **Limits:** 16 samples per group, 32 groups, and 128 slices in the whole session.
 - **Missing files:** a sample whose file is missing plays silence and the rest of the group still plays; relink it with the usual **MISSING SAMPLE, RELINK REQUIRED** prompt in the header. The group's slices pause only if every sample is missing.
-- **Older versions** of INTERSECT open a project with groups with the samples separate, and the group's slices play only the top sample.
+- **Older versions** of Intersect open a project with groups with the samples separate, and the group's slices play only the top sample.

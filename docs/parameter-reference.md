@@ -1,7 +1,7 @@
 ---
 title: Parameter reference
 nav_order: 9
-description: "Every parameter INTERSECT gives your DAW, per sample and for the whole plugin: name, ID, range, default, units."
+description: "Every parameter Intersect gives your DAW, per sample and for the whole plugin: name, ID, range, default, units."
 ---
 
 # Parameter reference

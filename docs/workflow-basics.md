@@ -1,16 +1,16 @@
 ---
 title: Concepts
 nav_order: 4
-description: "The mental model behind INTERSECT — sessions, slices, sample groups, the inheritance/lock system, time/pitch algorithms, filter, and playback."
+description: "The mental model behind Intersect — sessions, slices, sample groups, the inheritance/lock system, time/pitch algorithms, filter, and playback."
 ---
 
 # Concepts
 
-This page explains the core ideas behind INTERSECT. For a hands-on first session, see [Getting started]({{ site.baseurl }}{% link getting-started.md %}). For per-control details, see [Controls and shortcuts]({{ site.baseurl }}{% link controls-reference.md %}).
+This page explains the core ideas behind Intersect. For a hands-on first session, see [Getting started]({{ site.baseurl }}{% link getting-started.md %}). For per-control details, see [Controls and shortcuts]({{ site.baseurl }}{% link controls-reference.md %}).
 
 ## Sessions and samples
 
-An INTERSECT instance loads **one or many samples** into a session. The first sample replaces an empty session and resets zoom/scroll; subsequent loads append. Files may be `.wav`, `.ogg`, `.aiff`, `.flac`, `.mp3`, or `.rx2`. REX2 (`.rx2`) loops arrive already sliced: every slice in the file is created for you (with its REX tail) and the loop tempo becomes the BPM.
+An Intersect instance loads **one or many samples** into a session. The first sample replaces an empty session and resets zoom/scroll; subsequent loads append. Files may be `.wav`, `.ogg`, `.aiff`, `.flac`, `.mp3`, or `.rx2`. REX2 (`.rx2`) loops arrive already sliced: every slice in the file is created for you (with its REX tail) and the loop tempo becomes the BPM.
 
 Loading happens off the audio thread — even a multi-minute file won't drop audio. Files saved at a different sample rate from the project are automatically resampled on load.
 
@@ -18,7 +18,7 @@ You can drag samples directly onto the waveform, or open the file browser with t
 
 ## Slices
 
-A **slice** is a region of one sample with a MIDI mapping and its own parameter overrides. Slices are created manually — INTERSECT never auto-slices on load. Three creation methods:
+A **slice** is a region of one sample with a MIDI mapping and its own parameter overrides. Slices are created manually — Intersect never auto-slices on load. Three creation methods:
 
 - **Draw** — press `ADD` (`Shift + A`) and drag on the waveform.
 - **Lazy chop** — press `LAZY` (`Shift + Z`) and play MIDI notes; each note-on drops a slice boundary at the current playhead. Stopping closes the last boundary at the sample's end.
@@ -36,7 +36,7 @@ Each slice can respond to a single MIDI note or a range of notes:
 - **Single note** (default): `NOTE` mode. The slice plays only when its assigned note is triggered.
 - **Range**: `RANGE` mode. The slice covers `LOW` through `HIGH`, transposing chromatically relative to a `ROOT` note. Filter key-tracking uses the slice's `ROOT` rather than the sample root.
 
-Range mode is what turns INTERSECT from a kit-style slicer into a chromatic instrument. Range transpose is ignored when `ALGO` is `Repitch` with `STRETCH` on — those modes are trigger-zone only.
+Range mode is what turns Intersect from a kit-style slicer into a chromatic instrument. Range transpose is ignored when `ALGO` is `Repitch` with `STRETCH` on — those modes are trigger-zone only.
 
 ## Sample groups
 
@@ -51,9 +51,9 @@ A **group** is two or more samples of the same length (within 10 ms) that share 
 
 ## The inheritance / lock model
 
-This is INTERSECT's central idea, and it's worth a concrete example.
+This is Intersect's central idea, and it's worth a concrete example.
 
-INTERSECT has three levels of settings:
+Intersect has three levels of settings:
 
 - **Plugin** — shared by everything: `VOICES`, the `ROOT` note for new slices, and your SET preferences.
 - **Sample** — each sample in the session has its own settings (BPM, pitch, algorithm, envelope, filter, gain, playback). Changing one sample never affects another.
@@ -61,20 +61,20 @@ INTERSECT has three levels of settings:
 
 The signal chain bar at the bottom of the editor has two tabs: `SAMPLE` (the selected sample's settings) and `SLICE` (overrides for the selected slice).
 
-> **Example.** With no slice selected, set `SAMPLE → PITCH` to `+2`. Every slice of that sample now plays at +2 semitones; other samples in the session are unchanged. Now select one slice, click the `SLICE` tab, and drag its `PITCH` to `+7`. The parameter label turns orange and the bottom row counts the override — that slice has a **lock** on `PITCH`. It plays at +7. All other slices still inherit `+2`.
+> **Example.** With no slice selected, set `SAMPLE → PITCH` to `+2`. Every slice of that sample now plays at +2 semitones; other samples in the session are unchanged. Now select one slice, click the `SLICE` tab, and drag its `PITCH` to `+7`. The parameter label turns red and the bottom row counts the override — that slice has a **lock** on `PITCH`. It plays at +7. All other slices still inherit `+2`.
 >
 > Change `SAMPLE → PITCH` to `0`. The locked slice still plays at `+7`; everything else now plays at `0`.
 >
 > Right-click the locked `PITCH` value (or click the highlighted parameter label) to clear the lock. The slice re-inherits the sample default.
 
-![The signal chain on the SLICE tab: PITCH reads +11st with an orange label, and the bottom row reads 1 overrides]({{ site.baseurl }}/assets/images/concepts-lock.png)
-*A slice with a lock on `PITCH`: the orange label marks the override.*
+![The signal chain on the SLICE tab: PITCH reads +11st with a red label, and the bottom row reads 1 overrides]({{ site.baseurl }}/assets/images/concepts-lock.png)
+*A slice with a lock on `PITCH`: the red label marks the override.*
 
 This applies to almost every signal-chain parameter, plus per-slice settings like output bus, mute group, and loop mode. The result is that defaults are cheap to set sample-wide, but anything can be locked when a slice needs to differ.
 
 ## Time and pitch algorithms
 
-INTERSECT ships three time/pitch engines. Pick one per sample with `ALGO`.
+Intersect ships three time/pitch engines. Pick one per sample with `ALGO`.
 
 | Algorithm | Independent time & pitch? | Best for | Notable controls |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ A few notable parameters:
 
 ## Automate a sample from your DAW
 
-Your DAW lists `Sample 1` to `Sample 16`, each with the `TIME/PITCH`, `FILTER`, `AMP` and `PLAYBACK` settings of its `SAMPLE` tab. Automation always moves that one sample, whichever one is selected in INTERSECT.
+Your DAW lists `Sample 1` to `Sample 16`, each with the `TIME/PITCH`, `FILTER`, `AMP` and `PLAYBACK` settings of its `SAMPLE` tab. Automation always moves that one sample, whichever one is selected in Intersect.
 
 - **Which number is which?** Select a sample and look at the bottom row of the `SAMPLE` tab: `DAW: Sample 3`. It's also in the name of the parameter your DAW shows when you turn a knob.
 - **Numbers stick.** A sample keeps its number when you reorder the kit, undo, or reopen the project. A new sample takes the lowest free one. A group has one number for all of its samples. From the 17th sample on, samples work as usual but can't be automated.
@@ -146,7 +146,7 @@ For a one-shot, or a stem you want to play across a range of notes, right-click 
 
 ## Voices and output
 
-INTERSECT has **32 voice slots: 31 playable plus one reserved preview voice** for sample auditioning and lazy chop. When all playable voices are in use, the engine steals the voice whose amp envelope is at the lowest level.
+Intersect has **32 voice slots: 31 playable plus one reserved preview voice** for sample auditioning and lazy chop. When all playable voices are in use, the engine steals the voice whose amp envelope is at the lowest level.
 
 `OUT` picks one of 16 stereo output buses. Set it on the `SAMPLE` tab to send all of a sample's slices there, or on the `SLICE` tab for one slice. A slice with its own `OUT` keeps it. The main bus (bus 1) is always active; additional buses must be enabled in your DAW's plugin bus layout.
 
@@ -154,4 +154,4 @@ INTERSECT has **32 voice slots: 31 playable plus one reserved preview voice** fo
 
 - **Undo/redo** captures snapshots before any change, including drag gestures. Multi-step drags coalesce into a single undo step.
 - **`PANIC`** kills all active voices and stops lazy chop immediately.
-- **Host stop** — INTERSECT responds to `All Notes Off` (CC 123) and `All Sound Off` (CC 120). If your DAW doesn't send those on stop, use `PANIC`.
+- **Host stop** — Intersect responds to `All Notes Off` (CC 123) and `All Sound Off` (CC 120). If your DAW doesn't send those on stop, use `PANIC`.

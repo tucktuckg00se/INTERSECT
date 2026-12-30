@@ -1,4 +1,4 @@
-title: INTERSECT
+title: Intersect
 description: Sample slicer instrument plugin (VST3/AU/Standalone) with built-in stem separation, multi-sample sessions, per-slice locking, and MIDI-triggered slice playback.
 
 remote_theme: just-the-docs/just-the-docs
@@ -11,7 +11,8 @@ gumroad_url: "https://tuckyes.gumroad.com/l/INTERSECT"
 
 permalink: pretty
 
-color_scheme: oc
+color_scheme: intersect-dark
+logo: "/assets/images/logo.svg"
 search_enabled: true
 heading_anchors: true
 
@@ -22,12 +23,10 @@ aux_links:
     - "https://tuckyes.gumroad.com/l/INTERSECT"
   "Discord":
     - "https://discord.gg/yhNReDnQvE"
-  "Sponsor":
-    - "https://github.com/sponsors/tucktuckg00se"
 
 aux_links_new_tab: true
 
-footer_content: "INTERSECT &mdash; <a href=\"https://github.com/tucktuckg00se/INTERSECT/blob/main/LICENSE\">GPL v3.0</a>"
+footer_content: "Intersect &mdash; <a href=\"https://github.com/tucktuckg00se/INTERSECT/blob/main/LICENSE\">GPL v3.0</a>"
 
 # "Edit this page on GitHub" link in each page footer
 gh_edit_link: true

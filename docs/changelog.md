@@ -1,7 +1,7 @@
 ---
 title: Changelog
 nav_order: 13
-description: "Release history for INTERSECT — what's new in each version."
+description: "Release history for Intersect — what's new in each version."
 ---
 
 # Changelog
@@ -18,7 +18,7 @@ The full release history is maintained in [`CHANGELOG.md`](https://github.com/tu
 
 ## Versioning
 
-INTERSECT uses semantic-style versioning relative to the 0.x series:
+Intersect uses semantic-style versioning relative to the 0.x series:
 
 - **Minor bumps (`0.X.0`)** — new features, UI redesigns, session-format changes
 - **Patch bumps (`0.X.Y`)** — batched bug fixes, cosmetic tweaks, performance improvements
@@ -27,4 +27,4 @@ Releases happen roughly every 2–4 weeks for minors and at most weekly for patc
 
 ## Session compatibility
 
-INTERSECT writes its session state with a version number. The current loader accepts versions back several releases (today: v19 through v24) so upgrades don't strand your saved projects. If you downgrade the plugin past a session's save version, that session won't load — upgrade back to the version that saved it (or newer) to recover.
+Intersect writes its session state with a version number. The current loader accepts versions back several releases (today: v19 through v24) so upgrades don't strand your saved projects. If you downgrade the plugin past a session's save version, that session won't load — upgrade back to the version that saved it (or newer) to recover.

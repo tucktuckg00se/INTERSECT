@@ -1,0 +1,37 @@
+// Intersect docs colour scheme: the plugin's default dark theme, themes/dark.intersectstyle.
+
+$color-scheme: dark;
+
+// Font: matches the Inter typeface bundled with the plugin.
+// The Google Fonts <link> is in _includes/head_custom.html.
+$body-font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif,
+                   "Segoe UI Emoji";
+
+// Code highlighting for dark backgrounds; the colours below replace its own background.
+@import "./vendor/accessible-pygments/github-dark";
+
+// Surfaces
+$body-background-color:   #000000;  // surface1
+$sidebar-color:           #0c0c0c;  // surface2
+$table-background-color:  #0c0c0c;  // surface2
+$search-background-color: #0c0c0c;  // surface2
+$base-button-color:       #0c0c0c;  // surface2
+$code-background-color:   #0c0c0c;  // surface2
+$border-color:            #303030;  // surface3
+$feedback-color:          #303030;  // surface4
+
+// Text
+$body-heading-color:           #ffffff;  // text2
+$body-text-color:              #c4c4c4;  // text1
+$nav-child-link-color:         #c4c4c4;  // text1
+$search-result-preview-color:  #c4c4c4;  // text1
+$code-linenumber-color:        #c4c4c4;  // text1: plain code
+$grey-dk-000:                  #989898;  // text0: small print
+
+// Accent
+$link-color:        #9499fa;
+$btn-primary-color: #ffffff;
+
+// Square corners, like every box in the plugin
+$border-radius: 0;

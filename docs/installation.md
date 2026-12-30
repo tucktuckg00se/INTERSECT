@@ -1,7 +1,7 @@
 ---
 title: Installation
 nav_order: 2
-description: "Install INTERSECT on Windows, macOS, or Linux (x64 and ARM64) — plugin paths, macOS quarantine, ONNX Runtime bundles for stem separation, GPU requirements, and uninstall."
+description: "Install Intersect on Windows, macOS, or Linux (x64 and ARM64) — plugin paths, macOS quarantine, ONNX Runtime bundles for stem separation, GPU requirements, and uninstall."
 ---
 
 # Installation
@@ -34,7 +34,7 @@ After copying files, rescan plugins in your DAW.
 
 ## macOS — clear quarantine on first launch
 
-INTERSECT release builds are unsigned, so macOS may report on first launch that INTERSECT is "damaged" or "cannot be opened". Clear the quarantine flags from a Terminal:
+Intersect release builds are unsigned, so macOS may report on first launch that Intersect is "damaged" or "cannot be opened". Clear the quarantine flags from a Terminal:
 
 ```bash
 xattr -cr ~/Library/Audio/Plug-Ins/VST3/INTERSECT.vst3
@@ -48,7 +48,7 @@ Then re-launch your DAW (or the standalone app) and rescan plugins.
 
 Stem separation requires two on-demand downloads performed from inside the plugin. Both are on the **Stems** page of the **SET** view in the header bar.
 
-1. **ONNX Runtime bundle** — open **SET → Stems** and press `DOWNLOAD` on the **ONNX Runtime** bundle that matches your platform and (optionally) your GPU. Only one bundle is active at a time; installing a different one switches which runtime the plugin loads, and `ACTIVATE` switches back to one you already have. Restart INTERSECT after the install completes so the new runtime is picked up.
+1. **ONNX Runtime bundle** — open **SET → Stems** and press `DOWNLOAD` on the **ONNX Runtime** bundle that matches your platform and (optionally) your GPU. Only one bundle is active at a time; installing a different one switches which runtime the plugin loads, and `ACTIVATE` switches back to one you already have. Restart Intersect after the install completes so the new runtime is picked up.
 2. **Stem model** — open a sample's `STEMS` view and press `DOWNLOAD` on a model (or press `DOWNLOAD` next to it under **SET → Stems → Models**, which works without a sample loaded). See [Stem separation]({{ site.baseurl }}{% link stem-separation.md %}#models) for the available models.
 
 After both are installed, open a sample's `STEMS` view to separate it.
@@ -56,7 +56,7 @@ After both are installed, open a sample's `STEMS` view to separate it.
 ## GPU runtime requirements (per ONNX Runtime bundle)
 
 - **Windows — DirectML** — no extra installs required. Works with any GPU vendor (NVIDIA, AMD, Intel) on Windows 10+ with a recent DirectX 12-capable driver.
-- **macOS arm64 — CoreML** — no extra installs required. With `DEVICE` on GPU, the models run whole on the Mac's GPU through Apple's Core ML. Each model's Core ML version downloads with it; a model downloaded with an older INTERSECT shows `UPDATE` to fetch it. The first separation with each model takes longer while macOS prepares it (up to a few minutes for MVSep Mega 53); later ones start right away.
+- **macOS arm64 — CoreML** — no extra installs required. With `DEVICE` on GPU, the models run whole on the Mac's GPU through Apple's Core ML. Each model's Core ML version downloads with it; a model downloaded with an older Intersect shows `UPDATE` to fetch it. The first separation with each model takes longer while macOS prepares it (up to a few minutes for MVSep Mega 53); later ones start right away.
 - **macOS x64 (Intel Mac)** — stem separation is not available. ONNX Runtime 1.24 dropped x86_64 macOS support.
 - **Linux — NVIDIA CUDA 12 or CUDA 13** — pick the bundle that matches the CUDA runtime installed on your system. Requirements:
   - NVIDIA proprietary driver
@@ -84,11 +84,11 @@ After both are installed, open a sample's `STEMS` view to separate it.
 - **Linux — CPU** — no extra installs required.
 - **Windows ARM64 and Linux ARM64** — the CPU bundle is the only option; no extra installs required.
 
-If a GPU runtime is missing or fails to load at export time, INTERSECT shows the error in the header status bar instead of silently failing; you can then switch `DEVICE` to CPU or install the missing runtime.
+If a GPU runtime is missing or fails to load at export time, Intersect shows the error in the header status bar instead of silently failing; you can then switch `DEVICE` to CPU or install the missing runtime.
 
 ## Verify your install
 
-1. Open your DAW and rescan plugins. INTERSECT should appear as an instrument plugin from "INTERSECT".
+1. Open your DAW and rescan plugins. Intersect should appear as an instrument plugin from "tucktuckg00se".
 2. Add it to a track and confirm the editor opens.
 3. Drag any short audio file onto the waveform — it should load and display.
 4. The plugin version is shown in the bottom bar of the **SET** view; use it when filing issues.
@@ -101,7 +101,7 @@ If a GPU runtime is missing or fails to load at export time, INTERSECT shows the
 
 Delete the plugin file(s) from the install paths in the table above, then rescan in your DAW.
 
-To wipe your user data as well — themes, UI scale, NRPN settings, browser bookmarks and recent folders, saved presets, stem model folder — delete the INTERSECT settings folder for your OS:
+To wipe your user data as well — themes, UI scale, NRPN settings, browser bookmarks and recent folders, saved presets, stem model folder — delete the Intersect settings folder for your OS:
 
 | OS | Settings folder |
 | --- | --- |

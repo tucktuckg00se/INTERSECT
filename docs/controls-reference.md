@@ -1,7 +1,7 @@
 ---
 title: Controls and shortcuts
 nav_order: 5
-description: "Every button, parameter, gesture, and keyboard shortcut in the INTERSECT editor."
+description: "Every button, parameter, gesture, and keyboard shortcut in the Intersect editor."
 ---
 
 # Controls and shortcuts reference

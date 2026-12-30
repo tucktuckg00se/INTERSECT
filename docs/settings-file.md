@@ -1,12 +1,12 @@
 ---
 title: Settings file
 nav_order: 10
-description: "Where INTERSECT writes user settings and what each key does — themes, scale, NRPN, file-browser bookmarks and folders, audition, stem model folder."
+description: "Where Intersect writes user settings and what each key does — themes, scale, NRPN, file-browser bookmarks and folders, audition, stem model folder."
 ---
 
 # Settings file
 
-INTERSECT persists user-wide preferences (the ones that aren't part of a saved session) to a single file: `settings.yaml`. This includes the active theme, UI scale, NRPN settings, file-browser bookmarks, recent and last-used folders, audition settings, the custom presets folder, the stem separation model folder, and the Import from URL save folder and update channel.
+Intersect persists user-wide preferences (the ones that aren't part of a saved session) to a single file: `settings.yaml`. This includes the active theme, UI scale, NRPN settings, file-browser bookmarks, recent and last-used folders, audition settings, the custom presets folder, the stem separation model folder, and the Import from URL save folder and update channel.
 
 ## Where it lives
 
@@ -31,9 +31,9 @@ The folder is created on first launch. `themes/`, `presets/` (your saved presets
 - Choose or clear a custom presets folder in **SET → Presets**
 - Change how imports are saved, the import folder or the yt-dlp builds in **SET → URL Import**
 
-If the settings folder can't be created (sandboxed plugin host, read-only home), the save is skipped silently — INTERSECT still runs with the in-memory defaults.
+If the settings folder can't be created (sandboxed plugin host, read-only home), the save is skipped silently — Intersect still runs with the in-memory defaults.
 
-Every open INTERSECT (several instances in one project, or in different DAWs) shares this one file. Each instance only writes the settings it changed and keeps everything else as the file has it, so closing one instance never undoes a bookmark, theme or folder change made in another.
+Every open Intersect (several instances in one project, or in different DAWs) shares this one file. Each instance only writes the settings it changed and keeps everything else as the file has it, so closing one instance never undoes a bookmark, theme or folder change made in another.
 
 ## Format
 
@@ -85,16 +85,16 @@ urlImportSampleRate: 0
 | `middleC` | int | 3, 4, or 5 | Which octave the note name display calls middle C. Doesn't change stored MIDI data. |
 | `sampleBrowserBookmarks` | list | YAML-style nested list of paths | Pinned folders shown under `BOOKMARKS` in the file browser. |
 | `browserRecentFolders` | list | YAML-style nested list of paths, newest first (max 8) | Folders you recently added or loaded files from, shown under `RECENT`. |
-| `browserLastFolder` | string | filesystem path | The folder last browsed in any INTERSECT instance; updated on every folder change. `FILES` opens here when `browserDefaultFolderMode` is `last`. Falls back to your home folder if it no longer exists. |
+| `browserLastFolder` | string | filesystem path | The folder last browsed in any Intersect instance; updated on every folder change. `FILES` opens here when `browserDefaultFolderMode` is `last`. Falls back to your home folder if it no longer exists. |
 | `browserDefaultFolderMode` | string | `last` / `folder` | Where the `FILES` button opens the browser: the last folder used (default), or `browserDefaultFolder` every time. |
 | `browserDefaultFolder` | string | filesystem path | The chosen default folder. If it no longer exists, `FILES` opens the last folder used instead. Omitted when none is set. |
 | `auditionAutoPlay` | bool | `true` / `false` | Whether selecting a file in the browser previews it (`AUTO`). |
 | `auditionGainDb` | float | -24.0 to 6.0 | Browser audition volume in dB (`VOL`). |
-| `stemModelFolder` | string | filesystem path | Folder INTERSECT scans for ONNX stem models. |
+| `stemModelFolder` | string | filesystem path | Folder Intersect scans for ONNX stem models. |
 | `presetFolder` | string | filesystem path | Custom presets folder, listed in the browser alongside the default `presets/` folder. Omitted when none is set. |
 | `stemComputeDevice` | string | `CPU` / `GPU` | The device `STEMS` starts with. `GPU` uses the installed runtime's GPU provider (CUDA, MIGraphX, DirectML or CoreML, depending on platform and bundle). |
 | `stemLastModel` | string | a model id, such as `scnet` | The model the stem view opens with. |
-| `stemExportMode` | string | `Combine` / `Separate` / `Group` | The stem view's `MODE`. Unknown values mean `Combine`; an older INTERSECT reading `Group` uses its default. |
+| `stemExportMode` | string | `Combine` / `Separate` / `Group` | The stem view's `MODE`. Unknown values mean `Combine`; an older Intersect reading `Group` uses its default. |
 | `stemSelections` | list | nested list of `model-id=stem,stem,...` | The stems you last ticked, per model. |
 | `urlImportSaveMode` | string | `folder` / `ask` | Import from URL: save every import to `urlImportFolder` (default), or open a save dialog after each download. |
 | `urlImportFolder` | string | filesystem path | Where imports are saved. Omitted when it's the default, `Music/INTERSECT Downloads` (created on the first import). |
@@ -107,7 +107,7 @@ urlImportSampleRate: 0
 | Old key | Behaviour |
 | --- | --- |
 | `sampleBrowserVisible` | Whether the old side-panel browser was open. Ignored: the file browser always starts closed. |
-| `stemModelPath` | Single-file path (pre-folder builds). If present and valid, INTERSECT migrates it by treating the file's parent directory as the new `stemModelFolder` and rewriting the file on next save. |
+| `stemModelPath` | Single-file path (pre-folder builds). If present and valid, Intersect migrates it by treating the file's parent directory as the new `stemModelFolder` and rewriting the file on next save. |
 
 Old keys you no longer need can be left in the file safely — unknown keys are ignored.
 
@@ -115,15 +115,15 @@ Old keys you no longer need can be left in the file safely — unknown keys are 
 
 ### Reset to defaults
 
-Quit your DAW (or the standalone), delete `settings.yaml`, then start INTERSECT again. The file is recreated the next time you change a setting.
+Quit your DAW (or the standalone), delete `settings.yaml`, then start Intersect again. The file is recreated the next time you change a setting.
 
 ### Move your setup to a new machine
 
-Copy the entire INTERSECT settings folder (the parent of `settings.yaml`) to the same path on the new machine. You'll get your themes, scale, NRPN config, bookmarks, downloaded models, and downloaded ONNX Runtime bundle in one move.
+Copy the entire Intersect settings folder (the parent of `settings.yaml`) to the same path on the new machine. You'll get your themes, scale, NRPN config, bookmarks, downloaded models, and downloaded ONNX Runtime bundle in one move.
 
 ### Share a theme without copying settings
 
-Only copy the file from inside `themes/`. The `theme:` line in someone else's `settings.yaml` is irrelevant to you — INTERSECT looks up the file by name.
+Only copy the file from inside `themes/`. The `theme:` line in someone else's `settings.yaml` is irrelevant to you — Intersect looks up the file by name.
 
 ## Related
 

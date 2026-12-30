@@ -1,12 +1,12 @@
 ---
 title: NRPN MIDI routing
 nav_order: 8
-description: "Configure a hardware MIDI controller to edit slice boundaries and zoom in INTERSECT via NRPN."
+description: "Configure a hardware MIDI controller to edit slice boundaries and zoom in Intersect via NRPN."
 ---
 
 # MIDI controller routing (NRPN)
 
-INTERSECT supports NRPN-based slice editing from a hardware or software MIDI controller. Enable it on the **MIDI** page of the **SET** view in the header bar, which also has the channel and consume options.
+Intersect supports NRPN-based slice editing from a hardware or software MIDI controller. Enable it on the **MIDI** page of the **SET** view in the header bar, which also has the channel and consume options.
 
 ## Controller requirements
 
@@ -24,7 +24,7 @@ Controllers that send only absolute values (CC 6 Data Entry) **will not work**, 
 1. Turn on **NRPN editing** in **SET → MIDI**, and set the channel (`OMNI` = all channels).
 2. Optionally turn on **Consume NRPN CCs** so the NRPN edit CCs don't pass through to downstream instruments.
 3. Turn on `FM` (Follow MIDI) so playing a slice's MIDI note auto-selects it.
-4. Play the slice you want to edit. INTERSECT selects it; the start/end knobs now target this slice.
+4. Play the slice you want to edit. Intersect selects it; the start/end knobs now target this slice.
 5. Turn the start/end encoders to nudge slice boundaries. Each step moves `viewWidth / 16383` samples — **zoom in for finer control**.
 6. The edit commits automatically about 300 ms after the encoder stops moving — the same feel as releasing a parameter slider, so undo captures the whole gesture as one step.
 
@@ -66,14 +66,14 @@ Settings are saved to `settings.yaml` alongside theme and UI scale — see the [
 
 ## DAW-specific notes
 
-**Ableton Live:** NRPN control does not work in Ableton Live. Ableton intercepts the CC 96/97 data-increment bytes before they reach the plugin, so the plugin only ever sees the address bytes (CC 98/99) and can never fire an event. This is a host-side routing limitation; nothing in INTERSECT can route around it. If you need controller-driven slice editing inside Ableton, route MIDI through a wrapper like Max for Live that can translate NRPN to plain CCs before the plugin sees it — but INTERSECT itself doesn't accept absolute CC editing.
+**Ableton Live:** NRPN control does not work in Ableton Live. Ableton intercepts the CC 96/97 data-increment bytes before they reach the plugin, so the plugin only ever sees the address bytes (CC 98/99) and can never fire an event. This is a host-side routing limitation; nothing in Intersect can route around it. If you need controller-driven slice editing inside Ableton, route MIDI through a wrapper like Max for Live that can translate NRPN to plain CCs before the plugin sees it — but Intersect itself doesn't accept absolute CC editing.
 
 **REAPER / Bitwig:** Route a MIDI track to the plugin instance as normal. No additional configuration is needed; all CC messages are forwarded to the plugin.
 
 ## If nothing happens, check…
 
 - **NRPN editing is on** in **SET → MIDI**.
-- **The MIDI channel matches.** If you set a specific channel in INTERSECT and the controller sends on a different one, edits are ignored. Try `0` (omni) while debugging.
+- **The MIDI channel matches.** If you set a specific channel in Intersect and the controller sends on a different one, edits are ignored. Try `0` (omni) while debugging.
 - **`FM` is on** — without it, the boundary edits target whichever slice is selected, which may not be the one you expect.
 - **A slice is selected** — zoom works without a slice, but slice start/end don't.
 - **Your controller is actually sending CC 96/97.** Use a MIDI monitor (REAPER's MIDI Inspector, MIDI-OX, etc.) to confirm. If you see CC 6 instead, the controller is in absolute mode — switch to relative/NRPN mode.

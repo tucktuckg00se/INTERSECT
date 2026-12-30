@@ -1,12 +1,12 @@
 ---
 title: Presets
 nav_order: 6.5
-description: "Save and load whole INTERSECT kits as .intersectpreset files from the built-in browser, with optional embedded samples for sharing."
+description: "Save and load whole Intersect kits as .intersectpreset files from the built-in browser, with optional embedded samples for sharing."
 ---
 
 # Presets
 
-An INTERSECT preset is a complete kit saved as a single `.intersectpreset` file. It holds the loaded samples, every slice, and all parameters, which is everything your DAW project would restore. Presets are separate from your DAW's own plugin presets: you save, browse and load them inside INTERSECT, so they work the same in every host and in the standalone app.
+An Intersect preset is a complete kit saved as a single `.intersectpreset` file. It holds the loaded samples, every slice, and all parameters, which is everything your DAW project would restore. Presets are separate from your DAW's own plugin presets: you save, browse and load them inside Intersect, so they work the same in every host and in the standalone app.
 
 A preset does **not** change your personal preferences. UI scale, theme, NRPN settings and the stem-separation device stay as they are when you load someone else's preset.
 
@@ -20,7 +20,7 @@ A preset does **not** change your personal preferences. UI scale, theme, NRPN se
 
 The folder sits next to `themes/` and is created the first time you open it or save into it. To install a preset someone sent you, drop the file into this folder (or any folder you browse to). `OPEN` next to **Default folder** in **SET → Presets** opens it in your file manager, which is handy because it's a hidden folder on macOS and Linux.
 
-You can also add a **custom presets folder**, for example one inside a synced drive, from **SET → Presets** (`CHOOSE...` next to **Custom folder**). It works alongside the default folder: both appear in the browser. `CLEAR` removes it from INTERSECT without touching the files, and `OPEN` shows it in your file manager.
+You can also add a **custom presets folder**, for example one inside a synced drive, from **SET → Presets** (`CHOOSE...` next to **Custom folder**). It works alongside the default folder: both appear in the browser. `CLEAR` removes it from Intersect without touching the files, and `OPEN` shows it in your file manager.
 
 ![The file browser on the Presets folder: a preset named Song kit with 5 samples, and its sample list in the preview column with LOAD PRESET]({{ site.baseurl }}/assets/images/presets-browser.png)
 *A saved kit in the browser's PRESETS folder, with the samples it uses.*
@@ -63,7 +63,7 @@ You can't load a preset while stem separation is running. Finish or cancel it fi
 
 ## How samples are found
 
-When you load a preset, INTERSECT looks for each sample in this order:
+When you load a preset, Intersect looks for each sample in this order:
 
 1. The original location it was saved from.
 2. The same place relative to the preset file. A preset kept next to its samples folder still works after you move both together.
@@ -72,7 +72,7 @@ When you load a preset, INTERSECT looks for each sample in this order:
 
 For presets that embed samples, a file found in steps 1–3 is only used if its size matches the embedded copy. Otherwise the embedded copy wins, so you always hear the kit as it was saved.
 
-If a sample can't be found anywhere, the header warns you and the usual **MISSING SAMPLE, RELINK REQUIRED** flow lets you point INTERSECT at it.
+If a sample can't be found anywhere, the header warns you and the usual **MISSING SAMPLE, RELINK REQUIRED** flow lets you point Intersect at it.
 
 ### The embedded-sample cache
 
@@ -82,8 +82,8 @@ Your DAW project then refers to these cached files. If you delete the cache, pro
 
 ## Compatibility
 
-- Presets from an older INTERSECT version load in newer versions.
-- A preset saved by a newer version than yours shows a "needs a newer version of INTERSECT" message instead of loading.
+- Presets from an older Intersect version load in newer versions.
+- A preset saved by a newer version than yours shows a "needs a newer version of Intersect" message instead of loading.
 - A damaged or unrelated file shows an error and leaves your current kit untouched.
 - Presets can embed at most 2 GB of audio.
 

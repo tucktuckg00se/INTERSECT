@@ -1,0 +1,92 @@
+// Flat like the plugin: thin lines instead of shadows and gradients. Colours are in color_schemes/intersect-dark.scss.
+
+.btn,
+.btn-primary {
+  background-image: none;
+  border: 1px solid $border-color;
+  box-shadow: none;
+
+  &:hover,
+  &:active {
+    background-image: none;
+    box-shadow: none;
+  }
+
+  &:focus,
+  &:focus:hover {
+    box-shadow: 0 0 0 2px $link-color;
+  }
+}
+
+.btn {
+  color: $body-heading-color;
+  background-color: $base-button-color;
+
+  &:hover,
+  &:active {
+    color: $body-heading-color;
+    background-color: #535353; // surface5
+  }
+}
+
+.btn-primary {
+  color: $body-background-color;
+  background-color: $btn-primary-color;
+  border-color: $btn-primary-color;
+
+  &:hover,
+  &:active {
+    color: $body-background-color;
+    background-color: $body-text-color;
+    border-color: $body-text-color;
+  }
+}
+
+.table-wrapper,
+.search-input-wrap,
+.search-results {
+  box-shadow: none;
+}
+
+// The lines of a table join up.
+table {
+  border-spacing: 0;
+}
+
+div.highlighter-rouge div.highlight {
+  border-color: $border-color;
+}
+
+// Menus: text that lights up under the mouse, and the accent only for the page you're on.
+.nav-list .nav-list-item .nav-list-link,
+.aux-nav .site-button {
+  color: $body-text-color;
+
+  &:hover {
+    color: $body-heading-color;
+    background-image: none;
+  }
+
+  &.active {
+    color: $link-color;
+    background-image: none;
+  }
+}
+
+.site-title:hover,
+.site-button:hover {
+  background-image: none;
+}
+
+// The logo in the header, 25 px from its top to its feet so they end on a whole pixel. The rest is the letters' overshoot.
+.site-logo {
+  height: 26px;
+  background-position: left top;
+  background-size: auto 25.42px;
+}
+
+// Screenshots are as black as the page, so they get an outline.
+.main-content img {
+  box-sizing: border-box;
+  border: 1px solid $border-color;
+}

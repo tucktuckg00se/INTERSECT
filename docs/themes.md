@@ -1,12 +1,12 @@
 ---
 title: Themes
 nav_order: 11
-description: "Author custom .intersectstyle theme files for INTERSECT — full reference of every colour key, bundled themes, and the file format."
+description: "Author custom .intersectstyle theme files for Intersect — full reference of every colour key, bundled themes, and the file format."
 ---
 
 # Themes
 
-INTERSECT loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy. A `dark.intersectstyle` that is already there is never replaced.
+Intersect loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy. A `dark.intersectstyle` that is already there is never replaced.
 
 ## Where themes live
 
@@ -16,7 +16,7 @@ INTERSECT loads custom `.intersectstyle` theme files from a per-user themes fold
 | macOS | `~/Library/INTERSECT/themes/` |
 | Linux | `~/.config/INTERSECT/themes/` |
 
-INTERSECT creates this folder automatically on first launch. Themes you save here appear under **Theme** on the **General** page of **SET** in the header bar.
+Intersect creates this folder automatically on first launch. Themes you save here appear under **Theme** on the **General** page of **SET** in the header bar.
 
 ## Quick start
 
@@ -44,7 +44,7 @@ Rules:
 - Empty lines are ignored.
 - Values may optionally be quoted; quotes are stripped.
 
-If a key is missing, INTERSECT uses the value from `dark-classic`. You only need to define the keys you want to override — but the bundled themes always include every key so you can see the full picture.
+If a key is missing, Intersect uses the value from `dark-classic`. You only need to define the keys you want to override — but the bundled themes always include every key so you can see the full picture.
 
 ## Colour key reference
 
@@ -101,7 +101,7 @@ Each signal-chain module gets its own header tint. `color5` doubles as the unifi
 A fully-commented starting file:
 
 ```text
-# INTERSECT Custom Theme — minimal template
+# Intersect Custom Theme — minimal template
 #
 # Themes folder:
 #   Windows:  %APPDATA%\INTERSECT\themes\
@@ -157,12 +157,12 @@ slice16: 808080
 
 ## Bundled themes
 
-There are twelve themes in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes), each with a screenshot and a download link. `dark` and `light` come with INTERSECT. Copy any of them as a starting point.
+There are twelve themes in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes), each with a screenshot and a download link. `dark` and `light` come with Intersect. Copy any of them as a starting point.
 
-If you used INTERSECT v0.21 or older, your `dark` is still the one you know, which is now called `dark-classic`. To switch to the new one, delete `dark.intersectstyle` from your themes folder and restart INTERSECT, which then writes the new file.
+If you used Intersect v0.21 or older, your `dark` is still the one you know, which is now called `dark-classic`. To switch to the new one, delete `dark.intersectstyle` from your themes folder and restart Intersect, which then writes the new file.
 
 ![The same kit shown in four bundled themes: dark, light, rose-pine and studio98]({{ site.baseurl }}/assets/images/themes-bundled.png)
-*Four of the bundled themes; the screenshots elsewhere in these docs use oc.intersectstyle.*
+*Four of the twelve themes. The screenshots elsewhere in these docs use the new `dark`.*
 
 | File | Style |
 | --- | --- |
@@ -181,7 +181,7 @@ If you used INTERSECT v0.21 or older, your `dark` is still the one you know, whi
 
 ## Legacy keys
 
-Earlier versions of INTERSECT used a longer list of purpose-named keys (`background:`, `foreground:`, `lockActive:`, `module_name_filter:`, etc.). Those keys still load — themes written for older builds continue to work — but new themes should use the modern keys above.
+Earlier versions of Intersect used a longer list of purpose-named keys (`background:`, `foreground:`, `lockActive:`, `module_name_filter:`, etc.). Those keys still load — themes written for older builds continue to work — but new themes should use the modern keys above.
 
 If both the modern and legacy form appear in the same file, the modern key wins.
 
