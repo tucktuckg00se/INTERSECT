@@ -1717,24 +1717,17 @@ void SignalChainBar::paint (juce::Graphics& g)
                                getTheme().text0);
     }
 
-    // Draw expand toggle chevron
+    // Draw expand toggle arrow: as big, as bright and as far from the window's edge as the X in the sample lane
     {
-        auto tb = expandToggleBounds.reduced (4, 6);
-        g.setColour (getTheme().text0.withAlpha (0.7f));
-        juce::Path chevron;
-        if (expanded)
-        {
-            chevron.addTriangle ((float) tb.getX(), (float) tb.getBottom(),
-                                 (float) tb.getRight(), (float) tb.getBottom(),
-                                 (float) tb.getCentreX(), (float) tb.getY());
-        }
-        else
-        {
-            chevron.addTriangle ((float) tb.getX(), (float) tb.getY(),
-                                 (float) tb.getRight(), (float) tb.getY(),
-                                 (float) tb.getCentreX(), (float) tb.getBottom());
-        }
-        g.fillPath (chevron);
+        constexpr float kArrowWidth = 7.0f, kArrowHeight = 5.0f, kCentreFromEdge = 13.5f;
+        const float centreX = (float) expandToggleBounds.getRight() - kCentreFromEdge;
+        const float top = (float) expandToggleBounds.getCentreY() - 2.0f;   // whole pixels keep the flat side sharp
+        const float flat = expanded ? top + kArrowHeight : top;
+        const float tip = expanded ? top : top + kArrowHeight;
+        juce::Path arrow;
+        arrow.addTriangle (centreX - kArrowWidth * 0.5f, flat, centreX + kArrowWidth * 0.5f, flat, centreX, tip);
+        g.setColour (getTheme().text2.interpolatedWith (getTheme().text0, 0.5f));
+        g.fillPath (arrow);
     }
 
     auto drawModuleStrip = [&] (const std::array<ModuleLayout, 4>& stripModules,

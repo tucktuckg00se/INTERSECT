@@ -331,13 +331,6 @@ void GroupLaneControls::refresh (const TimelineMap& map, const TimelineMap::View
     }
 }
 
-bool GroupLaneControls::covers (juce::Rectangle<int> area) const
-{
-    const auto isCovered = [area] (const juce::Rectangle<int>& control) { return control.intersects (area); };
-    return std::any_of (headers.begin(), headers.end(), [&] (const Header& h) { return isCovered (h.box); })
-        || std::any_of (sliceMutes.begin(), sliceMutes.end(), [&] (const SliceMute& m) { return isCovered (m.area); });
-}
-
 bool GroupLaneControls::hitTest (int x, int y)
 {
     const juce::Point<int> p { x, y };

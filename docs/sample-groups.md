@@ -62,7 +62,7 @@ A slice follows the group mix until you give it its own choice of samples. Use e
 - the **`M`s inside the selected slice**, at the top-left of each lane. They appear when the slice is wide enough and the lanes tall enough; zoom in if you don't see them.
 - **`MEMBERS`** on the `SLICE` tab's bottom row. It shows the numbers of the samples the slice plays, then `group mix` or `own`, and works for any slice and any number of samples.
 
-A slice with its own members plays only those, at the group's levels. Its `M`s light up, the lanes it doesn't play are hatched, its block in the slice lane gets an orange corner, and `MEMBERS` turns orange.
+A slice with its own members plays only those, at the group's levels. Its `M`s light up, the lanes it doesn't play are hatched, its block in the slice lane gets a marked corner, and `MEMBERS` lights up.
 
 ![Slice 11 playing only bass and vocals: the drums and other lanes are hatched inside the slice, its M buttons are lit, the slice block has an orange corner and MEMBERS reads "own"]({{ site.baseurl }}/assets/images/groups-own-members.png)
 *Slice 11 with its own members: drums and other muted in this slice only.*

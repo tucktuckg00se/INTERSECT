@@ -19,6 +19,10 @@ Being worked on for upcoming releases; not in a release yet.
 - **STEMS** lists a model's stems in an even grid with tick boxes, so long lists are easier to scan.
 - The icons in the sample lane are redrawn as solid shapes and react when you hover. A short line sets the exports, **STEMS** or **MIX**, and remove apart. With many samples loaded you see more of each name.
 - In **FILES**, **PLAY**, **AUTO** and **VOL** sit right under the preview's waveform.
+- The selected slice is easier to see: its block in the slice lane, its edges and its handles are in solid colour. The "Slice" label over the waveform is gone, since the slice lane shows the number.
+- The sample lane has the same background as the other bars instead of a colour for each sample. A line down through the waveform shows where one sample ends and the next begins.
+- **MEMBERS** on a slice with its own choice of samples, the marked corner in the slice lane and the lit **M** buttons follow the theme's accent colour. They used to be orange and yellow in every theme.
+- The top bar shows INTERSECT's new logo instead of its name. Messages still appear in the same place.
 - The **AUTO** and **RESEQ** strips open right above the action row, with the time ruler on top. The waveform gets a little shorter instead of being covered, and opening one strip closes the other.
 - When grouping samples, **GROUP** and **ADD** are greyed out until you tick a sample.
 - The support button in **SET > General** opens INTERSECT's [Gumroad page](https://tuckyes.gumroad.com/l/INTERSECT) instead of Buy Me a Coffee.

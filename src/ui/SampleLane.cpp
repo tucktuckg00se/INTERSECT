@@ -1,4 +1,5 @@
 #include "SampleLane.h"
+#include "SampleEdges.h"
 #include "IntersectLookAndFeel.h"
 #include "Callout.h"
 #include "ChipIcons.h"
@@ -38,7 +39,9 @@ SampleLane::SampleLane (IntersectProcessor& p) : processor (p) {}
 
 juce::Colour SampleLane::blockColour (const VisibleSample& sample)
 {
-    return getTheme().surface0.overlaidWith (sample.colour.darker (sample.selected ? 0.78f : 0.82f).withAlpha (0.92f));
+    // The same as the other bars; the selected sample's block is lighter.
+    const auto& theme = getTheme();
+    return sample.selected ? theme.surface2.interpolatedWith (theme.surface4, 0.6f) : theme.surface2;
 }
 
 juce::Colour SampleLane::textColour (const VisibleSample& sample)
@@ -94,9 +97,7 @@ std::vector<SampleLane::VisibleSample> SampleLane::buildVisibleSamples() const
         visible.selected = sample.sampleId == selectedId;
         visible.isGroup = group != nullptr;
         visible.missing = sample.isPlaceholder() && group == nullptr;
-        visible.colour = visible.missing ? getTheme().color5
-                       : visible.isGroup ? getTheme().color1.brighter (0.3f)
-                                         : getTheme().slicePalette[(15 - (i % 16) + 16) % 16];
+        visible.colour = visible.missing ? getTheme().color5 : getTheme().text0;
         visible.label = visible.missing ? "! " + sample.fileName.toString()
                       : visible.isGroup ? GroupUi::groupName (ui, *group)
                                         : sample.fileName.toString();
@@ -240,7 +241,7 @@ void SampleLane::paint (juce::Graphics& g)
                 buttonsLeft = juce::jmin (buttonsLeft, chip->getX());
         const int maxLabelRight = juce::jmin (buttonsLeft - 2, getWidth());
         const int availableLabelW = juce::jmax (1, maxLabelRight - labelX - 2);
-        // The selected sample's name is plain; the others keep some of their own colour.
+        // The selected sample's name is plain; the others are quieter.
         const auto labelColour = sample.selected ? textColour (sample).withAlpha (0.9f) : tintedColour (sample);
         if (availableLabelW >= 8 && sample.isGroup)
         {
@@ -260,7 +261,7 @@ void SampleLane::paint (juce::Graphics& g)
         }
     }
 
-    // The chips: icons in the sample's own colour, straight on its block. The one under the mouse lights up.
+    // The chips: icons straight on the sample's block. The one under the mouse lights up.
     for (const auto& sample : visible)
     {
         const auto drawChip = [&] (const juce::Rectangle<int>& bounds, ChipIcons::Icon icon)
@@ -332,6 +333,15 @@ void SampleLane::paint (juce::Graphics& g)
         }
     }
 
+    g.setColour (getTheme().surface3.withAlpha (0.8f));
+    g.drawHorizontalLine (h - 1, 0.0f, (float) getWidth());
+
+    if (const auto snap = processor.sampleData.getSnapshot(); snap != nullptr && ! visible.empty())
+    {
+        const TimelineMap map (ui, snap->buffer.getNumSamples());
+        SampleEdges::paint (g, *this, map, map.viewFor (processor, getWidth()), h - 1);
+    }
+
     if (dragging && dragTargetIndex >= 0)
     {
         int insertX = getWidth() - 1;
@@ -340,9 +350,6 @@ void SampleLane::paint (juce::Graphics& g)
         g.setColour (getTheme().accent.withAlpha (0.95f));
         g.fillRect (insertX - 1, 1, 3, juce::jmax (1, h - 2));
     }
-
-    g.setColour (getTheme().surface3.withAlpha (0.8f));
-    g.drawHorizontalLine (h - 1, 0.0f, (float) getWidth());
 }
 
 void SampleLane::mouseDown (const juce::MouseEvent& e)

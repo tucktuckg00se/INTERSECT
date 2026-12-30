@@ -1,4 +1,5 @@
 #include "WaveformView.h"
+#include "SampleEdges.h"
 #include "UIHelpers.h"
 #include "IntersectLookAndFeel.h"
 #include "LinuxDesktopSupport.h"
@@ -277,11 +278,13 @@ void WaveformView::paint (juce::Graphics& g)
                                    cachedPaintViewState.map, cachedPaintViewState.view);
         paintPlaceholders (g, sampleSnap);
         if (cachedPaintViewState.valid)
+            SampleEdges::paint (g, *this, cachedPaintViewState.map, cachedPaintViewState.view);
+        if (cachedPaintViewState.valid)
             groupControls.refresh (cachedPaintViewState.map, cachedPaintViewState.view);
-        drawSlices (g);
         if (cachedPaintViewState.valid)
             groupLanes.paintOverlays (g, getLocalBounds(), processor.getUiSliceSnapshot(),
                                       cachedPaintViewState.map, cachedPaintViewState.view);
+        drawSlices (g);   // after the overlays: muted lanes mustn't dim the selected slice's handles
         drawFadeRegions (g);
         paintDrawSlicePreview (g);
         paintLazyChopOverlay (g);
@@ -554,7 +557,8 @@ void WaveformView::drawSlices (juce::Graphics& g)
             g.setColour (s.colour.withAlpha (0.05f));
             g.fillRect (x1, 0, sw, getHeight());
 
-            g.setColour (s.colour.withAlpha (0.42f));
+            // Solid, so they stay easy to see on bright waveforms.
+            g.setColour (s.colour);
             g.drawVerticalLine (x1, 0.0f, (float) getHeight());
             g.drawVerticalLine (x2 - 1, 0.0f, (float) getHeight());
 
@@ -586,18 +590,11 @@ void WaveformView::drawSlices (juce::Graphics& g)
                         || (dragMode == DragLoopLeft && dragSliceIdx == i);
                     const bool loopRightHighlighted = (hoveredHandle == HoveredHandle::LoopRight)
                         || (dragMode == DragLoopRight && dragSliceIdx == i);
+                    g.setColour (s.colour);
                     g.fillRoundedRectangle (makeLoopHandleBounds (loopX1, true, loopLeftHighlighted), 2.0f);
                     g.fillRoundedRectangle (makeLoopHandleBounds (loopX2, false, loopRightHighlighted), 2.0f);
                 }
             }
-
-            g.setColour (s.colour.withAlpha (0.92f));
-            g.setFont (IntersectLookAndFeel::makeFont (9.0f, true));
-            const auto label = "Slice " + juce::String (i + 1);
-            const juce::Rectangle<int> labelRow (x1, 7, sw, 12);
-            const int labelW = juce::roundToInt (juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), label)) + 6;
-            if (! groupControls.covers (labelRow.withSizeKeepingCentre (juce::jmin (sw, labelW), 12)))
-                g.drawText (label, labelRow, juce::Justification::centredTop);
         }
         else
         {

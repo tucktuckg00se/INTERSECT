@@ -24,7 +24,7 @@ enum class Tone
     normal,
     primary,       // the main action: accent text
     destructive,   // warning text
-    mute,          // an M: lit yellow while on
+    mute,          // an M: lit in the accent colour while on
 };
 
 enum class Frame { none, box };
@@ -37,10 +37,22 @@ struct State
     bool enabled = true;
 };
 
+/** The accent, lighter: for small marks on the dark blocks and tints. */
+inline juce::Colour lightAccent()
+{
+    return getTheme().accent.brighter (0.8f);
+}
+
+/** Behind a lit M. */
+inline juce::Colour muteBackground()
+{
+    return getTheme().surface0.interpolatedWith (getTheme().accent, 0.42f);
+}
+
 inline juce::Colour backgroundColour (const State& state)
 {
     if (state.on)
-        return state.tone == Tone::mute ? juce::Colour (0xff6b5a1e) : getTheme().surface4;
+        return state.tone == Tone::mute ? muteBackground() : getTheme().surface4;
     return state.hovered ? getTheme().surface5 : juce::Colours::transparentBlack;
 }
 
@@ -91,7 +103,7 @@ inline juce::Colour textColour (const State& state)
     if (! state.enabled)
         return theme.text0.withMultipliedAlpha (0.45f);
     if (state.on)
-        return state.tone == Tone::mute ? juce::Colour (0xfff5d77a) : theme.accent;
+        return state.tone == Tone::mute ? readableOn (muteBackground(), lightAccent()) : theme.accent;
     const auto colour = state.tone == Tone::primary       ? theme.accent
                         : state.tone == Tone::destructive ? destructiveColour()
                         : state.hovered                   ? theme.text2

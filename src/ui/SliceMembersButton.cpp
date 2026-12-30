@@ -11,7 +11,6 @@ constexpr int kLabelW = 44;
 constexpr int kBadge = 11;
 constexpr int kMaxBadges = 7;
 constexpr int kSuffixW = 50;
-const juce::Colour kOwnColour { 0xfff0a030 };
 }
 
 SliceMembersButton::SliceMembersButton (IntersectProcessor& p) : processor (p)
@@ -59,21 +58,22 @@ void SliceMembersButton::paint (juce::Graphics& g)
     // A flat cell with a line on each side, tinted while the slice has its own members.
     const bool hovered = isMouseOver();
     const auto textColour = [hovered] (juce::Colour colour) { return hovered ? FlatCell::hoverTextColour (colour) : colour; };
+    const auto ownColour = getTheme().accent;
     auto area = getLocalBounds();
     if (own && ! hovered)
-        g.fillAll (kOwnColour.withAlpha (0.18f));
+        g.fillAll (ownColour.withAlpha (0.18f));
     FlatCell::paintBackground (g, area, { false, hovered });
     FlatCell::paintDivider (g, 0, 0, getHeight());
     FlatCell::paintDivider (g, getWidth() - FlatCell::kDivider, 0, getHeight());
 
     area.reduce (kPadX, 0);
-    g.setColour (textColour (own ? kOwnColour : getTheme().text0));
+    g.setColour (textColour (own ? ownColour : getTheme().text0));
     g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
     g.drawText ("MEMBERS", area.removeFromLeft (kLabelW), juce::Justification::centredLeft, false);
 
     for (const auto& badge : badges)
         GroupUi::paintBadge (g, area.removeFromLeft (kBadge + 2).withSizeKeepingCentre (kBadge, kBadge).toFloat(), badge.first);
-    g.setColour (textColour (own ? kOwnColour : getTheme().text1));
+    g.setColour (textColour (own ? ownColour : getTheme().text1));
     g.setFont (IntersectLookAndFeel::makeFont (7.8f, true));
     if (hiddenCount > 0)
         g.drawText ("+" + juce::String (hiddenCount), area.removeFromLeft (18), juce::Justification::centredLeft, false);

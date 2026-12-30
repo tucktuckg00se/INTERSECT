@@ -107,7 +107,7 @@ A group holds up to 16 samples, so `START` stays greyed while more than 16 stems
 
 ### A group slice plays only some of its stems
 Check, in this order:
-- `MEMBERS` on the `SLICE` tab's bottom row. If it reads `own` (orange), the slice has its own choice of stems; tick `Group mix` in its list to go back to the group's mix.
+- `MEMBERS` on the `SLICE` tab's bottom row. If it reads `own`, the slice has its own choice of stems; tick `Group mix` in its list to go back to the group's mix.
 - The lane headers' `M` buttons, which mute a stem in every slice that follows the group mix.
 - The levels in `MIX`: the bottom of a level slider is off (`-∞ dB`).
 - A stem whose file is missing plays silence; the header asks you to relink it.

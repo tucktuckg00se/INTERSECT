@@ -95,7 +95,7 @@ private:
         the lines, then drops SLICES, then AUDIO, then MIDI. */
     static void layoutChips (VisibleSample& sample, int laneHeight, int nameWidth);
     static juce::Colour blockColour (const VisibleSample& sample);
-    /** Text on a block: plain, and with some of the sample's own colour. */
+    /** Text on a block: plain, and quieter (grey, or the warning colour while the sample is missing). */
     static juce::Colour textColour (const VisibleSample& sample);
     static juce::Colour tintedColour (const VisibleSample& sample);
     int hitTestSample (juce::Point<int> pos) const;

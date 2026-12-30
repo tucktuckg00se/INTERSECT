@@ -1,4 +1,6 @@
 #include "SliceLane.h"
+#include "SampleEdges.h"
+#include "FlatCell.h"
 #include "TimelineMap.h"
 #include "IntersectLookAndFeel.h"
 #include "WaveformView.h"
@@ -71,10 +73,18 @@ void SliceLane::paint (juce::Graphics& g)
             visibleSlices[(size_t) visibleCount++] = { i, x1, x2, (i == sel), s.colour, ownMembers };
     }
 
-    // Pass 1: Draw non-selected first, selected last (z-order) without sorting.
+    // Pass 1: Draw non-selected first, selected last (z-order) without sorting. The selected slice has its full
+    // colour, like its handles on the waveform. It covers the line along the bottom, so they join up.
+    const auto barColour = [] (const SliceInfo& si) { return si.selected ? si.col : si.col.darker (0.82f).withAlpha (0.92f); };
+    const SliceInfo* selectedSlice = nullptr;
     for (int pass = 0; pass < 2; ++pass)
     {
         const bool drawSelected = (pass == 1);
+        if (drawSelected)
+        {
+            g.setColour (getTheme().surface3.withAlpha (0.8f));
+            g.drawHorizontalLine (h - 1, 0.0f, (float) w);
+        }
         for (int i = 0; i < visibleCount; ++i)
         {
             const auto& si = visibleSlices[(size_t) i];
@@ -82,16 +92,18 @@ void SliceLane::paint (juce::Graphics& g)
                 continue;
 
             int sw = si.x2 - si.x1;
-            g.setColour ((si.selected ? si.col.darker (0.78f) : si.col.darker (0.82f)).withAlpha (0.92f));
+            if (si.selected)
+                selectedSlice = &si;
+            g.setColour (barColour (si));
             g.fillRect (si.x1, 0, sw, h);
 
-            // A group slice with its own members: an orange corner (member dots wouldn't fit at 16).
+            // A group slice with its own members: a corner in the light accent colour (member dots wouldn't fit at 16).
             if (si.ownMembers && sw >= 6)
             {
                 juce::Path corner;
                 const float r = (float) si.x2, t = 0.0f, size = juce::jmin (7.0f, (float) sw - 1.0f);
                 corner.addTriangle (r - size, t, r, t, r, t + size);
-                g.setColour (juce::Colour (0xfff0a030));
+                g.setColour (FlatCell::readableOn (barColour (si), FlatCell::lightAccent()));
                 g.fillPath (corner);
             }
         }
@@ -132,7 +144,11 @@ void SliceLane::paint (juce::Graphics& g)
             }
             if (labelX + labelW <= si.x2 && labelX + labelW < w)
             {
-                g.setColour (si.selected ? getTheme().text2.withAlpha (0.9f) : si.col.withAlpha (0.7f));
+                // On the selected slice's bright bar: the theme's darkest or lightest, whichever reads best. An
+                // overlapping slice's number can sit there too.
+                const bool onSelected = selectedSlice != nullptr && labelX < selectedSlice->x2 && labelX + labelW > selectedSlice->x1;
+                g.setColour (! onSelected ? si.col.withAlpha (0.7f)
+                                          : FlatCell::readableOn (selectedSlice->col, selectedSlice->col).withAlpha (si.selected ? 1.0f : 0.6f));
                 g.drawText (label, labelX, 0, labelW, h, juce::Justification::centredLeft);
                 if (labelEndCount < SliceManager::kMaxSlices)
                     labelEnds[(size_t) labelEndCount++] = labelX + labelW;
@@ -140,8 +156,7 @@ void SliceLane::paint (juce::Graphics& g)
         }
     }
 
-    g.setColour (getTheme().surface3.withAlpha (0.8f));
-    g.drawHorizontalLine (h - 1, 0.0f, (float) w);
+    SampleEdges::paint (g, *this, map, view);
 }
 
 std::vector<int> SliceLane::slicesAt (int x) const

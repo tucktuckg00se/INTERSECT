@@ -7,6 +7,7 @@
 namespace
 {
 constexpr float kButtonFontHeight = 8.5f;   // quieter than the action row: these are used less
+constexpr float kLogoHeight = 13.0f;
 
 juce::String firstMissingSampleName (const IntersectProcessor::UiSliceSnapshot& ui)
 {
@@ -21,6 +22,22 @@ float measureTextWidth (const juce::Font& font, const juce::String& text)
     juce::GlyphArrangement glyphs;
     glyphs.addLineOfText (font, text, 0.0f, 0.0f);
     return glyphs.getBoundingBox (0, -1, true).getWidth();
+}
+
+/** The Intersect symbol in the middle of `area`. It has the colour of the waveform. */
+void paintLogo (juce::Graphics& g, juce::Rectangle<int> area)
+{
+    // From the brand's intersect-b-symbol.svg.
+    static const auto symbol = juce::Drawable::parseSVGPath (
+        "M16 216.446V121.27A81.717 81.717 0 0 1 179.433 121.27V216.446H131.365V121.27A33.648 33.648 0 0 0 64.069 121.27V216.446Z"
+        "M191.931 216.446V121.27A94.215 94.215 0 0 0 146.152 40.459A81.717 81.717 0 0 1 240 121.27V216.446Z");
+    constexpr float gapLeft = 179.433f, bottom = 216.446f, middle = 128.0f, height = 176.9f;
+    // The gap and the feet sit on whole pixels, so they stay sharp.
+    constexpr float scale = kLogoHeight / height;
+    const float gapX = std::round (area.toFloat().getCentreX() + (gapLeft - middle) * scale);
+    const float bottomY = std::round (area.toFloat().getCentreY() + height * 0.5f * scale);
+    g.setColour (getTheme().waveform);
+    g.fillPath (symbol, juce::AffineTransform::translation (-gapLeft, -bottom).scaled (scale).translated (gapX, bottomY));
 }
 }
 
@@ -144,8 +161,8 @@ void HeaderBar::paint (juce::Graphics& g)
     }
     else
     {
-        fileText = "INTERSECT";
-        g.setColour (getTheme().text2.withAlpha (0.52f));
+        paintLogo (g, getLocalBounds().withTrimmedBottom (FlatCell::kDivider));
+        return;
     }
 
     // Centred on the window; a long message moves aside just enough to use all the room between the buttons.
