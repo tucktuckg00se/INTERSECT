@@ -183,9 +183,6 @@ void SampleLane::paint (juce::Graphics& g)
     const auto& ui = processor.getUiSliceSnapshot();
     const int h = getHeight();
 
-    g.setColour (getTheme().surface3.withAlpha (0.78f));
-    g.drawHorizontalLine (0, 0.0f, (float) getWidth());
-
     for (int pass = 0; pass < 2; ++pass)
     {
         const bool drawSelected = (pass == 1);
