@@ -4,10 +4,7 @@
 # Surface tones are extrapolated (the palette has no near-blacks);
 # every other slot maps to a real Bitwig hue.
 #
-# Copy this file to your INTERSECT themes folder:
-#   Windows:  %APPDATA%\Roaming\INTERSECT\themes\
-#   macOS:    ~/Library/Application Support/INTERSECT/themes/
-#   Linux:    ~/.config/INTERSECT/themes/
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
 name: bitwig-default
 
 # Surfaces — dark grays with a faint Silver-blue cast

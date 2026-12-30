@@ -25,6 +25,46 @@ struct ThemeData
     {
         ThemeData t;
         t.name     = "dark";
+        t.surface0 = juce::Colour (0xFF000000);
+        t.surface1 = juce::Colour (0xFF000000);
+        t.surface2 = juce::Colour (0xFF0c0c0c);
+        t.surface3 = juce::Colour (0xFF303030);
+        t.surface4 = juce::Colour (0xFF303030);
+        t.surface5 = juce::Colour (0xFF535353);
+        t.text0    = juce::Colour (0xFF989898);
+        t.text1    = juce::Colour (0xFFc4c4c4);
+        t.text2    = juce::Colour (0xFFffffff);
+        t.waveform = juce::Colour (0xFFffffff);
+        t.accent   = juce::Colour (0xFF9499fa);
+        t.color1   = juce::Colour (0xFF989898);
+        t.color2   = juce::Colour (0xFF989898);
+        t.color3   = juce::Colour (0xFF989898);
+        t.color4   = juce::Colour (0xFF989898);
+        t.color5   = juce::Colour (0xFFf75d59);
+        t.slicePalette[0]  = juce::Colour (0xFF69c1fc);
+        t.slicePalette[1]  = juce::Colour (0xFF79a0ec);
+        t.slicePalette[2]  = juce::Colour (0xFFb4b0fe);
+        t.slicePalette[3]  = juce::Colour (0xFFb78cda);
+        t.slicePalette[4]  = juce::Colour (0xFFe89ddd);
+        t.slicePalette[5]  = juce::Colour (0xFFdf84a8);
+        t.slicePalette[6]  = juce::Colour (0xFFfe9a9d);
+        t.slicePalette[7]  = juce::Colour (0xFFdf84a8);
+        t.slicePalette[8]  = juce::Colour (0xFFe89ddd);
+        t.slicePalette[9]  = juce::Colour (0xFFb78cda);
+        t.slicePalette[10] = juce::Colour (0xFFb4b0fe);
+        t.slicePalette[11] = juce::Colour (0xFF79a0ec);
+        t.slicePalette[12] = juce::Colour (0xFF6ec4ff);
+        t.slicePalette[13] = juce::Colour (0xFF79a0ec);
+        t.slicePalette[14] = juce::Colour (0xFFc4c4c4);
+        t.slicePalette[15] = juce::Colour (0xFF808080);
+        return t;
+    }
+
+    /** The default dark theme up to v0.21. Theme files that leave out a colour still get it from here, so they look the same as before. */
+    static ThemeData darkClassicTheme()
+    {
+        ThemeData t;
+        t.name     = "dark-classic";
         t.surface0 = juce::Colour (0xFF060608);
         t.surface1 = juce::Colour (0xFF0a0a0e);
         t.surface2 = juce::Colour (0xFF0e0e13);
@@ -107,7 +147,8 @@ struct ThemeData
 
     static ThemeData fromThemeFile (const juce::String& text)
     {
-        ThemeData t = darkTheme(); // defaults
+        ThemeData t = darkClassicTheme(); // for the colours the file leaves out
+        t.name = "dark";
 
         // Track which new-format keys were explicitly set so old-format keys
         // don't override them when both are present.

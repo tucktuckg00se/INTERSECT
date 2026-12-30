@@ -1,9 +1,6 @@
 # INTERSECT Rose Pine Theme
 #
-# Themes folder:
-#   Windows:  %APPDATA%\Roaming\INTERSECT\themes\
-#   macOS:    ~/Library/Application Support/INTERSECT/themes/
-#   Linux:    ~/.config/INTERSECT/themes/
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
 #
 # Colours are 6-digit hex (RRGGBB). Restart the plugin to apply changes.
 

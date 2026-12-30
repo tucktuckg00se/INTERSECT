@@ -1,0 +1,48 @@
+# INTERSECT Cool Theme: like dark, with slices in blue and teal
+#
+# Its black, white and greys are those of Modus Vivendi by Protesilaos Stavrou (GPL-3.0):
+# https://github.com/protesilaos/modus-themes
+#
+# To make your own, copy this file and give it a new name: e.g. mytheme.intersectstyle
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
+#
+# Colours are 6-digit hex (RRGGBB).
+
+name: cool
+
+surface0: 000000    # deepest (waveform pit)
+surface1: 000000    # base background
+surface2: 0c0c0c    # buttons and bars, popups
+surface3: 303030    # lines between buttons
+surface4: 303030    # buttons that are on, outlines
+surface5: 535353    # hover
+
+text0: 989898    # muted / inactive
+text1: c4c4c4    # body / secondary
+text2: ffffff    # primary
+
+waveform: ffffff    # audio waveform rendering
+accent: 4dacf6    # main accent + selection + active tabs
+
+color1: 989898    # time/pitch module
+color2: 989898    # filter module
+color3: 989898    # amp module
+color4: 989898    # playback module
+color5: ef6567    # alert / warning / lock
+
+slice1: 73b6fa
+slice2: 65d2d2
+slice3: 8d92f9
+slice4: a1d4e8
+slice5: 3fb1ea
+slice6: 6cc7d7
+slice7: 6d95ee
+slice8: 73b6fa
+slice9: 65d2d2
+slice10: 8d92f9
+slice11: a1d4e8
+slice12: 3fb1ea
+slice13: 6cc7d7
+slice14: 6d95ee
+slice15: c4c4c4
+slice16: 808080

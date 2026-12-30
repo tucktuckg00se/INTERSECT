@@ -1,50 +1,48 @@
-# INTERSECT Dark Theme
+# INTERSECT Dark Theme: the default, black and white with slices from blue through violet to red
 #
-# Copy this file to your INTERSECT themes folder and give it a new name:
-# e.g. mytheme.intersectstyle
+# Its black, white and greys are those of Modus Vivendi by Protesilaos Stavrou (GPL-3.0):
+# https://github.com/protesilaos/modus-themes
 #
-# Themes folder:
-#   Windows:  %APPDATA%\Roaming\INTERSECT\themes\
-#   macOS:    ~/Library/Application Support/INTERSECT/themes/
-#   Linux:    ~/.config/INTERSECT/themes/
+# To make your own, copy this file and give it a new name: e.g. mytheme.intersectstyle
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
 #
-# Colours are 6-digit hex (RRGGBB). Restart the plugin to apply changes.
+# Colours are 6-digit hex (RRGGBB).
 
 name: dark
 
-surface0: 060608    # deepest (waveform pit)
-surface1: 0a0a0e    # base background
-surface2: 0e0e13    # raised panels
-surface3: 181c24    # borders
-surface4: 23232d    # recessed controls
-surface5: 2a3040    # hover / separator
+surface0: 000000    # deepest (waveform pit)
+surface1: 000000    # base background
+surface2: 0c0c0c    # buttons and bars, popups
+surface3: 303030    # lines between buttons
+surface4: 303030    # buttons that are on, outlines
+surface5: 535353    # hover
 
-text0: 506070       # muted / inactive
-text1: 7888a0       # body / secondary
-text2: ccd0d8       # primary
+text0: 989898    # muted / inactive
+text1: c4c4c4    # body / secondary
+text2: ffffff    # primary
 
-waveform: b2c6d8    # audio waveform rendering
-accent: 3fd8d8      # main accent + selection + active tabs
+waveform: ffffff    # audio waveform rendering
+accent: 9499fa    # main accent + selection + active tabs
 
-color1: 4a7098      # playback module
-color2: 98783a      # filter module
-color3: 4a7858      # amp module
-color4: 685090      # output module
-color5: cc4444      # alert / warning
+color1: 989898    # time/pitch module
+color2: 989898    # filter module
+color3: 989898    # amp module
+color4: 989898    # playback module
+color5: f75d59    # alert / warning / lock
 
-slice1: 4d8c99               # Cold Teal
-slice2: 8c4747               # Muted Red
-slice3: 4d8059               # Dark Green
-slice4: 8c7340               # Rust
-slice5: 664d8c               # Dusk Violet
-slice6: 80804d               # Olive
-slice7: 40808c               # Steel Cyan
-slice8: 804d6b               # Dark Rose
-slice9: 597a47               # Moss
-slice10: 80594d              # Clay
-slice11: 52598c              # Slate Blue
-slice12: 737359              # Concrete
-slice13: 6b4773              # Plum
-slice14: 477a6b              # Patina
-slice15: 7a5973              # Mauve
-slice16: 617a66              # Lichen
+slice1: 69c1fc
+slice2: 79a0ec
+slice3: b4b0fe
+slice4: b78cda
+slice5: e89ddd
+slice6: df84a8
+slice7: fe9a9d
+slice8: df84a8
+slice9: e89ddd
+slice10: b78cda
+slice11: b4b0fe
+slice12: 79a0ec
+slice13: 6ec4ff
+slice14: 79a0ec
+slice15: c4c4c4
+slice16: 808080

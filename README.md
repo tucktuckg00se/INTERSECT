@@ -105,7 +105,7 @@ Docs: [Interface](https://tucktuckg00se.github.io/INTERSECT/interface/) · [Impo
 <summary><strong>Control and looks</strong>: hardware encoders, themes and scaling</summary>
 
 - Edit slice boundaries and zoom from a MIDI controller's endless encoders (NRPN)
-- Eight bundled themes, plus your own theme files
+- [Twelve themes](themes/README.md), plus your own theme files
 - UI scales from 0.5× to 3×
 
 Docs: [NRPN MIDI routing](https://tucktuckg00se.github.io/INTERSECT/nrpn-midi/) · [Themes](https://tucktuckg00se.github.io/INTERSECT/themes/)

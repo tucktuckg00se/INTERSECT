@@ -1,0 +1,48 @@
+# INTERSECT Modus Theme: black and white with soft slice colours
+#
+# Based on Modus Vivendi by Protesilaos Stavrou (GPL-3.0):
+# https://github.com/protesilaos/modus-themes
+#
+# To make your own, copy this file and give it a new name: e.g. mytheme.intersectstyle
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
+#
+# Colours are 6-digit hex (RRGGBB).
+
+name: modus
+
+surface0: 000000    # deepest (waveform pit)
+surface1: 000000    # base background
+surface2: 0c0c0c    # buttons and bars, popups
+surface3: 303030    # lines between buttons
+surface4: 303030    # buttons that are on, outlines
+surface5: 535353    # hover
+
+text0: 989898    # muted / inactive
+text1: c4c4c4    # body / secondary
+text2: ffffff    # primary
+
+waveform: ffffff    # audio waveform rendering
+accent: 2fafff    # main accent + selection + active tabs
+
+color1: 989898    # time/pitch module
+color2: 989898    # filter module
+color3: 989898    # amp module
+color4: 989898    # playback module
+color5: ff5f59    # alert / warning / lock
+
+slice1: 82b0ec
+slice2: d2b580
+slice3: 88ca9f
+slice4: ff9580
+slice5: caa6df
+slice6: 9ac8e0
+slice7: feacd0
+slice8: b6a0ff
+slice9: d2b580
+slice10: 82b0ec
+slice11: caa6df
+slice12: 88ca9f
+slice13: 9ac8e0
+slice14: ff9580
+slice15: c4c4c4
+slice16: 808080

@@ -6,7 +6,7 @@ description: "Author custom .intersectstyle theme files for INTERSECT — full r
 
 # Themes
 
-INTERSECT loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy.
+INTERSECT loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy. A `dark.intersectstyle` that is already there is never replaced.
 
 ## Where themes live
 
@@ -44,7 +44,7 @@ Rules:
 - Empty lines are ignored.
 - Values may optionally be quoted; quotes are stripped.
 
-If a key is missing, INTERSECT uses the value from the default dark theme. You only need to define the keys you want to override — but the bundled themes always include every key so you can see the full picture.
+If a key is missing, INTERSECT uses the value from `dark-classic`. You only need to define the keys you want to override — but the bundled themes always include every key so you can see the full picture.
 
 ## Colour key reference
 
@@ -113,64 +113,70 @@ A fully-commented starting file:
 name: mytheme
 
 # Surface hierarchy (6 levels, darkest → lightest in dark themes)
-surface0: 060608      # waveform pit
-surface1: 0a0a0e      # base background
-surface2: 0e0e13      # buttons and bars, popups
-surface3: 181c24      # lines between buttons
-surface4: 23232d      # buttons that are on, outlines
-surface5: 2a3040      # hover
+surface0: 000000      # waveform pit
+surface1: 000000      # base background
+surface2: 0c0c0c      # buttons and bars, popups
+surface3: 303030      # lines between buttons
+surface4: 303030      # buttons that are on, outlines
+surface5: 535353      # hover
 
 # Text hierarchy (3 levels, muted → primary)
-text0: 506070
-text1: 7888a0
-text2: ccd0d8
+text0: 989898
+text1: c4c4c4
+text2: ffffff
 
 # Waveform + accent
-waveform: b2c6d8
-accent:   3fd8d8
+waveform: ffffff
+accent:   9499fa
 
 # Module headers (color5 also drives alert/lock indicators)
-color1: 4a7098        # time/pitch
-color2: 98783a        # filter
-color3: 4a7858        # amp
-color4: 685090        # playback
-color5: cc4444        # alert / warning / lock
+color1: 989898        # time/pitch
+color2: 989898        # filter
+color3: 989898        # amp
+color4: 989898        # playback
+color5: f75d59        # alert / warning / lock
 
-# Slice palette (16 distinct values — cycled per slice)
-slice1:  4d8c99
-slice2:  8c4747
-slice3:  4d8059
-slice4:  8c7340
-slice5:  664d8c
-slice6:  80804d
-slice7:  40808c
-slice8:  804d6b
-slice9:  597a47
-slice10: 80594d
-slice11: 52598c
-slice12: 737359
-slice13: 6b4773
-slice14: 477a6b
-slice15: 7a5973
-slice16: 617a66
+# Slice palette (16 values, cycled per slice)
+slice1:  69c1fc
+slice2:  79a0ec
+slice3:  b4b0fe
+slice4:  b78cda
+slice5:  e89ddd
+slice6:  df84a8
+slice7:  fe9a9d
+slice8:  df84a8
+slice9:  e89ddd
+slice10: b78cda
+slice11: b4b0fe
+slice12: 79a0ec
+slice13: 6ec4ff
+slice14: 79a0ec
+slice15: c4c4c4
+slice16: 808080
 ```
 
 ## Bundled themes
 
-Eight themes ship with INTERSECT in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) — copy any of them as a starting point.
+There are twelve themes in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes), each with a screenshot and a download link. `dark` and `light` come with INTERSECT. Copy any of them as a starting point.
+
+If you used INTERSECT v0.21 or older, your `dark` is still the one you know, which is now called `dark-classic`. To switch to the new one, delete `dark.intersectstyle` from your themes folder and restart INTERSECT, which then writes the new file.
 
 ![The same kit shown in four bundled themes: dark, light, rose-pine and studio98]({{ site.baseurl }}/assets/images/themes-bundled.png)
 *Four of the bundled themes; the screenshots elsewhere in these docs use oc.intersectstyle.*
 
 | File | Style |
 | --- | --- |
-| `dark.intersectstyle` | The default dark theme |
+| `dark.intersectstyle` | The default. Black and white, with slices from blue through violet to red |
 | `light.intersectstyle` | The default light theme |
-| `bitwig-default.intersectstyle` | Mimics Bitwig Studio's track/clip palette |
-| `callisto.intersectstyle` | Monochrome teal-accented dark |
+| `dark-classic.intersectstyle` | The default dark theme up to v0.21 |
+| `cool.intersectstyle` | Like `dark`, with slices in blue and teal |
+| `clean.intersectstyle` | Like `dark`, with neighbouring slices in clearly different colours |
+| `modus.intersectstyle` | Black and white with soft slice colours, based on [Modus Vivendi](https://github.com/protesilaos/modus-themes) |
+| `oc.intersectstyle` | Bright and high-contrast, based on [Open Color](https://github.com/yeun/open-color) |
 | `koda.intersectstyle` | Vivid dark, based on [koda.nvim](https://github.com/oskarnurm/koda.nvim) |
-| `oc.intersectstyle` | Bright high-contrast, based on [Open Color](https://github.com/yeun/open-color) |
-| `rose-pine.intersectstyle` | Muted purples/golds in the Rose Pine spirit |
+| `bitwig-default.intersectstyle` | Bitwig Studio's track and clip colours |
+| `callisto.intersectstyle` | Dark, with a teal waveform and grey slices |
+| `rose-pine.intersectstyle` | Muted purples and golds in the Rose Pine spirit |
 | `studio98.intersectstyle` | Retro light theme with a Windows 98 flavour |
 
 ## Legacy keys

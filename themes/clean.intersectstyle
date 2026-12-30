@@ -1,0 +1,48 @@
+# INTERSECT Clean Theme: like dark, with neighbouring slices in clearly different colours
+#
+# Its black, white and greys are those of Modus Vivendi by Protesilaos Stavrou (GPL-3.0):
+# https://github.com/protesilaos/modus-themes
+#
+# To make your own, copy this file and give it a new name: e.g. mytheme.intersectstyle
+# Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
+#
+# Colours are 6-digit hex (RRGGBB).
+
+name: clean
+
+surface0: 000000    # deepest (waveform pit)
+surface1: 000000    # base background
+surface2: 0c0c0c    # buttons and bars, popups
+surface3: 303030    # lines between buttons
+surface4: 303030    # buttons that are on, outlines
+surface5: 535353    # hover
+
+text0: 989898    # muted / inactive
+text1: c4c4c4    # body / secondary
+text2: ffffff    # primary
+
+waveform: ffffff    # audio waveform rendering
+accent: 59aaf8    # main accent + selection + active tabs
+
+color1: 989898    # time/pitch module
+color2: 989898    # filter module
+color3: 989898    # amp module
+color4: 989898    # playback module
+color5: ef6661    # alert / warning / lock
+
+slice1: 6ca1f8
+slice2: db7098
+slice3: 7bd7ce
+slice4: a288e8
+slice5: 86d9b0
+slice6: e5747a
+slice7: 5cd0ea
+slice8: 6ca1f8
+slice9: db7098
+slice10: 7bd7ce
+slice11: a288e8
+slice12: 86d9b0
+slice13: e5747a
+slice14: 5cd0ea
+slice15: c4c4c4
+slice16: 808080

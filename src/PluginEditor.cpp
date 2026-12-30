@@ -1098,10 +1098,10 @@ void IntersectEditor::ensureDefaultThemes()
     if (! dir.createDirectory())
         return;  // sandboxed or read-only — fall back to in-memory defaults
 
+    // Only when it's missing: people who had INTERSECT before v0.22 keep the dark theme they know.
     auto darkFile = dir.getChildFile ("dark.intersectstyle");
-    auto darkText = ThemeData::darkTheme().toThemeFile();
-    if (! darkFile.existsAsFile() || darkFile.loadFileAsString() != darkText)
-        darkFile.replaceWithText (darkText);
+    if (! darkFile.existsAsFile())
+        darkFile.replaceWithText (ThemeData::darkTheme().toThemeFile());
 
     auto lightFile = dir.getChildFile ("light.intersectstyle");
     auto lightText = ThemeData::lightTheme().toThemeFile();

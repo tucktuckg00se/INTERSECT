@@ -14,7 +14,11 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+### Added
+- Four more themes: **cool**, **clean**, **modus** and **dark-classic**, the default dark theme until now. The new [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all twelve themes with a screenshot and a download link.
+
 ### Changed
+- The default **dark** theme is new: black and white, with slices from blue through violet to red. If you already use INTERSECT, your `dark` stays the way it is. To switch, delete `dark.intersectstyle` from your themes folder and restart INTERSECT.
 - One flat look for the whole plugin. The top bar, **FILES**, **STEMS**, **SET**, the **AUTO** and **RESEQ** strips, the popups and the menus now use the same buttons as the **ADD** / **LAZY** row: split by thin lines, with a background that changes when you hover. The top bar and the bottom bars of FILES, STEMS and SET are also shorter, which leaves more room for everything else.
 - **STEMS** lists a model's stems in an even grid with tick boxes, so long lists are easier to scan.
 - The icons in the sample lane are redrawn as solid shapes and react when you hover. A short line sets the exports, **STEMS** or **MIX**, and remove apart. With many samples loaded you see more of each name.
