@@ -126,7 +126,7 @@ Only import audio you have the rights to use.
 
 ## Audio, slice and MIDI export
 
-Each sample in the sample lane has three export buttons, drawn as icons: `AUDIO` (a waveform), `SLICES` (two slice edges joined by a bar on top) and `MIDI` (note bars). Hover one to see what it does. When a sample is too narrow for all its buttons, `SLICES` is left out first, then `AUDIO`, then `MIDI`.
+Each sample in the sample lane has three export buttons, drawn as icons: `AUDIO` (a waveform), `SLICES` (three blocks side by side) and `MIDI` (note bars). Hover one to see what it does. When a sample is too narrow for all its buttons, `SLICES` is left out first, then `AUDIO`, then `MIDI`.
 
 Drag `AUDIO` into your DAW or a folder to drop the sample's audio file, or click it to save a copy somewhere else. It is the file itself, unchanged; REX2 (`.rx2`) loops come out as a WAV of what INTERSECT plays, because most DAWs can't open REX files.
 
@@ -154,7 +154,7 @@ Click `SET` in the header to open the settings view. Like the browser, it takes 
 
 | Page | What's there |
 | --- | --- |
-| General | UI scale (`−` / `+`, with a note when the window is shown smaller to fit your display), theme, which octave is called middle C, whether a newer INTERSECT is out (`VIEW RELEASE` opens its page), Discord / support links, and `REPORT AN ISSUE`, which opens a bug report on GitHub with your INTERSECT version, OS, plugin format and DAW already filled in (nothing is sent until you submit it) |
+| General | UI scale (`−` / `+`, with a note when the window is shown smaller to fit your display), theme, which octave is called middle C, whether a newer INTERSECT is out (`VIEW RELEASE` opens its page), links to the Discord and to INTERSECT on Gumroad (`SUPPORT ON GUMROAD`), and `REPORT AN ISSUE`, which opens a bug report on GitHub with your INTERSECT version, OS, plugin format and DAW already filled in (nothing is sent until you submit it) |
 | MIDI | NRPN editing on/off, consume NRPN CCs, and the NRPN channel (`OMNI` = all channels). See [NRPN MIDI routing]({{ site.baseurl }}{% link nrpn-midi.md %}) |
 | Files | The default folder for the `FILES` button: **Last used** or a **Chosen folder** |
 | Presets | The default presets folder and an optional custom one. See [Presets]({{ site.baseurl }}{% link presets.md %}) |
@@ -177,12 +177,12 @@ Opening settings asks GitHub whether a newer release exists (at most every 6 hou
 | --- | --- | --- |
 | `ADD` | Toggle draw-slice mode | Drag on the waveform to create a slice, or double-click a sample to make one slice of all of it |
 | `LAZY` / `STOP` | Start/stop real-time lazy chopping | Label changes while active |
-| `AUTO` | Open/close Auto Chop panel | Requires a selected slice |
+| `AUTO` | Open/close Auto Chop panel | Requires a selected slice. Opens right above the action bar, and closes the `RESEQ` strip if that's open |
 | `COPY` | Duplicate selected slice | Equivalent to duplicate command |
 | `DEL` | Delete selected slice or selected sample | Uses the last lane you interacted with. Removing a sample asks first; `Shift`-click skips the question |
 | `ZX` | Snap edits to nearest zero crossing | Toggle |
 | `FM` | Follow MIDI note selection | Auto-selects the played slice |
-| `RESEQ` | Resequence slice MIDI notes | Opens overlay with `BY POSITION` and `AS CREATED` modes; requires 2+ slices |
+| `RESEQ` | Resequence slice MIDI notes | Opens a strip right above the action bar with `BY POSITION` and `AS CREATED`; requires 2+ slices |
 
 ## Signal chain bar
 

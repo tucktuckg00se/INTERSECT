@@ -65,14 +65,14 @@ This is INTERSECT's core idea: edit defaults in `SAMPLE`, then lock per-slice ov
 Manual slicing is fine for a kit, but for a loop you usually want even subdivisions.
 
 1. Select your slice in the slice lane.
-2. Press `Shift + C` (or click `AUTO`). The Auto Chop panel appears at the bottom.
+2. Press `Shift + C` (or click `AUTO`). The Auto Chop panel opens right above the action bar.
 3. Set `DIV` to `8` and click `SPLIT EQUAL`.
 
 You now have 8 slices, each assigned to successive MIDI notes starting at C2.
 
 For transient-based slicing instead, raise `SENS` until the dashed preview markers line up with the onsets in your waveform, then click `SPLIT TRANSIENTS`.
 
-![The Auto Chop panel over the bottom of the waveform, with dashed transient markers inside the selected slice]({{ site.baseurl }}/assets/images/gs-autochop.png)
+![The Auto Chop panel between the time ruler and the action bar, with dashed transient markers inside the selected slice]({{ site.baseurl }}/assets/images/gs-autochop.png)
 *The Auto Chop panel: dashed markers preview where SPLIT TRANSIENTS would cut.*
 
 ## 6. Resequence MIDI notes by position

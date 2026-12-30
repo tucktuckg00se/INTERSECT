@@ -58,10 +58,10 @@ Surfaces form the background hierarchy. In dark themes they progress from darkes
 | --- | --- |
 | `surface0` | Waveform pit (the area behind the rendered waveform) |
 | `surface1` | Base application background |
-| `surface2` | Raised panels: popup menus, overlays, dropdowns |
-| `surface3` | Borders and separators |
-| `surface4` | Recessed controls: parameter cells, unpressed buttons |
-| `surface5` | Hover state, separator highlight |
+| `surface2` | Buttons and the bars they sit in, popups, menus, dropdowns |
+| `surface3` | Lines between buttons |
+| `surface4` | Buttons that are on; outlines of boxes and popups |
+| `surface5` | Whatever is under the mouse: buttons, menu items |
 
 ### Text (3)
 
@@ -78,7 +78,7 @@ Text colours form a contrast ladder from muted to primary.
 | Key | Where you see it |
 | --- | --- |
 | `waveform` | Audio peak rendering colour |
-| `accent` | Selection overlay, active tabs, highlighted menu items, draw-slice preview |
+| `accent` | Text of buttons that are on and of main actions (`START`, `SET`), active tabs, tick boxes, tint of selected rows, draw-slice preview |
 
 ### Module colours (5)
 
@@ -86,10 +86,10 @@ Each signal-chain module gets its own header tint. `color5` doubles as the unifi
 
 | Key | Where you see it |
 | --- | --- |
-| `color1` | Time/Pitch (and Playback) module header |
+| `color1` | Time/Pitch module header |
 | `color2` | Filter module header |
 | `color3` | Amp module header |
-| `color4` | Output module header |
+| `color4` | Playback module header |
 | `color5` | Alert/warning state, lock indicator, override marker, preview cursor |
 
 ### Slice palette (16)
@@ -115,10 +115,10 @@ name: mytheme
 # Surface hierarchy (6 levels, darkest → lightest in dark themes)
 surface0: 060608      # waveform pit
 surface1: 0a0a0e      # base background
-surface2: 0e0e13      # raised panels
-surface3: 181c24      # borders
-surface4: 23232d      # recessed controls
-surface5: 2a3040      # hover / separator
+surface2: 0e0e13      # buttons and bars, popups
+surface3: 181c24      # lines between buttons
+surface4: 23232d      # buttons that are on, outlines
+surface5: 2a3040      # hover
 
 # Text hierarchy (3 levels, muted → primary)
 text0: 506070
@@ -130,10 +130,10 @@ waveform: b2c6d8
 accent:   3fd8d8
 
 # Module headers (color5 also drives alert/lock indicators)
-color1: 4a7098        # time/pitch + playback
+color1: 4a7098        # time/pitch
 color2: 98783a        # filter
 color3: 4a7858        # amp
-color4: 685090        # output
+color4: 685090        # playback
 color5: cc4444        # alert / warning / lock
 
 # Slice palette (16 distinct values — cycled per slice)
@@ -206,7 +206,7 @@ If both the modern and legacy form appear in the same file, the modern key wins.
 
 - **Restart to apply.** Theme files are parsed at plugin startup. After editing, close and reopen the plugin (or restart the standalone) to see your changes.
 - **Test against a busy session.** Load a sample with 10+ slices so you exercise the full slice palette, then exercise menus, hover states, and an active filter so you cover every surface and module colour.
-- **Watch contrast.** `text0` should be readable against `surface4`; `text2` against `surface1` and `surface2`. The bundled themes are calibrated, so use them as a reference if your custom theme feels muddy.
+- **Watch contrast.** `text0` and `accent` should be readable against `surface2`, and `text2` against `surface1` and `surface2`. Keep `surface2`, `surface4` and `surface5` apart, or you won't see which button is on or under the mouse. The bundled themes are calibrated, so use them as a reference if your custom theme feels muddy.
 - **Share a theme.** Open a [pull request](https://github.com/tucktuckg00se/INTERSECT/pulls) adding your file to `themes/`, or attach it to a [GitHub issue](https://github.com/tucktuckg00se/INTERSECT/issues).
 
 ## Related

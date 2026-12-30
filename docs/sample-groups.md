@@ -65,7 +65,7 @@ A slice follows the group mix until you give it its own choice of samples. Use e
 A slice with its own members plays only those, at the group's levels. Its `M`s light up, the lanes it doesn't play are hatched, its block in the slice lane gets an orange corner, and `MEMBERS` turns orange.
 
 ![Slice 11 playing only bass and vocals: the drums and other lanes are hatched inside the slice, its M buttons are lit, the slice block has an orange corner and MEMBERS reads "own"]({{ site.baseurl }}/assets/images/groups-own-members.png)
-*Slice 11 with its own members: drums and keys muted in this slice only.*
+*Slice 11 with its own members: drums and other muted in this slice only.*
 
 In the `MEMBERS` list, untick `Group mix` to give the slice its own members (starting from what it plays now), or tick it to go back to the group mix. `UNMUTE ALL` plays every sample in that slice.
 
@@ -80,11 +80,11 @@ How the two kinds of mute work together:
 
 ## 6. Menus
 
-Right-click the group's block in the sample lane for `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup` and `Remove group...`. Right-click a single sample for `Group with...`, `Add to group`, `Duplicate sample` and `Remove...`. Right-click a lane header (or click its `...`) for `Mute`, `Mix...`, `Output`, `Duplicate as separate sample` and `Remove from group`.
+Right-click the group's block in the sample lane for `Slice whole group`, `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup` and `Remove group...`. Right-click a single sample for `Slice whole sample`, `Group with...`, `Add to group`, `Duplicate sample` and `Remove...`. Right-click a lane header (or click its `...`) for `Mute`, `Mix...`, `Output`, `Duplicate as separate sample` and `Remove from group`.
 
 Items with `›` open their list in the same box; click the heading or press `Left` to go back. `Up`, `Down` and `Return` work too, and `Esc` or a click outside closes the menu.
 
-![The group's right-click menu: Add sample, Mix, Remove from group, Duplicate as separate sample, Ungroup and Remove group]({{ site.baseurl }}/assets/images/groups-menu.png)
+![The group's right-click menu: Slice whole group, Add sample, Mix, Remove from group, Duplicate as separate sample, Ungroup and Remove group]({{ site.baseurl }}/assets/images/groups-menu.png)
 *Right-click the group's block for its menu.*
 
 ## 7. Export

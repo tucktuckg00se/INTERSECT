@@ -124,7 +124,7 @@ These apply to the whole plugin, not to one sample. Your DAW can automate them, 
 | `DEL` | Delete the selected slice, or the selected sample when the sample lane was the last thing clicked (asks first; `Shift`-click skips the question) |
 | `ZX` | Snap edits to nearest zero crossing |
 | `FM` | Follow MIDI (auto-select played slice) |
-| `RESEQ` | Resequence MIDI note assignments (opens overlay with `BY POSITION` or `AS CREATED`) |
+| `RESEQ` | Resequence MIDI note assignments (opens a strip right above the action bar with `BY POSITION` and `AS CREATED`) |
 
 ## Auto chop panel
 
@@ -207,7 +207,7 @@ In a right-click menu (and the STEMS `MODE` menu):
 | `Left` / `Backspace` | Back to the previous list |
 | `Esc` | Close the menu |
 
-![A sample's right-click menu: Group with (greyed), Add to group, Duplicate sample, and Remove]({{ site.baseurl }}/assets/images/controls-sample-menu.png)
+![A sample's right-click menu: Slice whole sample, Group with (greyed), Add to group, Duplicate sample, and Remove]({{ site.baseurl }}/assets/images/controls-sample-menu.png)
 *Right-click a sample in the sample lane for its menu.*
 
 While the file browser is open, the editing shortcuts above are paused and these apply instead:

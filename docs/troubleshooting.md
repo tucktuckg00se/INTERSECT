@@ -151,7 +151,7 @@ Some macOS hosts run plugins in a sandbox that can't start helper programs. Use 
 You may have mixed legacy keys (`background:`, `lockActive:`, etc.) with modern keys (`surface1:`, `color5:`). When both are present, the modern key wins. Settle on one set — preferably the modern keys. See [Themes → Legacy keys]({{ site.baseurl }}{% link themes.md %}#legacy-keys).
 
 ### Colours look fine in the editor but wrong in the popup menus
-Popup menus draw on `surface2`. If your theme has a similar `surface2` and `surface4`, hover highlights look flat. Increase the contrast between those two values.
+Popup menus draw on `surface2`. If your theme has a similar `surface2` and `surface5`, the item under the mouse hardly stands out. Increase the contrast between those two values.
 
 ## Sessions
 
