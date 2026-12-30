@@ -122,7 +122,7 @@ MediaToolsEntry parseMediaToolsManifest (const juce::String& json, const juce::S
     }
     if ((int) root["schema"] != 1)
     {
-        error = "this INTERSECT can't read tools manifest schema " + root["schema"].toString() + "; update INTERSECT";
+        error = "this Intersect can't read tools manifest schema " + root["schema"].toString() + "; update Intersect";
         return {};
     }
 
@@ -420,7 +420,7 @@ juce::String describeFailure (FailureKind kind, const juce::String& rawError)
     {
         case FailureKind::none:           return {};
         case FailureKind::unsupportedUrl: return "That link isn't one yt-dlp can import from.";
-        case FailureKind::needsAccount:   return "This needs a signed-in account (age-restricted, members-only or private), which INTERSECT doesn't support yet.";
+        case FailureKind::needsAccount:   return "This needs a signed-in account (age-restricted, members-only or private), which Intersect doesn't support yet.";
         case FailureKind::botCheck:       return "The site wants to confirm you're not a bot. This is common on VPNs and shared networks: try without a VPN, wait a while, or switch URL Import to Nightly in Settings.";
         case FailureKind::geoBlocked:     return "This isn't available in your country.";
         case FailureKind::unavailable:    return "That video or track is unavailable (removed, private or a wrong link).";

@@ -18,7 +18,7 @@ juce::String legalBaseName (const juce::String& fileName)
 {
     const auto name = juce::File::createLegalFileName (
         juce::File::createFileWithoutCheckingPath (fileName).getFileNameWithoutExtension()).trim();
-    return name.isEmpty() ? juce::String ("INTERSECT") : name;
+    return name.isEmpty() ? juce::String ("Intersect") : name;
 }
 
 juce::String safeFileName (const juce::String& name)
@@ -30,7 +30,7 @@ juce::String safeFileName (const juce::String& name)
         safe += juce::String::charToString (keep ? c : (juce::juce_wchar) '_');
     }
     safe = safe.trimCharactersAtStart (".");   // never "..", never a hidden file
-    return safe.isEmpty() ? juce::String ("INTERSECT") : safe;
+    return safe.isEmpty() ? juce::String ("Intersect") : safe;
 }
 
 std::vector<int> groupMembersToExport (const SampleGroup& group,

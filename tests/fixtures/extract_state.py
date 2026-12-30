@@ -40,7 +40,7 @@ def from_preset(data):
 
 def from_reaper(data, index):
     text = data.decode('utf-8', 'replace')
-    chunks = re.findall(r'<VST "VST3i?: INTERSECT[^\n]*\n(.*?)\n\s*>', text, re.S)
+    chunks = re.findall(r'<VST "VST3i?: (?i:INTERSECT)[^\n]*\n(.*?)\n\s*>', text, re.S)
     if index >= len(chunks):
         sys.exit(f'only {len(chunks)} INTERSECT instance(s) in this project')
     # REAPER pads each base64 line on its own, so decode line by line.

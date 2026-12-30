@@ -178,7 +178,7 @@ void OrtBundleDownloadJob::run()
 
     {
         const juce::ScopedLock sl (lock);
-        resultMessage = "Installed " + entry.menuLabel + " (restart INTERSECT to use it)";
+        resultMessage = "Installed " + entry.menuLabel + " (restart Intersect to use it)";
         statusText = {};
     }
     state.store (StemModelDownloadState::completed, std::memory_order_release);

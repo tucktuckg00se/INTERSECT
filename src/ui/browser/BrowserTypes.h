@@ -86,7 +86,7 @@ inline juce::String formatSize (juce::int64 bytes)
     return juce::String ((double) bytes / (1024.0 * 1024.0 * 1024.0), 1) + " GB";
 }
 
-/** Payload prefix for rows dragged from the browser onto other INTERSECT components. */
+/** Payload prefix for rows dragged from the browser onto other Intersect components. */
 constexpr const char* kDragPrefix = "INTERSECT_BROWSER_FILES\n";
 
 inline juce::String makeDragDescription (const std::vector<juce::File>& files)

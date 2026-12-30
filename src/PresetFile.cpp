@@ -215,7 +215,7 @@ juce::Result read (const juce::File& presetFile, Contents& out)
         return juce::Result::fail ("Couldn't open " + presetFile.getFileName());
 
     auto remaining = [&in] { return in.getTotalLength() - in.getPosition(); };
-    const auto notAPreset = juce::Result::fail (presetFile.getFileName() + " is not an INTERSECT preset");
+    const auto notAPreset = juce::Result::fail (presetFile.getFileName() + " is not an Intersect preset");
     const auto damaged = juce::Result::fail (presetFile.getFileName() + " is damaged or incomplete");
 
     if (remaining() < 8 || in.readInt() != kMagic)
@@ -225,7 +225,7 @@ juce::Result read (const juce::File& presetFile, Contents& out)
     if (version < 1)
         return notAPreset;
     if (version > kFormatVersion)
-        return juce::Result::fail (presetFile.getFileName() + " needs a newer version of INTERSECT");
+        return juce::Result::fail (presetFile.getFileName() + " needs a newer version of Intersect");
 
     (void) in.readString();   // saving plugin version, informational only
 

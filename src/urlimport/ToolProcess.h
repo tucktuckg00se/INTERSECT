@@ -9,7 +9,7 @@
 
     Unlike juce::ChildProcess it stops everything it started: on POSIX the program gets its own
     process group and terminate() signals the whole group (SIGTERM, then SIGKILL); on Windows it
-    runs in a job object, so terminate(), or INTERSECT closing or crashing, ends the program and
+    runs in a job object, so terminate(), or Intersect closing or crashing, ends the program and
     whatever it launched. The program inherits none of the host's open files or sockets, reads
     stdin from /dev/null (NUL), opens no console window, and runs with PYTHON* variables removed
     and PYTHONIOENCODING=utf-8 (yt-dlp is a Python program).

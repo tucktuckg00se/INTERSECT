@@ -663,7 +663,7 @@ void IntersectProcessor::warnIfAudioNotRunning()
     if (now - createdMs < 3000 || (last != 0 && now - last < 1500))
         return;
 
-    setUiStatusMessage ("No audio output is running, so INTERSECT can't finish loading. "
+    setUiStatusMessage ("No audio output is running, so Intersect can't finish loading. "
                         "Choose an output device in Options > Audio/MIDI Settings.", true);
 }
 
@@ -921,7 +921,7 @@ bool IntersectProcessor::setActiveOrtBundle (OrtBundleId bundleId)
         if (writeActiveOrtBundleDirectoryName (getOrtRootFolder(), entry->directoryName))
         {
             setUiStatusMessage (juce::String ("Activated ") + entry->menuLabel
-                                + " (restart INTERSECT to use it)", false);
+                                + " (restart Intersect to use it)", false);
             return true;
         }
     }

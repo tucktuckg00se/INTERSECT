@@ -132,7 +132,7 @@ juce::String sandboxProblem()
     if (juce::SystemStats::getOperatingSystemType() < juce::SystemStats::MacOSX_10_15)
         return "URL import needs macOS 10.15 or later (yt-dlp's minimum).";
     if (juce::SystemStats::getEnvironmentVariable ("APP_SANDBOX_CONTAINER_ID", {}).isNotEmpty())
-        return "This host runs plugins in a sandbox that can't start helper programs. Use the INTERSECT standalone app to import from a URL.";
+        return "This host runs plugins in a sandbox that can't start helper programs. Use the Intersect standalone app to import from a URL.";
    #endif
     return {};
 }
@@ -382,7 +382,7 @@ JobResult UrlImportJob::runImport (const InstallContext& context, const ImportRe
             if (run.info.isLive)
             {
                 out.status = JobResult::Status::liveRefused;
-                out.message = "That's a live stream. INTERSECT can only import videos and tracks that have finished.";
+                out.message = "That's a live stream. Intersect can only import videos and tracks that have finished.";
                 return out;
             }
             if (run.info.duration > kLongImportSeconds && ! importRequest.allowLong)

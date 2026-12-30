@@ -6,7 +6,7 @@ namespace
 constexpr int kStateExtensionMagic = 0x52504D31;   // "RPM1"
 constexpr int kExtensionVersion = 9;
 
-const juce::String kDamagedMessage = "This project's INTERSECT data is damaged, so it wasn't loaded.";
+const juce::String kDamagedMessage = "This project's Intersect data is damaged, so it wasn't loaded.";
 
 constexpr uint64_t kValidLockMask =
     kLockBpm | kLockPitch | kLockAlgorithm | kLockAttack | kLockDecay | kLockSustain

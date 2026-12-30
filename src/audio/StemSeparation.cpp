@@ -551,7 +551,7 @@ StemModelCatalogEntry parseStemModelManifestEntry (const juce::var& manifestMode
                 entry.sha256 = text;
 
         // Optional: earlier file names of this model, and a one-line note for the UPDATE button.
-        // Only bare file names are accepted, so a manifest can never point INTERSECT at other files.
+        // Only bare file names are accepted, so a manifest can never point Intersect at other files.
         if (auto* replaces = artifacts->getProperty ("replaces").getArray())
         {
             entry.replacesFileNames.clear();
@@ -810,7 +810,7 @@ juce::String describeStemGpuFailure (const juce::String& modelName, const juce::
     juce::String reason;
     if (has ("887a0005") || has ("887a0006") || has ("887a0007"))
         reason = "Windows reset the graphics driver because a GPU step took too long running " + modelName
-               + ". If INTERSECT offers an UPDATE for this model, install it; otherwise switch DEVICE to CPU.";
+               + ". If Intersect offers an UPDATE for this model, install it; otherwise switch DEVICE to CPU.";
     else if (has ("887a0020"))
         reason = "The graphics driver hit an internal error running " + modelName
                + ". Update the graphics driver, or switch DEVICE to CPU.";
@@ -819,7 +819,7 @@ juce::String describeStemGpuFailure (const juce::String& modelName, const juce::
                + ". Switch DEVICE to CPU, or try a smaller model.";
     else if (has ("80070057"))
         reason = "The GPU runtime rejected " + modelName
-               + ". If INTERSECT offers an UPDATE for this model, install it; otherwise switch DEVICE to CPU.";
+               + ". If Intersect offers an UPDATE for this model, install it; otherwise switch DEVICE to CPU.";
     else
         reason = "The GPU couldn't run " + modelName + ". Switch DEVICE to CPU to separate on the CPU.";
 

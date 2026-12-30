@@ -352,7 +352,7 @@ void UrlImportSettingsPage::layout (RowLayout& rows)
     }
     else
     {
-        rows.hint ("INTERSECT plays any rate; this only changes the saved file");
+        rows.hint ("Intersect plays any rate; this only changes the saved file");
     }
 
     rows.section ("yt-dlp");
@@ -373,7 +373,7 @@ void UrlImportSettingsPage::layout (RowLayout& rows)
         rows.hint ("Test tools manifest: " + testUrl, true);
 
     rows.gap (6);
-    texts.push_back ({ "yt-dlp comes from its official GitHub releases, ffmpeg and QuickJS from INTERSECT's tools repo.",
+    texts.push_back ({ "yt-dlp comes from its official GitHub releases, ffmpeg and QuickJS from Intersect's tools repo.",
                        rows.fullRow (SettingsUi::kHintH), TextStyle::hint });
     texts.push_back ({ "Every download is checked against its published SHA-256 before it is installed.",
                        rows.fullRow (SettingsUi::kHintH), TextStyle::hint });

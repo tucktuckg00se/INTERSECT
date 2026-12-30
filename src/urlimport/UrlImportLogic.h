@@ -4,10 +4,10 @@
 /**
     Import from URL: the pure parts (no files, network or processes), so they can be unit-tested.
 
-    yt-dlp does the downloading. It is never built or shipped by INTERSECT: it comes from yt-dlp's
+    yt-dlp does the downloading. It is never built or shipped by Intersect: it comes from yt-dlp's
     own GitHub releases (the onedir zips, which run as a single process and start fast) and is
     checked against the release's SHA2-256SUMS. ffmpeg (audio to WAV or FLAC) and qjs (the JavaScript
-    runtime yt-dlp needs for YouTube) come from INTERSECT's tools repo, pinned by a manifest with
+    runtime yt-dlp needs for YouTube) come from Intersect's tools repo, pinned by a manifest with
     a sha256 per platform.
 */
 namespace UrlImport
@@ -166,7 +166,7 @@ enum class FailureKind
     botCheck,        // "Sign in to confirm you're not a bot"
     geoBlocked,
     unavailable,     // removed, deleted, wrong link
-    noAudio,         // nothing INTERSECT could take
+    noAudio,         // nothing Intersect could take
     network,
     ytDlpOutdated,   // the site changed; a newer yt-dlp usually fixes it
     toolsOutdated,   // the installed ffmpeg can't write the chosen format (FLAC needs newer tools)

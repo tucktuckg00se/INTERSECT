@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to INTERSECT will be documented in this file.
+All notable changes to Intersect will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -18,7 +18,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Four more themes: **cool**, **clean**, **modus** and **dark-classic**, the default dark theme until now. The new [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all twelve themes with a screenshot and a download link.
 
 ### Changed
-- The default **dark** theme is new: black and white, with slices from blue through violet to red. If you already use INTERSECT, your `dark` stays the way it is. To switch, delete `dark.intersectstyle` from your themes folder and restart INTERSECT.
+- The default **dark** theme is new: black and white, with slices from blue through violet to red. If you already use Intersect, your `dark` stays the way it is. To switch, delete `dark.intersectstyle` from your themes folder and restart Intersect.
 - One flat look for the whole plugin. The top bar, **FILES**, **STEMS**, **SET**, the **AUTO** and **RESEQ** strips, the popups and the menus now use the same buttons as the **ADD** / **LAZY** row: split by thin lines, with a background that changes when you hover. The top bar and the bottom bars of FILES, STEMS and SET are also shorter, which leaves more room for everything else.
 - **STEMS** lists a model's stems in an even grid with tick boxes, so long lists are easier to scan.
 - The icons in the sample lane are redrawn as solid shapes and react when you hover. A short line sets the exports, **STEMS** or **MIX**, and remove apart. With many samples loaded you see more of each name.
@@ -26,10 +26,11 @@ Being worked on for upcoming releases; not in a release yet.
 - The selected slice is easier to see: its block in the slice lane, its edges and its handles are in solid colour. The "Slice" label over the waveform is gone, since the slice lane shows the number.
 - The sample lane has the same background as the other bars instead of a colour for each sample. A line down through the waveform shows where one sample ends and the next begins.
 - **MEMBERS** on a slice with its own choice of samples, the marked corner in the slice lane and the lit **M** buttons follow the theme's accent colour. They used to be orange and yellow in every theme.
-- The top bar shows INTERSECT's new logo instead of its name. Messages still appear in the same place.
+- The top bar shows Intersect's new logo instead of its name. Messages still appear in the same place.
+- The name is now written **Intersect**, also in your DAW's plugin list. File names and folders stay the same, and your projects open as before.
 - The **AUTO** and **RESEQ** strips open right above the action row, with the time ruler on top. The waveform gets a little shorter instead of being covered, and opening one strip closes the other.
 - When grouping samples, **GROUP** and **ADD** are greyed out until you tick a sample.
-- The support button in **SET > General** opens INTERSECT's [Gumroad page](https://tuckyes.gumroad.com/l/INTERSECT) instead of Buy Me a Coffee.
+- The support button in **SET > General** opens Intersect's [Gumroad page](https://tuckyes.gumroad.com/l/INTERSECT) instead of Buy Me a Coffee.
 
 ### Fixed
 - Text under the mouse was hard to read in some themes, most of all the light one.
@@ -60,7 +61,7 @@ Being worked on for upcoming releases; not in a release yet.
 ## [0.20.2] - 2026-11-30
 
 ### Added
-- **SLICES** exports every slice as its own WAV, for loading them into another sampler or a drum rack (#65). It's a new button on each sample in the sample lane: drag it into your DAW or sampler, or click it to save the files into a new folder. Each file is the slice's raw audio, without INTERSECT's pitch, stretch, envelope or filter, numbered like the slice lane (`break_01.wav`, `break_02.wav`...). On a group, each slice gives one file per sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`).
+- **SLICES** exports every slice as its own WAV, for loading them into another sampler or a drum rack (#65). It's a new button on each sample in the sample lane: drag it into your DAW or sampler, or click it to save the files into a new folder. Each file is the slice's raw audio, without Intersect's pitch, stretch, envelope or filter, numbered like the slice lane (`break_01.wav`, `break_02.wav`...). On a group, each slice gives one file per sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`).
 - Drag a slice's block out of the slice lane to get just that slice's WAV (on a group, one per sample it plays).
 
 ### Changed
@@ -83,12 +84,12 @@ Being worked on for upcoming releases; not in a release yet.
 - Stem separation on Apple silicon Macs ran only on the slower efficiency cores, which made it many times slower than it should be (#63).
 - Messages in the top bar, such as "MIDI saved to...", stayed until something replaced them. They now clear after a few seconds; a message for work still running, like a download, stays until it finishes.
 - Middle-clicking a mute (**M**) button in a sample group toggled it.
-- When INTERSECT couldn't get the newest model list from GitHub (for example on a busy shared network), it replaced the list it had with an old one: updated models showed as not installed, and Macs lost the Core ML versions until the next check. It now keeps the list it already has.
+- When Intersect couldn't get the newest model list from GitHub (for example on a busy shared network), it replaced the list it had with an old one: updated models showed as not installed, and Macs lost the Core ML versions until the next check. It now keeps the list it already has.
 
 ## [0.20.0] - 2026-11-15
 
 ### Added
-- **Sample groups**: group samples of the same length, like the stems of one song, and they share one set of slices. Each slice plays every sample in the group together on one key, so you cut the song once and can still rebalance or isolate its parts per slice. Right-click a sample → **Group with...**, or point at a sample in the waveform and press **+ GROUP**. Groups are saved with your project; an older INTERSECT opens it with the samples separate and the group's slices playing only the first one.
+- **Sample groups**: group samples of the same length, like the stems of one song, and they share one set of slices. Each slice plays every sample in the group together on one key, so you cut the song once and can still rebalance or isolate its parts per slice. Right-click a sample → **Group with...**, or point at a sample in the waveform and press **+ GROUP**. Groups are saved with your project; an older Intersect opens it with the samples separate and the group's slices playing only the first one.
 - A group shows in the waveform as one stretch with a lane per sample. Each lane has a mute (**M**) and, when you point at it, its name, a level slider, **×** to take it out of the group, and a menu. **+ ADD SAMPLE** under the lanes adds more, up to 16.
 - **MIX** on a group in the sample lane sets each sample's mute, level and output, so stems can go to separate tracks in your DAW. **AUDIO** on a group exports its mix as a WAV, and AUTO, zero-crossing snap, LAZY and Shift+click preview listen to the mix.
 - A slice can play just some of the group: use the **M**s inside the selected slice, or **MEMBERS** on the SLICE tab's bottom row. Slices with their own choice get an orange corner, and **Group mix** puts them back.
@@ -96,28 +97,28 @@ Being worked on for upcoming releases; not in a release yet.
 - **Duplicate sample** (right-click a sample) adds a copy with the same settings and a copy of its slices on new keys, so a stem can be in a group and on its own too.
 - **Import from URL** can save FLAC as well as WAV. In SET → URL Import → **Output**, choose WAV 32-bit float (the default), WAV 24-bit or 16-bit, or FLAC 24-bit or 16-bit (lossless, about half the size of WAV), and a sample rate: the original, 44.1, 48 or 96 kHz, or any rate you type from 8000 to 192000 Hz.
 - An **AUDIO** button on each sample in the sample lane, next to MIDI: drag it into your DAW or a folder to drop the sample's audio file, or click it to save a copy. REX2 loops come out as a WAV.
-- **REPORT AN ISSUE** in SET → General opens a bug report on GitHub with your INTERSECT version, OS, plugin format and DAW already filled in. Nothing is sent until you submit it.
-- Every download now includes INTERSECT's license and THIRD_PARTY_NOTICES.md, which lists the libraries and fonts INTERSECT is built with and their licenses.
+- **REPORT AN ISSUE** in SET → General opens a bug report on GitHub with your Intersect version, OS, plugin format and DAW already filled in. Nothing is sent until you submit it.
+- Every download now includes Intersect's license and THIRD_PARTY_NOTICES.md, which lists the libraries and fonts Intersect is built with and their licenses.
 
 ### Changed
 - **SET BPM** opens a small box like the remove prompt: pick the length from a dropdown, see the BPM it gives, then press **SET** (or Return). **CANCEL**, Esc or a click outside leaves everything as it was.
-- Much of INTERSECT's inside was reorganised to make it more dependable while audio plays. Loading, undo, removing samples and saving no longer hold up audio processing (the cause of the clicks, dropouts and crash fixed below). Automated tests now check this on every change; they also play notes, save and reopen projects (including ones saved by earlier versions), and every release build is checked with pluginval on Windows, macOS and Linux before it's published.
+- Much of Intersect's inside was reorganised to make it more dependable while audio plays. Loading, undo, removing samples and saving no longer hold up audio processing (the cause of the clicks, dropouts and crash fixed below). Automated tests now check this on every change; they also play notes, save and reopen projects (including ones saved by earlier versions), and every release build is checked with pluginval on Windows, macOS and Linux before it's published.
 
 ### Fixed
 - Two slices on the same key (or with overlapping note ranges) in the same mute group cut each other off, so only one of them played.
 - Ctrl+Z (undo), Ctrl+V (paste a link) and Ctrl+F (search the file browser) did nothing on Linux.
 - Slice loop points were lost when you saved a project whose sample was missing and opened it again; relinking the sample didn't bring them back.
-- Loading a preset (or your DAW reloading a project) while audio was playing could crash INTERSECT.
+- Loading a preset (or your DAW reloading a project) while audio was playing could crash Intersect.
 - Loading or adding samples, undo/redo, or a stem separation finishing could cause a click or dropout while audio was playing.
 - Removing a sample while audio was playing could cause a dropout, longer the bigger the kit.
-- A project or preset with damaged INTERSECT data could half-load (resetting the root note and slices) without saying why. It now leaves your kit as it was and says the data is damaged.
+- A project or preset with damaged Intersect data could half-load (resetting the root note and slices) without saying why. It now leaves your kit as it was and says the data is damaged.
 - Saving (or a DAW autosave) at the moment of an edit could store a half-applied change.
 
 ## [0.19.1] - 2026-11-09
 
 ### Added
-- **Import from URL**: paste a link from YouTube, SoundCloud, Bandcamp or another site yt-dlp supports, and INTERSECT downloads the audio, saves it as a WAV and adds it to your kit (one undo step). Use **Import from URL...** in the file browser's open menu, type or paste the link into the browser's path bar, or press Ctrl/Cmd+V anywhere in INTERSECT with a link copied.
-- The first import downloads the tools it needs: yt-dlp from its official releases, plus ffmpeg and QuickJS from INTERSECT's tools repository. yt-dlp keeps itself up to date (checked at most every 6 hours, when you import), and every download is checked against its published checksum before it is used.
+- **Import from URL**: paste a link from YouTube, SoundCloud, Bandcamp or another site yt-dlp supports, and Intersect downloads the audio, saves it as a WAV and adds it to your kit (one undo step). Use **Import from URL...** in the file browser's open menu, type or paste the link into the browser's path bar, or press Ctrl/Cmd+V anywhere in Intersect with a link copied.
+- The first import downloads the tools it needs: yt-dlp from its official releases, plus ffmpeg and QuickJS from Intersect's tools repository. yt-dlp keeps itself up to date (checked at most every 6 hours, when you import), and every download is checked against its published checksum before it is used.
 - **SET → URL Import**: save imports to a folder (Music/INTERSECT Downloads by default) or choose where each time, follow yt-dlp's stable or nightly builds, see what's installed, and update or remove the tools.
 - Imports longer than an hour ask before downloading, live streams are refused, and a failed import says what happened (a sign-in or bot check, not available in your country, a site that changed) with **COPY DETAILS** for asking for help.
 
@@ -126,7 +127,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Search now works as a filter while you browse: each folder shows its matching sounds plus the subfolders that lead to them, with a count, so you click down to what you need. Going up searches from the higher folder, and × or Esc turns the search off.
 - Search matches every word in any order, so `808 kick` finds "Kick 808 Hard.wav". Put words in quotes to match an exact phrase.
 - Sounds inside a folder whose name matches are found too, so searching "kick" also finds "BD 01.wav" in a "Kicks" folder. Folders that hold no matching sounds are hidden, and linked folders (shortcuts / symlinks) are searched as well.
-- The README now opens with what INTERSECT does best and lists its features in collapsible sections, each linking to the matching page in the documentation.
+- The README now opens with what Intersect does best and lists its features in collapsible sections, each linking to the matching page in the documentation.
 
 ### Fixed
 - Search no longer lists the hidden "._" files macOS leaves on NTFS and exFAT drives.
@@ -135,23 +136,23 @@ Being worked on for upcoming releases; not in a release yet.
 
 ### Added
 - Settings now open in their own full window (**SET**), like the file browser and STEMS, with General, MIDI, Files, Presets and Stems pages. Changes apply and are saved straight away. Stem models and ONNX Runtime bundles can be downloaded and activated there with live progress, even with no sample loaded.
-- Settings → General shows when a newer INTERSECT is out, with a button that opens its release page. It asks GitHub only when you open settings, at most every 6 hours.
+- Settings → General shows when a newer Intersect is out, with a button that opens its release page. It asks GitHub only when you open settings, at most every 6 hours.
 - Choose where the **FILES** button opens the browser: the last folder you browsed (the default) or a folder you pick. Set it in SET → Files, or right-click any folder in the browser and choose **Set as Default Folder**.
 - The file browser has a bottom bar with **CLOSE** and a status line showing how many items are listed and selected, and search progress.
 - **OPEN SETTINGS FOLDER** in the settings window opens the folder holding settings.yaml, themes and presets.
 
 ### Changed
 - Removing a sample now asks first. Hold Shift (on the **X**, the Delete key or **DEL**) to remove it without asking.
-- The last folder you browsed is shared by every open INTERSECT and remembered for your next session.
+- The last folder you browsed is shared by every open Intersect and remembered for your next session.
 
 ### Fixed
-- With several INTERSECT instances open, closing one no longer undoes settings changed in another (bookmarks, recent folders, theme, the last folder and others).
+- With several Intersect instances open, closing one no longer undoes settings changed in another (bookmarks, recent folders, theme, the last folder and others).
 
 ## [0.18.2] - 2026-11-04
 
 ### Added
 - When a stem model gets a fixed version, STEMS shows a bright **UPDATE** button and "Update available" in the model list. The old version keeps working until you click **UPDATE**; updating replaces it and deletes the old file.
-- Stem separation keeps a log (`INTERSECT/logs/stem-separation.log` in your user data folder). Clicking a stem error in the status bar now also copies the details needed to help: INTERSECT and runtime versions, your GPU and driver, the model, and where it stopped.
+- Stem separation keeps a log (`INTERSECT/logs/stem-separation.log` in your user data folder). Clicking a stem error in the status bar now also copies the details needed to help: Intersect and runtime versions, your GPU and driver, the model, and where it stopped.
 
 ### Fixed
 - BS-RoFormer SW and Mini-BS-RoFormer V2.5 now run on older NVIDIA GPUs on Windows (GTX 600/700/900 series), where they stopped with error 887A0006 because Windows reset the graphics driver. BS-RoFormer SW's stems on Windows GPUs are also correct now; before, a DirectML bug made them wrong on every GPU. Both fixes come as updated model files: click **UPDATE** in STEMS.
@@ -166,10 +167,10 @@ Being worked on for upcoming releases; not in a release yet.
 
 ### Fixed
 - SCNet and Mini-BS-RoFormer V2.5 now work on Windows GPUs (DirectML). Before, they stopped with "The parameter is incorrect". If you already downloaded either model, STEMS now offers the fixed version: click **DOWNLOAD** once to replace it.
-- When the GPU can't load or run a stem model, the message now says why, for example that the GPU ran out of memory, and tells you to switch **DEVICE** to CPU. INTERSECT no longer switches to the CPU on its own: before, if the GPU runtime couldn't start for a separation, it quietly used the CPU instead.
+- When the GPU can't load or run a stem model, the message now says why, for example that the GPU ran out of memory, and tells you to switch **DEVICE** to CPU. Intersect no longer switches to the CPU on its own: before, if the GPU runtime couldn't start for a separation, it quietly used the CPU instead.
 
 ### Changed
-- Fixes to stem models now reach INTERSECT without an update. STEMS checks for an updated model list when it opens.
+- Fixes to stem models now reach Intersect without an update. STEMS checks for an updated model list when it opens.
 
 ## [0.18.0] - 2026-10-29
 
@@ -213,7 +214,7 @@ Being worked on for upcoming releases; not in a release yet.
 ## [0.17.0] - 2026-10-06
 
 ### Added
-- REX2 (`.rx2`) loop support (#52, contributed by [@cadecomposer](https://github.com/cadecomposer)): drop a `.rx2` file and INTERSECT loads the loop with every slice from the file already created, and the loop's tempo becomes that sample's BPM (stretch stays off). Slices keep their REX tails, so they ring out naturally at slower tempos. `.rx2` files also preview in the file browser and work in multi-sample sessions and presets. Decoding uses the [VelociLoops](https://github.com/kunitoki/VelociLoops) library.
+- REX2 (`.rx2`) loop support (#52, contributed by [@cadecomposer](https://github.com/cadecomposer)): drop a `.rx2` file and Intersect loads the loop with every slice from the file already created, and the loop's tempo becomes that sample's BPM (stretch stays off). Slices keep their REX tails, so they ring out naturally at slower tempos. `.rx2` files also preview in the file browser and work in multi-sample sessions and presets. Decoding uses the [VelociLoops](https://github.com/kunitoki/VelociLoops) library.
 - MIDI export (#52, contributed by [@cadecomposer](https://github.com/cadecomposer)): each sample in the sample lane has a new **MIDI** button, next to **STEMS**. Drag it into your DAW to drop a MIDI clip that plays that sample's slices in order, or click it to save a `.mid` file. REX2 loops export with their original groove.
 
 ### Changed
@@ -299,7 +300,7 @@ Being worked on for upcoming releases; not in a release yet.
 ## [0.14.0] - 2026-05-01
 
 ### Added
-- GPU-accelerated stem separation via downloadable ONNX Runtime bundles. Open SET > Stem Separation > ONNX Runtime and pick NVIDIA CUDA 12 or 13 / AMD MIGraphX on Linux, DirectML on Windows, or CoreML on macOS. Bundles download into your user data folder; restart INTERSECT after install to use the new runtime.
+- GPU-accelerated stem separation via downloadable ONNX Runtime bundles. Open SET > Stem Separation > ONNX Runtime and pick NVIDIA CUDA 12 or 13 / AMD MIGraphX on Linux, DirectML on Windows, or CoreML on macOS. Bundles download into your user data folder; restart Intersect after install to use the new runtime.
 
 ### Changed
 - Updated the ONNX Runtime this build targets to 1.24.2 on Windows and Linux; macOS stays on 1.23.2 for x64 support.
@@ -322,7 +323,7 @@ Being worked on for upcoming releases; not in a release yet.
 ### Fixed
 - Restoring multi-sample projects and undoing back to an empty session no longer leaves stale sample data loaded
 - Stem export now opens reliably from the sample lane, warning banners clear automatically, and copied release builds bundle the ONNX Runtime files they need
-- Hosted VST3 stem separation is now more stable in Ableton Live and REAPER on Windows by forcing INTERSECT to use its bundled ONNX Runtime instead of incompatible DAW-loaded versions
+- Hosted VST3 stem separation is now more stable in Ableton Live and REAPER on Windows by forcing Intersect to use its bundled ONNX Runtime instead of incompatible DAW-loaded versions
 
 ## [0.12.4] - 2026-04-12
 
@@ -353,7 +354,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Empty sample states now use clearer loading instructions, and Linux Wayland/XWayland sessions no longer suggest drag-and-drop when it is unavailable
 
 ### Fixed
-- Linux builds now load MP3 files through INTERSECT's sample browser
+- Linux builds now load MP3 files through Intersect's sample browser
 
 ## [0.12.0] - 2026-04-01
 

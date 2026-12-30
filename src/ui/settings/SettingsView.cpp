@@ -151,7 +151,7 @@ void SettingsView::paint (juce::Graphics& g)
     {
         // Version, plus a note in accent when a newer release is out (visible from every page).
         const auto font = IntersectLookAndFeel::makeFont (8.5f);
-        const auto versionText = "INTERSECT v" + juce::String (JucePlugin_VersionString);
+        const auto versionText = "Intersect v" + juce::String (JucePlugin_VersionString);
         auto area = versionArea;
         g.setFont (font);
         g.setColour (getTheme().text0);

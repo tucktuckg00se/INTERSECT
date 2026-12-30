@@ -1,4 +1,4 @@
-# INTERSECT
+# Intersect
 
 <div align="center">
 
@@ -16,20 +16,20 @@
 
 </div>
 
-INTERSECT is a free, open-source sample slicer with stem separation built in. It runs as VST3, AU or a standalone app on Windows, macOS and Linux.
+Intersect is a free, open-source sample slicer with stem separation built in. It runs as VST3, AU or a standalone app on Windows, macOS and Linux.
 
-![INTERSECT screenshot](.github/assets/screenshot.png)
+![Intersect screenshot](.github/assets/screenshot.png)
 *Theme shown: Open Color (`oc.intersectstyle`)*
 
 ## Download
 
 <div align="center">
 
-[![Download INTERSECT: free, type 0 at checkout](https://img.shields.io/badge/Download-Free%20%E2%80%94%20type%200%20at%20checkout-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
+[![Download Intersect: free, type 0 at checkout](https://img.shields.io/badge/Download-Free%20%E2%80%94%20type%200%20at%20checkout-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
 
 </div>
 
-**INTERSECT is free.** On the Gumroad page, type `0` in the price box to download it for nothing,
+**Intersect is free.** On the Gumroad page, type `0` in the price box to download it for nothing,
 or pay what you want to support development. Every build for Windows, macOS, and Linux is there.
 
 > Prefer GitHub? All builds are also attached to the [latest release](https://github.com/tucktuckg00se/INTERSECT/releases/latest), and the source is right here.
@@ -127,7 +127,7 @@ Download the latest zip for your system from [Gumroad](https://tuckyes.gumroad.c
 
 After copying, rescan plugins in your DAW.
 
-**macOS first launch:** release builds are unsigned, so macOS may report INTERSECT as "damaged" on first launch. Clear quarantine flags from a Terminal:
+**macOS first launch:** release builds are unsigned, so macOS may report Intersect as "damaged" on first launch. Clear quarantine flags from a Terminal:
 
 ```bash
 xattr -cr ~/Library/Audio/Plug-Ins/VST3/INTERSECT.vst3
@@ -150,13 +150,13 @@ Requires CMake 3.22+, a C++20 compiler, and Git. For per-OS toolchain setup, bui
 
 ## License
 
-INTERSECT is licensed under the [GNU General Public License v3.0](LICENSE). It is built with [JUCE](https://juce.com), used under the AGPLv3, and other open-source libraries and the Inter typeface; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every release zip includes both files.
+Intersect is licensed under the [GNU General Public License v3.0](LICENSE). It is built with [JUCE](https://juce.com), used under the AGPLv3, and other open-source libraries and the Inter typeface; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Every release zip includes both files.
 
 REX2 import uses [VelociLoops](https://github.com/kunitoki/VelociLoops) (public domain, Unlicense). REX2 import and MIDI export were originally contributed by [@cadecomposer](https://github.com/cadecomposer).
 
-## Support INTERSECT
+## Support Intersect
 
-INTERSECT is built and maintained by one person in their spare time. If it's earned a spot in your setup,
+Intersect is built and maintained by one person in their spare time. If it's earned a spot in your setup,
 paying a few dollars on [Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) is the most direct way to keep updates coming.
 It's completely optional, and the plugin will always be free.
 
@@ -164,6 +164,6 @@ You can also [sponsor on GitHub](https://github.com/sponsors/tucktuckg00se) or [
 
 ## Support / Known limitations
 
-- INTERSECT project recall stores sample file paths for every file in the session; if files move, relink is required.
+- Intersect project recall stores sample file paths for every file in the session; if files move, relink is required.
 - Builds are unsigned; platform security prompts (especially macOS) may require manual trust/quarantine removal.
 - Report bugs or request features via [GitHub Issues](https://github.com/tucktuckg00se/INTERSECT/issues).

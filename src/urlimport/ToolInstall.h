@@ -47,7 +47,7 @@ struct InstalledTools
         <root>/cache/                     yt-dlp's cache
 
     Every download is checked against a published SHA-256 before it is installed, and installs
-    land in a new folder, never over one another INTERSECT may be running. One process-wide lock
+    land in a new folder, never over one another Intersect may be running. One process-wide lock
     plus an inter-process lock keep instances from installing at the same time. All blocking:
     worker threads only.
 */

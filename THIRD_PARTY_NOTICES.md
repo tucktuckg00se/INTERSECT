@@ -1,6 +1,6 @@
 # Third-party notices
 
-INTERSECT is licensed under the GNU General Public License v3.0 (see `LICENSE`). Its releases
+Intersect is licensed under the GNU General Public License v3.0 (see `LICENSE`). Its releases
 include the following third-party software and fonts, each under its own license. The exact
 versions are the git submodules (and the ONNX Runtime version in `CMakeLists.txt`) of the
 release's source tag.
@@ -17,21 +17,21 @@ release's source tag.
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) headers | Stem separation API | MIT |
 | [Inter](https://github.com/rsms/inter) typeface | Interface font | SIL OFL 1.1 |
 
-The ONNX Runtime library itself is not part of INTERSECT's releases: the plug-in downloads it on
+The ONNX Runtime library itself is not part of Intersect's releases: the plug-in downloads it on
 request from the intersect-tools releases, which carry their own notices.
 
 ## JUCE
 
-INTERSECT uses the JUCE framework modules under the
+Intersect uses the JUCE framework modules under the
 [GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.html). Section 13 of
-the GPLv3 allows combining GPLv3 code with AGPLv3 code; the JUCE parts of INTERSECT's binaries stay
+the GPLv3 allows combining GPLv3 code with AGPLv3 code; the JUCE parts of Intersect's binaries stay
 under the AGPLv3. The source of the JUCE version used is the `JUCE/` submodule of each release tag.
 
 ## Bungee and Eigen
 
 Bungee and Eigen are used under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).
 Their source code is available from the links in the table above; the exact versions are the
-`bungee/` submodule (and its `submodules/eigen`) of each INTERSECT release tag. INTERSECT does not
+`bungee/` submodule (and its `submodules/eigen`) of each Intersect release tag. Intersect does not
 modify them.
 
 ## MIT License: Signalsmith Stretch, Signalsmith Linear, ONNX Runtime headers

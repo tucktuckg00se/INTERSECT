@@ -143,7 +143,7 @@ void GeneralSettingsPage::updateUpdateRow()
             buttonText = "CHECK AGAIN";
             break;
         case UpdateChecker::State::updateAvailable:
-            text = "INTERSECT " + status.latestVersion + " is available (you have " + status.currentVersion + ")";
+            text = "Intersect " + status.latestVersion + " is available (you have " + status.currentVersion + ")";
             buttonText = "VIEW RELEASE";
             accent = true;
             break;
@@ -295,7 +295,7 @@ void MidiSettingsPage::layout (RowLayout& rows)
     rows.hint ("Endless encoders sending NRPN (MSB 64) zoom and nudge the selected slice's start and end");
 
     consumeToggle.setBounds (rows.row ("Consume NRPN CCs").removeFromLeft (SettingsToggle::kPreferredWidth));
-    rows.hint ("Keep the NRPN edit CCs from passing through to instruments after INTERSECT");
+    rows.hint ("Keep the NRPN edit CCs from passing through to instruments after Intersect");
 
     auto channelRow = rows.row ("Channel");
     channelStepper.setBounds (channelRow.removeFromLeft (Stepper::kPreferredWidth));
@@ -378,7 +378,7 @@ void FilesSettingsPage::layout (RowLayout& rows)
 
     modeChips.setBounds (rows.row ("Default folder").removeFromLeft (220));
     rows.hint (chosenMode ? "FILES opens in the folder below every time; Back returns to where you were"
-                          : "FILES opens where you last browsed in any INTERSECT, also after a restart");
+                          : "FILES opens where you last browsed in any Intersect, also after a restart");
 
     auto folderRow = rows.row ("Folder");
     folderField.setBounds (placeButtonsRight (folderRow, { &chooseButton, &clearButton }));

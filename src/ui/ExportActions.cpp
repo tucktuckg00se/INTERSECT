@@ -103,7 +103,7 @@ juce::File ExportActions::sampleAudioFile (int sampleId)
     if (! AppFiles::isRex2File (source))
         return source;   // the original file: the DAW imports or references it itself
 
-    // REX2: hand over what INTERSECT plays (rendered slices with their tails) as a WAV.
+    // REX2: hand over what Intersect plays (rendered slices with their tails) as a WAV.
     const auto& buffer = sampleSnap->buffer;
     const int start = juce::jlimit (0, buffer.getNumSamples(), sample->startFrame);
     const int numFrames = juce::jlimit (0, buffer.getNumSamples() - start, sample->numFrames);

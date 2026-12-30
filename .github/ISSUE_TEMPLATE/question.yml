@@ -1,5 +1,5 @@
 name: Question
-description: Ask a question about using INTERSECT
+description: Ask a question about using Intersect
 labels: ["question"]
 body:
   - type: textarea

@@ -2,7 +2,7 @@
 #include <juce_core/juce_core.h>
 #include <optional>
 
-/** Is there a newer INTERSECT release? One request to GitHub's "latest release" endpoint, which
+/** Is there a newer Intersect release? One request to GitHub's "latest release" endpoint, which
     already leaves drafts and pre-releases out. */
 namespace UpdateCheck
 {

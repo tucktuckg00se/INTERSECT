@@ -241,7 +241,7 @@ void UrlImportPanel::copyDetails()
 {
     const auto tools = processor.getUrlImportJob().readInstalled();
     juce::String text;
-    text << "INTERSECT URL import\n"
+    text << "Intersect URL import\n"
          << "Link: " << outcomeUrl << "\n"
          << "yt-dlp " << (tools.ytDlpVersion.isNotEmpty() ? tools.ytDlpVersion : juce::String ("(not installed)"))
          << " (" << UrlImport::channelToString (tools.ytDlpChannel) << "), ffmpeg " << tools.ffmpegVersion

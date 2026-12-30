@@ -524,7 +524,7 @@ public:
     IntersectStandaloneApp()
     {
         juce::PropertiesFile::Options options;
-        options.applicationName = JucePlugin_Name;
+        options.applicationName = "INTERSECT";   // the settings file's name: keeps the audio setup people have
         options.filenameSuffix = ".settings";
         options.osxLibrarySubFolder = "Application Support";
        #if JUCE_LINUX || JUCE_BSD

@@ -125,7 +125,7 @@ void makeExecutable (const juce::File& file)
    #endif
 }
 
-/** Gatekeeper refuses quarantined downloads, including yt-dlp's bundled dylibs. INTERSECT's own
+/** Gatekeeper refuses quarantined downloads, including yt-dlp's bundled dylibs. Intersect's own
     downloads aren't quarantined, but a host may add the flag; clear it on everything. */
 void clearQuarantine (const juce::File& folder)
 {
@@ -166,7 +166,7 @@ juce::String firstLine (const juce::StringArray& lines)
 
 //==============================================================================
 
-/** Held while installing: one installer per process (two INTERSECT instances in a DAW share one)
+/** Held while installing: one installer per process (two Intersect instances in a DAW share one)
     and one across processes. Waits with cancel checks instead of blocking. */
 class ToolInstall::Lock
 {
@@ -177,7 +177,7 @@ public:
         auto waiting = [&]
         {
             if (! toldUser)
-                context.progress ("Waiting for another INTERSECT to finish setting up URL import", -1.0f);
+                context.progress ("Waiting for another Intersect to finish setting up URL import", -1.0f);
             toldUser = true;
         };
 
@@ -373,7 +373,7 @@ ToolInstall::Outcome ToolInstall::ensure (const InstallContext& context, Channel
     }
     if (manifestUrl.isEmpty())
     {
-        mediaError = "couldn't find INTERSECT's audio tools on GitHub; check your internet connection";
+        mediaError = "couldn't find Intersect's audio tools on GitHub; check your internet connection";
     }
     else
     {
@@ -580,7 +580,7 @@ void ToolInstall::collectGarbage (const juce::var& state) const
         if ((now - entry.getModificationTime()).inMilliseconds() > kStaleStagingMs)
             entry.getFile().isDirectory() ? (void) entry.getFile().deleteRecursively() : (void) entry.getFile().deleteFile();
 
-    // Keep the current and the previous version of each tool: another INTERSECT may still be
+    // Keep the current and the previous version of each tool: another Intersect may still be
     // running the previous one. On Windows a folder that is in use simply fails to delete.
     auto prune = [this, &state] (const char* folder, const char* current, const char* previous)
     {
@@ -606,7 +606,7 @@ bool ToolInstall::removeAll (const InstallContext& context, juce::String& error)
     context.progress ("Removing the URL import tools", -1.0f);
     if (root.exists() && ! root.deleteRecursively())
     {
-        error = "some files are in use (is another INTERSECT importing?); close it and try again";
+        error = "some files are in use (is another Intersect importing?); close it and try again";
         return false;
     }
     return true;

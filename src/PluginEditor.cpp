@@ -591,7 +591,7 @@ void IntersectEditor::setSettingsVisible (bool shouldBeVisible)
 
     if (settingsVisible)
     {
-        // Opening settings is the only time INTERSECT asks GitHub for a newer release (at most every 6 h).
+        // Opening settings is the only time Intersect asks GitHub for a newer release (at most every 6 h).
         processor.getUpdateChecker().checkIfStale (JucePlugin_VersionString, false);
         settingsView.reloadActivePage();
         settingsView.setVisible (true);
@@ -1099,7 +1099,7 @@ void IntersectEditor::ensureDefaultThemes()
     if (! dir.createDirectory())
         return;  // sandboxed or read-only — fall back to in-memory defaults
 
-    // Only when it's missing: people who had INTERSECT before v0.22 keep the dark theme they know.
+    // Only when it's missing: people who had Intersect before v0.22 keep the dark theme they know.
     auto darkFile = dir.getChildFile ("dark.intersectstyle");
     if (! darkFile.existsAsFile())
         darkFile.replaceWithText (ThemeData::darkTheme().toThemeFile());

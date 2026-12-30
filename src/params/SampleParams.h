@@ -9,7 +9,7 @@
 /** Sample-level parameters: the defaults every slice of ONE session sample inherits unless
     the slice locks its own value.
 
-    INTERSECT has three levels:
+    Intersect has three levels:
       - plugin level  — shared by the whole kit (max voices, root note, NRPN, UI scale);
       - sample level  — this struct, stored separately for each session sample;
       - slice level   — Slice fields, used only when the matching lock bit is set.

@@ -8,7 +8,7 @@
 #include <optional>
 #include <vector>
 
-/** Everything INTERSECT saves for a project or preset (the getStateInformation blob), as plain
+/** Everything Intersect saves for a project or preset (the getStateInformation blob), as plain
     data. StateFormat reads and writes it; the processor captures one from its engine and applies
     one back (IntersectProcessor::captureSessionState / applySessionState). No threads, no
     processor: this file only knows the format.

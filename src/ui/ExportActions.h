@@ -9,7 +9,7 @@ class SampleLane;
 class SliceLane;
 
 /** The sample lane's export chips (owned by the editor, which wires the lane to it):
-    - AUDIO: a sample's own file (an .rx2 as a WAV of what INTERSECT plays); on a group, each
+    - AUDIO: a sample's own file (an .rx2 as a WAV of what Intersect plays); on a group, each
       unmuted member's own file.
     - SLICES: one WAV per slice, the slice's raw audio (#65); on a group, one per member each slice
       plays. Dragging a block out of the slice lane gives that one slice's files.

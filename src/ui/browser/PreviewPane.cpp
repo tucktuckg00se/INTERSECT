@@ -292,7 +292,7 @@ void PreviewPane::paint (juce::Graphics& g)
         }
         case Mode::preset:
             title = focus.file.getFileNameWithoutExtension();
-            subtitle = "INTERSECT preset";
+            subtitle = "Intersect preset";
             break;
         case Mode::folder:
             title = focus.file.getFileName().isNotEmpty() ? focus.file.getFileName() : focus.file.getFullPathName();

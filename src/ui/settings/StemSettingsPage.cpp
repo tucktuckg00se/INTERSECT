@@ -387,7 +387,7 @@ void StemSettingsPage::layout (RowLayout& rows)
             rows.gap (ItemRow::kPitch - ItemRow::kHeight - kRowGap);
         }
         rows.gap (kRowGap);
-        rows.hint ("A newly activated runtime is used after INTERSECT restarts");
+        rows.hint ("A newly activated runtime is used after Intersect restarts");
     }
 
     rows.section ("Models");

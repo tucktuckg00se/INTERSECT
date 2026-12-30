@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug or crash in INTERSECT
+description: Report a bug or crash in Intersect
 labels: ["bug"]
 body:
   - type: textarea
@@ -34,7 +34,7 @@ body:
     attributes:
       label: Error Message
       description: >-
-        If INTERSECT showed a red message in the top bar, paste it here.
+        If Intersect showed a red message in the top bar, paste it here.
         **Click the red text to copy it** (hover shows "Copy message").
         It disappears after about 5 seconds, so click right away.
         A screenshot works if you can't copy it.
@@ -89,7 +89,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: INTERSECT Version
+      label: Intersect Version
       placeholder: e.g., v0.11.0
 
   - type: textarea

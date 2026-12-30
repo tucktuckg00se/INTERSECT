@@ -198,7 +198,7 @@ bool loadOrtSharedLibrary (const juce::File& libraryFile, juce::String& errorMes
     if (api == nullptr)
     {
         errorMessage = "ONNX Runtime at " + libraryFile.getFullPathName()
-                     + " is not compatible with the version this build of INTERSECT was compiled against";
+                     + " is not compatible with the version this build of Intersect was compiled against";
         return false;
     }
 
@@ -246,7 +246,7 @@ Ort::Env& getOrtEnv()
 
 juce::String describeGpuUnavailable (const juce::String& details)
 {
-    return "GPU unavailable: INTERSECT couldn't start the GPU runtime. Switch DEVICE to CPU to separate on the CPU. Details: "
+    return "GPU unavailable: Intersect couldn't start the GPU runtime. Switch DEVICE to CPU to separate on the CPU. Details: "
          + details;
 }
 
@@ -387,7 +387,7 @@ public:
     {
        #if JUCE_MAC
         if (IOPMAssertionCreateWithName (kIOPMAssertionTypePreventUserIdleSystemSleep, kIOPMAssertionLevelOn,
-                                         CFSTR ("INTERSECT is separating stems"), &assertion) != kIOReturnSuccess)
+                                         CFSTR ("Intersect is separating stems"), &assertion) != kIOReturnSuccess)
             assertion = kIOPMNullAssertionID;
        #elif JUCE_WINDOWS
         ::SetThreadExecutionState (ES_CONTINUOUS | ES_SYSTEM_REQUIRED);
@@ -800,7 +800,7 @@ bool runStemInference (StemModelRunner& runner,
                                          shouldCancel, thread, progress, monitor, errorMessage);
     }
 
-    errorMessage = "This stem model needs a newer version of INTERSECT";
+    errorMessage = "This stem model needs a newer version of Intersect";
     return false;
 }
 
@@ -851,7 +851,7 @@ juce::String getStemGpuAvailabilityError()
         if (errorMessage.isEmpty())
             errorMessage = providerLabel + " is not available in the installed runtime bundle.";
 
-        return providerLabel + " export unavailable. INTERSECT could not start the "
+        return providerLabel + " export unavailable. Intersect could not start the "
              + providerLabel + " runtime on this system. Switch DEVICE to CPU or install the required "
              + providerLabel + " runtime. Details: " + errorMessage;
     }
@@ -985,7 +985,7 @@ void StemSeparationJob::run()
     const auto describeJob = [&]
     {
         juce::StringArray lines;
-        lines.add ("INTERSECT " + juce::String (JucePlugin_VersionString) + " on " + juce::SystemStats::getOperatingSystemName()
+        lines.add ("Intersect " + juce::String (JucePlugin_VersionString) + " on " + juce::SystemStats::getOperatingSystemName()
                    + ", ONNX Runtime " + ortVersionString() + ", device " + deviceLabel);
         if (gpuInfo.valid)
             lines.add (gpuInfo.describe());
@@ -1030,7 +1030,7 @@ void StemSeparationJob::run()
 
         stemLog ("---- " + jobCatalogEntry.menuLabel + " (" + jobModelPath.getFileName() + ") on "
                  + deviceLabel + ", ONNX Runtime "
-                 + ortVersionString() + ", INTERSECT " + juce::String (JucePlugin_VersionString) + ", "
+                 + ortVersionString() + ", Intersect " + juce::String (JucePlugin_VersionString) + ", "
                  + juce::SystemStats::getOperatingSystemName() + ", "
                  + juce::String (inferenceAudio.getNumSamples() / juce::jmax (1.0, modelRate), 1) + " s of audio");
         if (gpuInfo.valid)

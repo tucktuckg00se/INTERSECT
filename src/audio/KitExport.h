@@ -11,11 +11,11 @@
     Message thread or a worker. */
 namespace KitExport
 {
-    /** "song.wav" -> "song", legal as a file name; "INTERSECT" when nothing is left. */
+    /** "song.wav" -> "song", legal as a file name; "Intersect" when nothing is left. */
     juce::String legalBaseName (const juce::String& fileName);
 
     /** Only letters, digits, '-', '_' and '.' (others become '_'), never starting with '.', for temp
-        files every drop target can parse; "INTERSECT" when nothing is left. */
+        files every drop target can parse; "Intersect" when nothing is left. */
     juce::String safeFileName (const juce::String& name);
 
     /** AUDIO on a group: the members to hand over, in member order. A muted member or one whose

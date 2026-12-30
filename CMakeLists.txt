@@ -148,7 +148,8 @@ juce_add_plugin(Intersect
     PLUGIN_MANUFACTURER_CODE Intx
     PLUGIN_CODE Ixsr
     FORMATS VST3 AU Standalone
-    PRODUCT_NAME "INTERSECT"
+    PRODUCT_NAME "INTERSECT"        # file names: projects and installs look for these, so they stay
+    PLUGIN_NAME "Intersect"         # the name hosts show
     VERSION "${INTERSECT_VERSION}"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE

@@ -144,7 +144,7 @@ enum class StemGpuAdvice
     recommended,   // slow on the CPU
 };
 
-// What a model needs to run, as measured with INTERSECT's CPU settings on a fast desktop CPU.
+// What a model needs to run, as measured with Intersect's CPU settings on a fast desktop CPU.
 // Zero means not known.
 struct StemModelRequirements
 {

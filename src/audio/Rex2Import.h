@@ -9,7 +9,7 @@
     tempo). decodeFile() renders every slice with VelociLoops (including any
     transient-stretch tails), concatenates them into a single stereo buffer and
     reports the span of each slice inside that buffer, so the caller can turn
-    them straight into INTERSECT slices.
+    them straight into Intersect slices.
 
     Because tails make the rendered buffer longer than the original loop, each
     span also carries the slice's musical position (in quarter-note beats from

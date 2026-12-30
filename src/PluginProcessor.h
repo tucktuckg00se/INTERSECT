@@ -55,7 +55,7 @@ public:
     bool hasEditor() const override { return true; }
 
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
-    const juce::String getName() const override { return "INTERSECT"; }
+    const juce::String getName() const override { return "Intersect"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     double getTailLengthSeconds() const override { return 5.0; }  // max ADSR release is 5000 ms
