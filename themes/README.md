@@ -6,7 +6,7 @@
 2. Put the file in your themes folder. [Where is the themes folder?](https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live)
 3. Pick the theme in Intersect under **SET > General > Theme**.
 
-**Did you use Intersect v0.21 or older?** Your `dark` is still the one you know, which is called `dark-classic` here. To switch to the new one, update Intersect, delete `dark.intersectstyle` from your themes folder and restart Intersect. To keep both, also download `dark-classic`.
+**Did you use Intersect v0.21.0 or older?** Your `dark` is still the one you know, which is called `dark-classic` here. To switch to the new one, update Intersect, delete `dark.intersectstyle` from your themes folder and restart Intersect. To keep both, also download `dark-classic`.
 
 <table>
 <tr>
@@ -14,7 +14,7 @@
 <td width="50%" valign="top"><img src="images/light.png" alt="Intersect with the light theme"><br><b>light</b> · <a href="light.intersectstyle">Download</a><br>The default light theme</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="images/dark-classic.png" alt="Intersect with the dark-classic theme"><br><b>dark-classic</b> · <a href="dark-classic.intersectstyle">Download</a><br>The default dark theme up to v0.21</td>
+<td width="50%" valign="top"><img src="images/dark-classic.png" alt="Intersect with the dark-classic theme"><br><b>dark-classic</b> · <a href="dark-classic.intersectstyle">Download</a><br>The default dark theme up to v0.21.0</td>
 <td width="50%" valign="top"><img src="images/cool.png" alt="Intersect with the cool theme"><br><b>cool</b> · <a href="cool.intersectstyle">Download</a><br>Like <code>dark</code>, with slices in blue and teal</td>
 </tr>
 <tr>

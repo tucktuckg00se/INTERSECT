@@ -18,8 +18,7 @@
 
 Intersect is a free, open-source sample slicer with stem separation built in. It runs as VST3, AU or a standalone app on Windows, macOS and Linux.
 
-![Intersect screenshot](.github/assets/screenshot.png)
-*Theme shown: Open Color (`oc.intersectstyle`)*
+![Intersect: a sample slicer instrument with built-in stem separation. The plugin with a sliced song and a group of its stems](.github/assets/screenshot.png)
 
 ## Download
 

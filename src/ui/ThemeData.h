@@ -60,7 +60,7 @@ struct ThemeData
         return t;
     }
 
-    /** The default dark theme up to v0.21. Theme files that leave out a colour still get it from here, so they look the same as before. */
+    /** The default dark theme up to v0.21.0. Theme files that leave out a colour still get it from here, so they look the same as before. */
     static ThemeData darkClassicTheme()
     {
         ThemeData t;
