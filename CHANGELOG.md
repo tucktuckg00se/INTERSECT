@@ -14,6 +14,8 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-29
+
 ### Added
 - Four more themes: **cool**, **clean**, **modus** and **dark-classic**, the default dark theme until now. The new [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all twelve themes with a screenshot and a download link.
 
