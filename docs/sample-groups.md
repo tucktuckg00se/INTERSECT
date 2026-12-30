@@ -89,7 +89,7 @@ Items with `›` open their list in the same box; click the heading or press `Le
 
 ## 7. Export
 
-`AUDIO` on the group's block gives you each sample's own file, leaving out muted ones: drag it into your DAW for one file per stem, or click it to save them into a new folder. `SLICES` gives one WAV per slice for each sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`), each sample's own audio without the group's levels; dragging a slice's block out of the slice lane gives that slice's files. `MIDI` gives a clip of the group's slices, like any sample's.
+`AUDIO` on the group's block gives you each sample's own file, leaving out muted ones: drag it into your DAW for one file per stem, or click it to save them into a new folder. `SLICES` gives one WAV per slice for each sample it plays (`song_Drums_03.wav`, `song_Bass_03.wav`), each sample's own audio without the group's levels; `Shift` + dragging a slice's block out of the slice lane gives that slice's files. `MIDI` gives a clip of the group's slices, like any sample's.
 
 ## 8. Leaving a group, copies and limits
 

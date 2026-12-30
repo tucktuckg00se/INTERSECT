@@ -920,31 +920,6 @@ void WaveformView::mouseDown (const juce::MouseEvent& e)
         const auto& s = ui.slices[(size_t) sel];
         if (isEditableSlice (s))
         {
-            auto tryBeginMouseBoundsDrag = [&] (DragMode newMode) -> bool
-            {
-                int expectedOwner = 0;
-                if (! processor.liveDragOwner.compare_exchange_strong (expectedOwner, 1,
-                                                                       std::memory_order_acq_rel,
-                                                                       std::memory_order_acquire)
-                    && expectedOwner != 1)
-                {
-                    return false;
-                }
-
-                processor.liveDragBoundsStart.store (s.startSample, std::memory_order_relaxed);
-                processor.liveDragBoundsEnd.store   (s.endSample,   std::memory_order_relaxed);
-                processor.liveDragSliceIdx.store    (sel,           std::memory_order_release);
-
-                IntersectProcessor::Command gestureCmd;
-                gestureCmd.type = IntersectProcessor::CmdBeginGesture;
-                processor.pushCommand (gestureCmd);
-                dragMode = newMode;
-                dragSliceIdx = sel;
-                dragPreviewStart = s.startSample;
-                dragPreviewEnd = s.endSample;
-                return true;
-            };
-
             auto beginLoopHandleDrag = [&] (DragMode newMode, const LoopDisplayState& loopState)
             {
                 IntersectProcessor::Command gestureCmd;
@@ -983,23 +958,23 @@ void WaveformView::mouseDown (const juce::MouseEvent& e)
 
             if (std::abs (e.x - x1) < 6)
             {
-                if (tryBeginMouseBoundsDrag (DragEdgeLeft))
+                if (beginBoundsDrag (DragEdgeLeft, sel))
                     return;
             }
             if (std::abs (e.x - x2) < 6)
             {
-                if (tryBeginMouseBoundsDrag (DragEdgeRight))
+                if (beginBoundsDrag (DragEdgeRight, sel))
                     return;
             }
 
             if (e.x > x1 && e.x < x2)
             {
-                dragSliceIdx = sel;
-                dragOffset   = samplePos - s.startSample;
-                dragSliceLen = s.endSample - s.startSample;
-
                 if (e.mods.isCtrlDown())
                 {
+                    dragSliceIdx = sel;
+                    dragOffset   = samplePos - s.startSample;
+                    dragSliceLen = s.endSample - s.startSample;
+
                     IntersectProcessor::Command gestureCmd;
                     gestureCmd.type = IntersectProcessor::CmdBeginGesture;
                     processor.pushCommand (gestureCmd);
@@ -1009,25 +984,7 @@ void WaveformView::mouseDown (const juce::MouseEvent& e)
                 }
                 else
                 {
-                    int expectedOwner = 0;
-                    if (! processor.liveDragOwner.compare_exchange_strong (expectedOwner, 1,
-                                                                           std::memory_order_acq_rel,
-                                                                           std::memory_order_acquire)
-                        && expectedOwner != 1)
-                    {
-                        return;
-                    }
-
-                    IntersectProcessor::Command gestureCmd;
-                    gestureCmd.type = IntersectProcessor::CmdBeginGesture;
-                    processor.pushCommand (gestureCmd);
-
-                    dragMode = MoveSlice;
-                    dragPreviewStart = s.startSample;
-                    dragPreviewEnd = s.endSample;
-                    processor.liveDragBoundsStart.store (dragPreviewStart, std::memory_order_relaxed);
-                    processor.liveDragBoundsEnd.store   (dragPreviewEnd,   std::memory_order_relaxed);
-                    processor.liveDragSliceIdx.store    (dragSliceIdx,     std::memory_order_release);
+                    beginSliceMove (sel, e.x);
                 }
                 return;
             }
@@ -1124,35 +1081,11 @@ void WaveformView::mouseDrag (const juce::MouseEvent& e)
     }
     else if (dragMode == MoveSlice && dragSliceIdx >= 0)
     {
-        const auto& s = ui.slices[(size_t) dragSliceIdx];
-        const auto* owner = findSessionSampleById (sampleSnap, s.sampleId);
-        int newStart = samplePos - dragOffset;
-        int newEnd = newStart + dragSliceLen;
-
-        // Clamp to sample bounds
-        const int minStart = owner != nullptr ? owner->startFrame : 0;
-        const int maxEnd = owner != nullptr ? owner->startFrame + owner->numFrames : sampleSnap->buffer.getNumSamples();
-        if (newStart < minStart) { newStart = minStart; newEnd = minStart + dragSliceLen; }
-        if (newEnd > maxEnd) { newEnd = maxEnd; newStart = maxEnd - dragSliceLen; }
-
-        dragPreviewStart = newStart;
-        dragPreviewEnd = newEnd;
+        dragSliceMove (e.x);
     }
 
-    // Push live bounds to the audio engine so note-ons during drag use the
-    // current edge position. Written before the idx store (release) so the
-    // audio thread sees consistent values after its acquire load on idx.
-    if ((dragMode == DragEdgeLeft || dragMode == DragEdgeRight || dragMode == MoveSlice)
-        && dragSliceIdx >= 0)
-    {
-        if (processor.liveDragOwner.load (std::memory_order_acquire) == 2)
-            return;
-
-        processor.liveDragBoundsStart.store (dragPreviewStart, std::memory_order_relaxed);
-        processor.liveDragBoundsEnd.store   (dragPreviewEnd,   std::memory_order_relaxed);
-        processor.liveDragOwner.store       (1,                std::memory_order_release);
-        processor.liveDragSliceIdx.store    (dragSliceIdx,     std::memory_order_release);
-    }
+    if ((dragMode == DragEdgeLeft || dragMode == DragEdgeRight) && dragSliceIdx >= 0)
+        publishDragBounds();
 
     if (dragMode == DuplicateSlice && dragSliceIdx >= 0)
     {
@@ -1228,16 +1161,7 @@ void WaveformView::mouseUp (const juce::MouseEvent& e)
     }
     else if (dragMode == DragEdgeLeft || dragMode == DragEdgeRight || dragMode == MoveSlice)
     {
-        if (dragSliceIdx >= 0)
-        {
-            IntersectProcessor::Command cmd;
-            cmd.type = IntersectProcessor::CmdSetSliceBounds;
-            cmd.intParam1 = dragSliceIdx;
-            cmd.intParam2 = dragPreviewStart;
-            cmd.positions[0] = dragPreviewEnd;
-            cmd.numPositions = 1;
-            processor.pushCommand (cmd);
-        }
+        commitDragBounds();
     }
     else if (dragMode == DragLoopLeft || dragMode == DragLoopRight)
     {
@@ -1297,6 +1221,108 @@ void WaveformView::mouseUp (const juce::MouseEvent& e)
         processor.pushCommand (cmd);
     }
 
+    endDrag();
+}
+
+bool WaveformView::beginBoundsDrag (DragMode newMode, int sliceIdx)
+{
+    const auto& s = processor.getUiSliceSnapshot().slices[(size_t) sliceIdx];
+    int expectedOwner = 0;
+    if (! processor.liveDragOwner.compare_exchange_strong (expectedOwner, 1,
+                                                           std::memory_order_acq_rel,
+                                                           std::memory_order_acquire)
+        && expectedOwner != 1)
+    {
+        return false;
+    }
+
+    processor.liveDragBoundsStart.store (s.startSample, std::memory_order_relaxed);
+    processor.liveDragBoundsEnd.store   (s.endSample,   std::memory_order_relaxed);
+    processor.liveDragSliceIdx.store    (sliceIdx,      std::memory_order_release);
+
+    IntersectProcessor::Command gestureCmd;
+    gestureCmd.type = IntersectProcessor::CmdBeginGesture;
+    processor.pushCommand (gestureCmd);
+    dragMode = newMode;
+    dragSliceIdx = sliceIdx;
+    dragPreviewStart = s.startSample;
+    dragPreviewEnd = s.endSample;
+    return true;
+}
+
+// Push live bounds to the audio engine so note-ons during drag use the
+// current edge position. Written before the idx store (release) so the
+// audio thread sees consistent values after its acquire load on idx.
+void WaveformView::publishDragBounds()
+{
+    if (processor.liveDragOwner.load (std::memory_order_acquire) == 2)
+        return;
+
+    processor.liveDragBoundsStart.store (dragPreviewStart, std::memory_order_relaxed);
+    processor.liveDragBoundsEnd.store   (dragPreviewEnd,   std::memory_order_relaxed);
+    processor.liveDragOwner.store       (1,                std::memory_order_release);
+    processor.liveDragSliceIdx.store    (dragSliceIdx,     std::memory_order_release);
+}
+
+void WaveformView::commitDragBounds()
+{
+    if (dragSliceIdx < 0)
+        return;
+
+    IntersectProcessor::Command cmd;
+    cmd.type = IntersectProcessor::CmdSetSliceBounds;
+    cmd.intParam1 = dragSliceIdx;
+    cmd.intParam2 = dragPreviewStart;
+    cmd.positions[0] = dragPreviewEnd;
+    cmd.numPositions = 1;
+    processor.pushCommand (cmd);
+}
+
+bool WaveformView::beginSliceMove (int sliceIdx, int x)
+{
+    const auto& ui = processor.getUiSliceSnapshot();
+    if (sliceIdx < 0 || sliceIdx >= ui.numSlices || ! isEditableSlice (ui.slices[(size_t) sliceIdx]))
+        return false;
+
+    const auto& s = ui.slices[(size_t) sliceIdx];
+    dragOffset   = pixelToSample (x) - s.startSample;
+    dragSliceLen = s.endSample - s.startSample;
+    return beginBoundsDrag (MoveSlice, sliceIdx);
+}
+
+void WaveformView::dragSliceMove (int x)
+{
+    const auto sampleSnap = processor.sampleData.getSnapshot();
+    const auto& ui = processor.getUiSliceSnapshot();
+    if (dragMode != MoveSlice || sampleSnap == nullptr || dragSliceIdx < 0 || dragSliceIdx >= ui.numSlices)
+        return;
+
+    const int numFrames = sampleSnap->buffer.getNumSamples();
+    const auto* owner = findSessionSampleById (sampleSnap, ui.slices[(size_t) dragSliceIdx].sampleId);
+    int newStart = juce::jlimit (0, numFrames, pixelToSample (x)) - dragOffset;
+    int newEnd = newStart + dragSliceLen;
+
+    // Clamp to sample bounds
+    const int minStart = owner != nullptr ? owner->startFrame : 0;
+    const int maxEnd = owner != nullptr ? owner->startFrame + owner->numFrames : numFrames;
+    if (newStart < minStart) { newStart = minStart; newEnd = minStart + dragSliceLen; }
+    if (newEnd > maxEnd) { newEnd = maxEnd; newStart = maxEnd - dragSliceLen; }
+
+    dragPreviewStart = newStart;
+    dragPreviewEnd = newEnd;
+    publishDragBounds();
+}
+
+void WaveformView::finishSliceMove()
+{
+    if (dragMode != MoveSlice)
+        return;
+    commitDragBounds();
+    endDrag();
+}
+
+void WaveformView::endDrag()
+{
     // Deactivate live drag so the audio thread stops overriding slice bounds.
     // Must happen before dragSliceIdx is cleared so there's no window where
     // a stale idx could re-activate on the next block.

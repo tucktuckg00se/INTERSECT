@@ -183,41 +183,65 @@ std::vector<int> SliceLane::slicesAt (int x) const
     return found;
 }
 
+void SliceLane::selectSlice (int sliceIdx)
+{
+    IntersectProcessor::Command cmd;
+    cmd.type = IntersectProcessor::CmdSelectSlice;
+    cmd.intParam1 = sliceIdx;
+    processor.pushCommand (cmd);
+}
+
+int SliceLane::toWaveformX (int x) const
+{
+    return waveformView->getLocalPoint (this, juce::Point<int> (x, 0)).x;
+}
+
 void SliceLane::mouseDown (const juce::MouseEvent& e)
 {
     if (onInteraction != nullptr)
         onInteraction();
 
     pressedSlice = -1;
+    cycleOnRelease = false;
     dragStarted = false;
+    movingSlice = false;
 
     const auto overlapping = slicesAt (e.x);
     if (overlapping.empty())
         return;
 
-    // Clicking the selected slice again cycles to the next one under the pointer.
+    // The selected slice stays selected while it's pressed, so a drag gets that one.
     const int current = processor.getUiSliceSnapshot().selectedSlice;
-    auto it = std::find (overlapping.begin(), overlapping.end(), current);
-    int target = overlapping.front();
-    if (it != overlapping.end())
-    {
-        ++it;
-        target = it == overlapping.end() ? overlapping.front() : *it;
-    }
-
-    IntersectProcessor::Command cmd;
-    cmd.type = IntersectProcessor::CmdSelectSlice;
-    cmd.intParam1 = target;
-    processor.pushCommand (cmd);
-    pressedSlice = target;
+    cycleOnRelease = std::find (overlapping.begin(), overlapping.end(), current) != overlapping.end();
+    pressedSlice = cycleOnRelease ? current : overlapping.front();
+    if (! cycleOnRelease)
+        selectSlice (pressedSlice);
 }
 
 void SliceLane::mouseDrag (const juce::MouseEvent& e)
 {
-    if (pressedSlice < 0 || dragStarted || e.getDistanceFromDragStart() < 4)
+    if (movingSlice)
+    {
+        waveformView->dragSliceMove (toWaveformX (e.x));
+        return;
+    }
+    if (pressedSlice < 0 || dragStarted || ! e.mods.isLeftButtonDown() || e.getDistanceFromDragStart() < 4)
         return;
 
-    dragStarted = true;   // written once per press, even if the drag is refused
+    dragStarted = true;   // once per press, even if the drag is refused
+    if (e.mods.isShiftDown())
+    {
+        dragOutFiles();
+        return;
+    }
+    movingSlice = waveformView != nullptr
+        && waveformView->beginSliceMove (pressedSlice, toWaveformX (e.getMouseDownX()));
+    if (movingSlice)
+        waveformView->dragSliceMove (toWaveformX (e.x));
+}
+
+void SliceLane::dragOutFiles()
+{
     if (getSliceFilesForDrag == nullptr)
         return;
     auto files = getSliceFilesForDrag (pressedSlice);
@@ -226,13 +250,26 @@ void SliceLane::mouseDrag (const juce::MouseEvent& e)
         ExternalFileDrag::start (*this, files);
 }
 
-void SliceLane::mouseUp (const juce::MouseEvent&)
+void SliceLane::mouseUp (const juce::MouseEvent& e)
 {
+    if (movingSlice)
+        waveformView->finishSliceMove();
+    else if (cycleOnRelease && ! dragStarted)
+    {
+        // Clicking the selected slice again cycles to the next one under the pointer.
+        const auto overlapping = slicesAt (e.getMouseDownX());
+        auto it = std::find (overlapping.begin(), overlapping.end(), pressedSlice);
+        if (it != overlapping.end())
+            selectSlice (++it == overlapping.end() ? overlapping.front() : *it);
+    }
+
     pressedSlice = -1;
+    cycleOnRelease = false;
     dragStarted = false;
+    movingSlice = false;
 }
 
 juce::String SliceLane::getTooltip()
 {
-    return slicesAt (getMouseXYRelative().x).empty() ? juce::String() : juce::String ("Drag to export slice");
+    return slicesAt (getMouseXYRelative().x).empty() ? juce::String() : juce::String ("Drag to move, Shift+drag to export");
 }

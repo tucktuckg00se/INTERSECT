@@ -2039,6 +2039,10 @@ void IntersectProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         blocksSinceGestureActivity = 0;
         commitMidiSliceBoundaryGestureIfIdle (buffer.getNumSamples());
     }
+    else if (gestureSnapshotCaptured && liveDragSliceIdx.load (std::memory_order_acquire) >= 0)
+    {
+        blocksSinceGestureActivity = 0;   // still dragging a slice: its undo step holds where it was before
+    }
     else if (gestureSnapshotCaptured)
     {
         ++blocksSinceGestureActivity;

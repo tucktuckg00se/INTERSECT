@@ -39,6 +39,12 @@ public:
     bool getActiveSlicePreview (int& sliceIdx, int& startSample, int& endSample) const;
     bool isInteracting() const noexcept;
 
+    /** Moving a slice, also from its block in the slice lane. `x` is in this view's pixels; false when the
+        slice can't be moved now (missing sample, or MIDI is editing a slice). One undo step. */
+    bool beginSliceMove (int sliceIdx, int x);
+    void dragSliceMove (int x);
+    void finishSliceMove();
+
     void setSliceDrawMode (bool active);
     bool isSliceDrawModeActive() const noexcept { return sliceDrawMode; }
     void showOverlayHint (const juce::String& text, int durationMs, bool stickyUntilAction = false);
@@ -94,6 +100,11 @@ private:
     int pixelToSample (int px) const;
     int sampleToPixel (int sample) const;
     ViewState buildViewState (const SampleData::SnapshotPtr& sampleSnap) const;
+    /** A drag of a slice's edges or of the whole slice: heard and drawn live, stored on release. */
+    bool beginBoundsDrag (DragMode newMode, int sliceIdx);
+    void publishDragBounds();
+    void commitDragBounds();
+    void endDrag();
     void syncAltStateFromMods (const juce::ModifierKeys& mods);
     void timerCallback() override;
 

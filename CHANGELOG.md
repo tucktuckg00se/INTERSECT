@@ -25,6 +25,7 @@ Being worked on for upcoming releases; not in a release yet.
 - **STEMS** lists a model's stems in an even grid with tick boxes, so long lists are easier to scan.
 - The icons in the sample lane are redrawn as solid shapes and react when you hover. A short line sets the exports, **STEMS** or **MIX**, and remove apart. With many samples loaded you see more of each name.
 - In **FILES**, **PLAY**, **AUTO** and **VOL** sit right under the preview's waveform.
+- Drag a slice's block in the slice lane to move the slice. To get its WAV into your DAW, hold **Shift** while you drag, which used to work without a key.
 - The selected slice is easier to see: its block in the slice lane, its edges and its handles are in solid colour. The "Slice" label over the waveform is gone, since the slice lane shows the number.
 - The sample lane has the same background as the other bars instead of a colour for each sample. A line down through the waveform shows where one sample ends and the next begins.
 - **MEMBERS** on a slice with its own choice of samples, the marked corner in the slice lane and the lit **M** buttons follow the theme's accent colour. They used to be orange and yellow in every theme.
@@ -35,6 +36,8 @@ Being worked on for upcoming releases; not in a release yet.
 - The support button in **SET > General** opens Intersect's [Gumroad page](https://tuckyes.gumroad.com/l/INTERSECT) instead of Buy Me a Coffee.
 
 ### Fixed
+- After dragging a slice or its edges for more than half a second, the first undo did nothing.
+- Pressing a selected slice in the slice lane jumped to the slice overlapping it right away. That now happens only when you click without dragging.
 - Text under the mouse was hard to read in some themes, most of all the light one.
 - The dB values in a group's **MIX** were white on white in the light theme, and sample names and icons in the sample lane were hard to read in some themes.
 - The knobs in a group's **MIX** were teal in every theme. They now have the colour of their sample.

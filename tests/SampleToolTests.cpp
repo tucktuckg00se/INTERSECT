@@ -414,3 +414,46 @@ void SampleToolTests::outAndTailAreSaved()
     other.runUntil ([&] { return other.ui().sampleLoaded && other.ui().numSlices == 2; }, "the restored kit");
     check (other, "restored");
 }
+
+// A drag moves the slice live, so a second undo snapshot taken before the mouse is released would hold the
+// moved slice, and the first undo would do nothing.
+void SampleToolTests::slowMoveIsOneUndoStep()
+{
+    TempDir temp;
+    Host host;
+    host.loadKit (writeTone (temp.dir.getChildFile ("a.wav"), (int) kRate * 2, kToneA, 0.4f), 4);
+    auto& p = host.processor;
+    const int start = host.ui().slices[1].startSample, end = host.ui().slices[1].endSample;
+
+    // What WaveformView does for a drag, here for one second.
+    const int blocks = (int) kRate / kBlock;
+    p.liveDragBoundsStart.store (start);
+    p.liveDragBoundsEnd.store (end);
+    p.liveDragOwner.store (1);
+    p.liveDragSliceIdx.store (1);
+    host.push (P::CmdBeginGesture);
+    for (int i = 1; i <= blocks; ++i)
+    {
+        p.liveDragBoundsStart.store (start + i * 10);
+        p.liveDragBoundsEnd.store (end + i * 10);
+        host.renderBlock();
+    }
+    const int moved = start + blocks * 10;
+    P::Command cmd;
+    cmd.type = P::CmdSetSliceBounds;
+    cmd.intParam1 = 1;
+    cmd.intParam2 = moved;
+    cmd.positions[0] = end + blocks * 10;
+    cmd.numPositions = 1;
+    p.pushCommand (cmd);
+    p.liveDragSliceIdx.store (-1);
+    p.liveDragOwner.store (0);
+    for (int i = 0; i < 4; ++i)
+        host.renderBlock();
+    require (host.ui().slices[1].startSample == moved, "the slice is where it was dropped");
+
+    host.push (P::CmdUndo);
+    for (int i = 0; i < 4; ++i)
+        host.renderBlock();
+    require (host.ui().slices[1].startSample == start && host.ui().slices[1].endSample == end, "one undo puts it back");
+}

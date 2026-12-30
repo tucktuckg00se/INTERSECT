@@ -1529,6 +1529,7 @@ int main (int argc, char* argv[])
         run ("a group follows its OUT", SampleToolTests::groupFollowsTheSampleOut);
         run ("slice whole sample", SampleToolTests::sliceWholeSampleAddsOne);
         run ("OUT and TAIL are saved", SampleToolTests::outAndTailAreSaved);
+        run ("a slow move is one undo step", SampleToolTests::slowMoveIsOneUndoStep);
         run ("the DAW's parameter list stays the same", AutomationTests::parameterListIsPinned);
         run ("automation numbers stick", AutomationTests::numbersStick);
         run ("a group has one automation number", AutomationTests::groupsHaveOneNumber);

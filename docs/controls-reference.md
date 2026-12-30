@@ -157,7 +157,8 @@ All three parameter cells support drag-to-edit (drag up/down) and double-click t
 | Click a sample's `SLICES` button | Save one WAV per slice into a new folder (a group: one per member each slice plays) |
 | Right-click a sample or group in the sample lane | Menu: `Slice whole sample`, `Group with...`, `Add to group`, `Duplicate sample`, `Remove...`; for a group `Slice whole group`, `Add sample...`, `Mix...`, `Remove from group`, `Duplicate as separate sample`, `Ungroup`, `Remove group...` |
 | Click a slice's block in the slice lane | Select slice |
-| Drag a slice's block out of the slice lane | Drop that slice as a WAV into your DAW or sampler (a group's slice: one per member it plays) |
+| Drag a slice's block in the slice lane | Move that slice |
+| `Shift` + drag a slice's block out of the slice lane | Drop that slice as a WAV into your DAW or sampler (a group's slice: one per member it plays) |
 | Click empty waveform in `ADD` mode | Begin draw-slice gesture |
 | Drag `S` / `E` edge handles | Resize selected slice |
 | Drag inside selected slice | Move slice |

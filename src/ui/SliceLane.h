@@ -7,7 +7,8 @@ class IntersectProcessor;
 class WaveformView;
 
 /** Slice region bars (zoom-synced). Click a block to select its slice (again to cycle through
-    overlapping ones); drag a block out for that slice's WAV (a group slice: one per member). */
+    overlapping ones) and drag it to move the slice. Shift + drag takes out that slice's WAV
+    (a group slice: one per member). */
 class SliceLane : public juce::Component,
                   public juce::TooltipClient
 {
@@ -26,8 +27,14 @@ public:
 private:
     IntersectProcessor& processor;
     WaveformView* waveformView = nullptr;
-    int pressedSlice = -1;      // the slice the current press selected
+    int pressedSlice = -1;      // the slice the current press is on
+    bool cycleOnRelease = false; // it was already selected: a plain click goes on to the next one under it
     bool dragStarted = false;
+    bool movingSlice = false;
+
+    void selectSlice (int sliceIdx);
+    void dragOutFiles();
+    int toWaveformX (int x) const;
 
     /** The drawn slices under x, in slice-table order. */
     std::vector<int> slicesAt (int x) const;
