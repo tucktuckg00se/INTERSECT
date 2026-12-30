@@ -7,7 +7,7 @@
 
 namespace
 {
-constexpr int kControlRowH = 21;   // 20 px of cells and the line above them
+constexpr int kControlRowH = 21;   // 20 px of cells and the line above them (or below, under the waveform)
 
 juce::String channelsText (int channels)
 {
@@ -39,6 +39,8 @@ PreviewPane::PreviewPane (FileInfoCache& infoCache) : info (infoCache)
     for (auto* button : { &playButton, &autoButton, &primaryButton, &secondaryButton })
         addChildComponent (*button);
     FlatCell::style (primaryButton, FlatCell::Tone::primary);
+    for (auto* button : { &playButton, &autoButton })
+        FlatCell::style (*button, FlatCell::Tone::normal, FlatCell::Frame::box, 8.8f);   // the size of ADD / LOAD
     addChildComponent (gainStrip);
 
     playButton.setTooltip ("Play or pause the preview (Space). Right arrow restarts it from the top.");
@@ -221,27 +223,12 @@ void PreviewPane::resized()
 {
     auto area = getLocalBounds();
 
-    // The controls: rows of cells along the bottom, edge to edge. Hidden ones give their room back.
-    const auto takeRow = [&area] (bool visible)
-    {
-        return visible ? area.removeFromBottom (kControlRowH) : juce::Rectangle<int>();
-    };
-    actionRow = takeRow (primaryButton.isVisible());
-    gainRow = takeRow (gainStrip.isVisible());
-    playRow = takeRow (playButton.isVisible());
-
-    const auto placePair = [] (juce::Rectangle<int> row, juce::Button& left, juce::Button& right)
-    {
-        auto cells = row.withTrimmedTop (FlatCell::kDivider);
-        left.setBounds (FullViewBar::cellFromLeft (cells, (cells.getWidth() - FlatCell::kDivider) / 2));
-        right.setBounds (cells);
-    };
-    placePair (playRow, playButton, autoButton);
-    gainStrip.setBounds (gainRow.withTrimmedTop (FlatCell::kDivider));
+    // The actions: a row of cells along the bottom, edge to edge. Hidden, it gives its room back.
+    actionRow = primaryButton.isVisible() ? area.removeFromBottom (kControlRowH) : juce::Rectangle<int>();
+    auto actionCells = actionRow.withTrimmedTop (FlatCell::kDivider);
     if (secondaryButton.isVisible())
-        placePair (actionRow, primaryButton, secondaryButton);
-    else
-        primaryButton.setBounds (actionRow.withTrimmedTop (FlatCell::kDivider));
+        primaryButton.setBounds (FullViewBar::cellFromLeft (actionCells, (actionCells.getWidth() - FlatCell::kDivider) / 2));
+    (secondaryButton.isVisible() ? secondaryButton : primaryButton).setBounds (actionCells);
 
     area.reduce (10, 10);
     titleArea = area.removeFromTop (28);
@@ -251,6 +238,19 @@ void PreviewPane::resized()
     waveArea = mode == Mode::audio || mode == Mode::multi
         ? area.removeFromTop (juce::jmin (72, area.getHeight() / 2))
         : juce::Rectangle<int>();
+    if (playButton.isVisible())
+    {
+        // The audition controls hang from the waveform's box: framed cells that share a line with their neighbours.
+        const auto takeRow = [&area]
+        {
+            const auto row = area.removeFromTop (kControlRowH);
+            return row.withTop (row.getY() - FlatCell::kDivider);
+        };
+        auto cells = takeRow();
+        playButton.setBounds (cells.withWidth ((cells.getWidth() + FlatCell::kDivider) / 2));
+        autoButton.setBounds (cells.withLeft (playButton.getRight() - FlatCell::kDivider));
+        gainStrip.setBounds (takeRow());
+    }
     if (! waveArea.isEmpty())
         area.removeFromTop (8);
     metaArea = area;
@@ -259,10 +259,7 @@ void PreviewPane::resized()
 void PreviewPane::paint (juce::Graphics& g)
 {
     g.fillAll (getTheme().surface0);
-    for (const auto& row : { playRow, gainRow, actionRow })
-        FlatCell::paintStrip (g, row);
-    if (! playRow.isEmpty())
-        FlatCell::paintDividersAround (g, playButton.getBounds());
+    FlatCell::paintStrip (g, actionRow);
     if (secondaryButton.isVisible())
         FlatCell::paintDividersAround (g, primaryButton.getBounds());
 
@@ -478,10 +475,12 @@ void PreviewPane::GainStrip::paint (juce::Graphics& g)
 {
     const float norm = (owner.gainDb - kMinGainDb) / (kMaxGainDb - kMinGainDb);
 
+    FlatCell::paintBox (g, getLocalBounds());
+    const auto bar = getLocalBounds().reduced (FlatCell::kDivider).toFloat();
     g.setColour (getTheme().accent.withAlpha (0.28f));
-    g.fillRect (getLocalBounds().toFloat().withWidth ((float) getWidth() * norm));
+    g.fillRect (bar.withWidth (bar.getWidth() * norm));
 
-    const auto text = getLocalBounds().reduced (10, 0);
+    const auto text = getLocalBounds().reduced (8, 0);
     g.setFont (IntersectLookAndFeel::makeFont (7.8f, true));
     g.setColour (getTheme().text1);
     g.drawText ("VOL", text, juce::Justification::centredLeft, false);
@@ -492,7 +491,8 @@ void PreviewPane::GainStrip::paint (juce::Graphics& g)
 
 void PreviewPane::GainStrip::setFromX (int x)
 {
-    const float norm = juce::jlimit (0.0f, 1.0f, (float) x / (float) juce::jmax (1, getWidth()));
+    const int barWidth = juce::jmax (1, getWidth() - 2 * FlatCell::kDivider);
+    const float norm = juce::jlimit (0.0f, 1.0f, (float) (x - FlatCell::kDivider) / (float) barWidth);
     const float db = kMinGainDb + norm * (kMaxGainDb - kMinGainDb);
     owner.setGainFromUser (std::round (db * 2.0f) * 0.5f);
 }

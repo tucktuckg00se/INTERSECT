@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include <array>
 #include <memory>
 
 class IntersectProcessor;
@@ -76,6 +77,7 @@ private:
         juce::Rectangle<int> stemsBounds;
         juce::Rectangle<int> mixBounds;
         juce::Rectangle<int> deleteBounds;
+        std::array<juce::Rectangle<int>, 2> lines;   // between the exports, the tool and remove
     };
 
     /** The export chips: a click saves a file, a drag hands it to the OS. */
@@ -89,9 +91,13 @@ private:
 
     std::vector<VisibleSample> buildVisibleSamples() const;
     /** Places a block's chips: the exports (AUDIO, SLICES, MIDI), its tool (STEMS, or MIX on a
-        group), then remove; a narrow block drops SLICES first, then AUDIO, then MIDI. */
-    static void layoutChips (VisibleSample& sample, int laneHeight);
+        group), then remove, with a line between the three. A narrow block closes the space around
+        the lines, then drops SLICES, then AUDIO, then MIDI. */
+    static void layoutChips (VisibleSample& sample, int laneHeight, int nameWidth);
     static juce::Colour blockColour (const VisibleSample& sample);
+    /** Text on a block: plain, and with some of the sample's own colour. */
+    static juce::Colour textColour (const VisibleSample& sample);
+    static juce::Colour tintedColour (const VisibleSample& sample);
     int hitTestSample (juce::Point<int> pos) const;
     static juce::Rectangle<int> boundsOf (const VisibleSample& sample, ExportChip chip);
 

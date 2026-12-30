@@ -93,8 +93,7 @@ private:
     juce::TextButton secondaryButton;
     GainStrip gainStrip { *this };
 
-    juce::Rectangle<int> titleArea, subtitleArea, waveArea, metaArea;
-    juce::Rectangle<int> playRow, gainRow, actionRow;
+    juce::Rectangle<int> titleArea, subtitleArea, waveArea, metaArea, actionRow;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PreviewPane)
 };
