@@ -67,7 +67,7 @@ The signal chain bar at the bottom of the editor has two tabs: `SAMPLE` (the sel
 >
 > Right-click the locked `PITCH` value (or click the highlighted parameter label) to clear the lock. The slice re-inherits the sample default.
 
-![The signal chain on the SLICE tab: PITCH reads +11st with a red label, and the bottom row reads 1 overrides]({{ site.baseurl }}/assets/images/concepts-lock.png)
+![The signal chain on the SLICE tab: PITCH reads +11st with a red label, and the bottom row reads 1 override]({{ site.baseurl }}/assets/images/concepts-lock.png)
 *A slice with a lock on `PITCH`: the red label marks the override.*
 
 This applies to almost every signal-chain parameter, plus per-slice settings like output bus, mute group, and loop mode. The result is that defaults are cheap to set sample-wide, but anything can be locked when a slice needs to differ.

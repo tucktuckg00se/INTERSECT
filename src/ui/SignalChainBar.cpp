@@ -157,6 +157,11 @@ juce::String sliceName (int selectedSlice, int numSlices)
     return isSelected ? "SLICE " + juce::String (selectedSlice + 1) : juce::String ("SLICE");
 }
 
+juce::String overridesText (int count)
+{
+    return count > 0 ? juce::String (count) + (count == 1 ? " override" : " overrides") : juce::String();
+}
+
 /** The expanded view's row names, read from bottom to top, in the colour of the selected tab. */
 void drawRowName (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& name, bool isEnabled)
 {
@@ -761,7 +766,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
             contextTitle = juce::String (input.selectedSlice->startSample) + "-"
                          + juce::String (input.selectedSlice->endSample)
                          + " (" + formatTrimmed (lenSec, 2) + "s)";
-            contextStatus = overrideCount > 0 ? juce::String (overrideCount) + " overrides" : juce::String();
+            contextStatus = overridesText (overrideCount);
 
             const auto titleFont = IntersectLookAndFeel::makeFont (10.0f, false);
             const float titleW = std::ceil (measureTextWidth (titleFont, contextTitle)) + 4.0f;
@@ -889,7 +894,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
         contextTitle = juce::String (input.selectedSlice->startSample) + "-"
                      + juce::String (input.selectedSlice->endSample)
                      + " (" + formatTrimmed (lenSec, 2) + "s)";
-        contextStatus = overrideCount > 0 ? juce::String (overrideCount) + " overrides" : juce::String();
+        contextStatus = overridesText (overrideCount);
 
         const auto titleFont = IntersectLookAndFeel::makeFont (10.0f, false);
         const float titleW = std::ceil (measureTextWidth (titleFont, contextTitle)) + 4.0f;

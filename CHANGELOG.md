@@ -43,6 +43,7 @@ Being worked on for upcoming releases; not in a release yet.
 - The text cursor was the same blue in every theme. It now has the theme's accent colour.
 - Changes you made to `light.intersectstyle` were overwritten the next time Intersect opened.
 - **SLICES**, **ROOT** and **VOICES** in the bottom bar line up with the note beside them, in the same text size.
+- The bottom bar said "1 overrides" when a slice had one value of its own. It says "1 override" now.
 
 ## [0.21.1] - 2026-12-29
 

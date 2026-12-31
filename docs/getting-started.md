@@ -57,7 +57,7 @@ The parameter label turns red and the bottom row counts the overrides — that m
 
 This is Intersect's core idea: edit defaults in `SAMPLE`, then lock per-slice overrides where you want them to differ.
 
-![The SLICE tab with PITCH overridden: the PITCH label is red and the bottom row reads 1 overrides]({{ site.baseurl }}/assets/images/gs-slice-lock.png)
+![The SLICE tab with PITCH overridden: the PITCH label is red and the bottom row reads 1 override]({{ site.baseurl }}/assets/images/gs-slice-lock.png)
 *PITCH locked on the selected slice: the label turns red and the bottom row counts the override.*
 
 ## 5. Chop the sample into even pieces
