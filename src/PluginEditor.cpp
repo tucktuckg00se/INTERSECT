@@ -14,7 +14,7 @@ static constexpr float kStripH     = 34.0f;   // AUTO or RESEQ, while open
 static constexpr float kActionH    = 22.0f;
 static constexpr float kWaveformMinH = 180.0f;
 static constexpr float kCollapsedSignalChainH = 94.0f;   // must match SignalChainBar kCollapsedHeight
-static constexpr float kExpandedSignalChainH = 180.0f;   // must match SignalChainBar kExpandedHeight
+static constexpr float kExpandedSignalChainH = 164.0f;   // must match SignalChainBar kExpandedHeight
 
 // Auto-fit: reserve for host FX-window chrome around the plugin view, in
 // JUCE-logical px (chrome is roughly constant in logical units across DPI).

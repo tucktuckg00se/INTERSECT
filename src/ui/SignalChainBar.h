@@ -183,6 +183,7 @@ private:
 
     enum class EditLevel { Slice, Sample, Plugin };
     EditLevel levelFor (const Cell& cell) const;
+    void placeKitMetrics (juce::Rectangle<int>& row);
     void addVoicesContextCell (const juce::Rectangle<int>& bounds);
     void beginPluginGesture (const Cell& cell);
     void endPluginGesture();
@@ -204,7 +205,7 @@ private:
 
     IntersectProcessor& processor;
     SliceMembersButton membersButton;   // MEMBERS on the bottom row, for group slices
-    bool selectedSampleIsGrouped() const;
+    juce::String sampleName() const;   // GROUP or SAMPLE
     Scope scope = Scope::Sample;
     bool lastHadValidSlice = false;
     SetBpmLength lastSetBpmLength;   // SET BPM opens on the length used last (1 bar of 4/4 at first)

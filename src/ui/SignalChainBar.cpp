@@ -18,9 +18,11 @@
 namespace
 {
 constexpr float kCollapsedHeight = 94.0f;
-constexpr float kExpandedHeight = 180.0f;
+constexpr float kExpandedHeight = 164.0f;
 constexpr int kContextHeight = 26;
 constexpr int kModuleHeaderHeight = 16;
+constexpr int kModuleInset = 8;
+constexpr int kRowNameWidth = 6;   // extra room left of TIME/PITCH while expanded, for the row's name
 constexpr int kContextTabGap = 0;
 constexpr int kContextTextGap = 12;
 constexpr int kCellInsetX = 3;
@@ -29,6 +31,9 @@ constexpr int kGroupGap = 10;
 constexpr int kLabelHeight = 9;
 constexpr int kValueYOffset = 9;
 constexpr int kMinValueHeight = 13;
+constexpr float kInlineLabelFont = 7.5f;
+constexpr float kInlineValueFont = 9.0f;
+constexpr int kInlineLabelGap = 4;
 
 const juce::NormalisableRange<float>& getFilterCutoffDragRange()
 {
@@ -130,6 +135,45 @@ float measureTextWidth (const juce::Font& font, const juce::String& text)
     return glyphs.getBoundingBox (0, -1, true).getWidth();
 }
 
+/** A label and its value on the bottom row (NOTE 36, ROOT 36), or a value alone (C1). */
+void drawInlineValue (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& label, int labelWidth,
+                      const juce::String& value, bool isReadOnly, float alpha = 1.0f, bool isLocked = false)
+{
+    if (label.isNotEmpty())
+    {
+        g.setFont (IntersectLookAndFeel::makeFont (kInlineLabelFont, true));
+        g.setColour (getTheme().text0.brighter (0.15f).withAlpha (alpha));
+        g.drawText (label, area.removeFromLeft (labelWidth), juce::Justification::centredLeft);
+        area.removeFromLeft (kInlineLabelGap);
+    }
+    g.setFont (IntersectLookAndFeel::fitFontToWidth (value, kInlineValueFont, 8.0f, area.getWidth(), false));
+    g.setColour ((isLocked ? getTheme().text1 : getTheme().text2).withAlpha (isReadOnly ? alpha * 0.65f : alpha));
+    g.drawFittedText (value, area, juce::Justification::centredLeft, 1);
+}
+
+juce::String sliceName (int selectedSlice, int numSlices)
+{
+    const bool isSelected = selectedSlice >= 0 && selectedSlice < numSlices;
+    return isSelected ? "SLICE " + juce::String (selectedSlice + 1) : juce::String ("SLICE");
+}
+
+/** The expanded view's row names, read from bottom to top, in the colour of the selected tab. */
+void drawRowName (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& name, bool isEnabled)
+{
+    const auto centre = area.toFloat().getCentre();
+    const juce::Graphics::ScopedSaveState state (g);
+    g.addTransform (juce::AffineTransform::rotation (-juce::MathConstants<float>::halfPi, centre.x, centre.y));
+    g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
+    g.setColour (getTheme().accent.withAlpha (isEnabled ? 1.0f : 0.35f));
+    g.drawText (name, juce::Rectangle<float> ((float) area.getHeight(), 10.0f).withCentre (centre),
+                juce::Justification::centred, false);
+}
+
+int inlineLabelWidth (const juce::String& label)
+{
+    return (int) std::ceil (measureTextWidth (IntersectLookAndFeel::makeFont (kInlineLabelFont, true), label)) + 1;
+}
+
 bool isLightSurfaceTheme()
 {
     return getTheme().surface1.getPerceivedBrightness() >= 0.72f;
@@ -217,10 +261,10 @@ SignalChainBar::SignalChainBar (IntersectProcessor& p) : processor (p), membersB
     addChildComponent (membersButton);
 }
 
-bool SignalChainBar::selectedSampleIsGrouped() const
+juce::String SignalChainBar::sampleName() const
 {
     const auto& ui = processor.getUiSliceSnapshot();
-    return ui.sampleGroups.groupWith (ui.selectedSessionSampleId) != nullptr;
+    return ui.sampleGroups.groupWith (ui.selectedSessionSampleId) != nullptr ? "GROUP" : "SAMPLE";
 }
 
 float SignalChainBar::getDesiredHeight() const
@@ -498,7 +542,7 @@ void SignalChainBar::rebuildModuleStrip (const LayoutInput& input,
         module.bounds = toIntBounds (moduleRow.items[moduleItemIndices[(size_t) i]].currentBounds);
 
         auto moduleInner = module.bounds;
-        moduleInner.removeFromTop (expanded ? 12 : 4);
+        moduleInner.removeFromTop (4);
         moduleInner.removeFromBottom (6);
 
         juce::FlexBox moduleColumn;
@@ -509,11 +553,13 @@ void SignalChainBar::rebuildModuleStrip (const LayoutInput& input,
         moduleColumn.performLayout (moduleInner.toFloat());
 
         module.headerBounds = toIntBounds (moduleColumn.items[0].currentBounds);
-        module.headerBounds.removeFromLeft (8);
-        module.headerBounds.removeFromRight (8);
-        module.bodyBounds = toIntBounds (moduleColumn.items[1].currentBounds);
-        module.bodyBounds.removeFromLeft (8);
-        module.bodyBounds.removeFromRight (8);
+        module.headerBounds.reduce (kModuleInset, 0);
+        module.bodyBounds = toIntBounds (moduleColumn.items[1].currentBounds).reduced (kModuleInset, 0);
+        if (expanded && module.module == Module::TimePitch)
+        {
+            module.headerBounds.removeFromLeft (kRowNameWidth);
+            module.bodyBounds.translate (kRowNameWidth, 0);   // moved, not narrowed: there is room on the right
+        }
         module.overrideCount = input.sliceScope && input.selectedSlice != nullptr
             ? countEffectiveModuleOverrides (module.module, *input.selectedSlice, input.globals)
             : 0;
@@ -642,9 +688,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
     constexpr float kContextNoteNameWidth = 50.0f;
     constexpr float kContextRangeNoteNameWidth = 62.0f;
     const int globalTabWidth = 56;
-    const juce::String sliceTabText = input.hasValidSlice
-        ? "SLICE " + juce::String (input.selectedSliceIndex + 1)
-        : "SLICE";
+    const auto sliceTabText = sliceName (input.selectedSliceIndex, input.numSlices);
     const int sliceTabWidth = input.hasValidSlice ? 76 : 56;
 
     membersButton.setVisible (false);
@@ -768,23 +812,11 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
             contextRow.items.add (juce::FlexItem().withFlex (1.0f));
             const int statusItemIndex = contextRow.items.size();
             contextRow.items.add (juce::FlexItem().withWidth (90.0f));
-            const int slicesItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (8.0f)); // gap
-            const int rootItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (42.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (8.0f)); // gap
-            const int voicesItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (10.0f)); // trailing pad
-
+            placeKitMetrics (contextArea);
             contextRow.performLayout (contextArea.toFloat());
 
             contextInfoBounds = toIntBounds (contextRow.items[timeItemIndex].currentBounds);
             contextStatusBounds = toIntBounds (contextRow.items[statusItemIndex].currentBounds);
-            contextSlicesBounds = toIntBounds (contextRow.items[slicesItemIndex].currentBounds);
-            contextRootBounds = toIntBounds (contextRow.items[rootItemIndex].currentBounds);
-            addVoicesContextCell (toIntBounds (contextRow.items[voicesItemIndex].currentBounds));
 
             addNoteRangeToggleCell (toIntBounds (contextRow.items[toggleItemIndex].currentBounds), hasRange);
             if (membersItemIndex >= 0)
@@ -832,22 +864,12 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
         }
         else
         {
+            contextRow.items.add (juce::FlexItem().withWidth ((float) kModuleInset));
             const int infoItemIndex = contextRow.items.size();
             contextRow.items.add (juce::FlexItem().withFlex (1.0f));
-            const int slicesItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (8.0f)); // gap
-            const int rootItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (42.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (8.0f)); // gap
-            const int voicesItemIndex = contextRow.items.size();
-            contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-            contextRow.items.add (juce::FlexItem().withWidth (10.0f)); // trailing pad
+            placeKitMetrics (contextArea);
             contextRow.performLayout (contextArea.toFloat());
             contextInfoBounds = toIntBounds (contextRow.items[infoItemIndex].currentBounds);
-            contextSlicesBounds = toIntBounds (contextRow.items[slicesItemIndex].currentBounds);
-            contextRootBounds = toIntBounds (contextRow.items[rootItemIndex].currentBounds);
-            addVoicesContextCell (toIntBounds (contextRow.items[voicesItemIndex].currentBounds));
 
             contextSubtitle = SampleTools::kitNote (processor);
         }
@@ -919,7 +941,7 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
 
         contextRow.performLayout (contextArea.toFloat());
 
-        addTabCell (toIntBounds (contextRow.items[0].currentBounds), selectedSampleIsGrouped() ? "GROUP" : "SAMPLE",
+        addTabCell (toIntBounds (contextRow.items[0].currentBounds), sampleName(),
                     TabTarget::Sample, ! input.sliceScope, true);
         addTabCell (toIntBounds (contextRow.items[2].currentBounds), sliceTabText, TabTarget::Slice, input.sliceScope, input.hasValidSlice);
 
@@ -974,25 +996,14 @@ void SignalChainBar::rebuildContextBar (const LayoutInput& input)
 
     const int infoItemIndex = contextRow.items.size();
     contextRow.items.add (juce::FlexItem().withFlex (1.0f).withMinWidth (40.0f));
-    const int slicesItemIndex = contextRow.items.size();
-    contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-    contextRow.items.add (juce::FlexItem().withWidth (8.0f));   // gap
-    const int rootItemIndex = contextRow.items.size();
-    contextRow.items.add (juce::FlexItem().withWidth (42.0f));
-    contextRow.items.add (juce::FlexItem().withWidth (8.0f)); // gap
-    const int voicesItemIndex = contextRow.items.size();
-    contextRow.items.add (juce::FlexItem().withWidth (58.0f));
-    contextRow.items.add (juce::FlexItem().withWidth (10.0f));  // trailing pad
+    placeKitMetrics (contextArea);
     contextRow.performLayout (contextArea.toFloat());
 
-    addTabCell (toIntBounds (contextRow.items[0].currentBounds), selectedSampleIsGrouped() ? "GROUP" : "SAMPLE",
+    addTabCell (toIntBounds (contextRow.items[0].currentBounds), sampleName(),
                     TabTarget::Sample, ! input.sliceScope, true);
     addTabCell (toIntBounds (contextRow.items[2].currentBounds), sliceTabText, TabTarget::Slice, input.sliceScope, input.hasValidSlice);
 
     contextInfoBounds = toIntBounds (contextRow.items[infoItemIndex].currentBounds);
-    contextSlicesBounds = toIntBounds (contextRow.items[slicesItemIndex].currentBounds);
-    contextRootBounds = toIntBounds (contextRow.items[rootItemIndex].currentBounds);
-    addVoicesContextCell (toIntBounds (contextRow.items[voicesItemIndex].currentBounds));
 
     contextSubtitle = SampleTools::kitNote (processor);
 }
@@ -1694,39 +1705,16 @@ void SignalChainBar::paint (juce::Graphics& g)
         g.drawText (contextStatus, contextStatusBounds.withTrimmedRight (14), juce::Justification::centredRight);
     }
 
-    auto drawContextMetric = [&] (const juce::Rectangle<int>& metricBounds, const juce::String& label,
-                                   const juce::String& value, juce::Colour valueColour)
+    const auto drawMetric = [&g] (juce::Rectangle<int> area, const juce::String& label, int value, bool isReadOnly)
     {
-        if (metricBounds.getWidth() <= 0)
-            return;
-        auto labelFont = IntersectLookAndFeel::makeFont (8.0f, true);
-        auto valueFont = IntersectLookAndFeel::fitFontToWidth (value, 10.0f, 8.5f,
-                                                                metricBounds.getWidth() - 14, false);
-        const int labelW = juce::roundToInt (measureTextWidth (labelFont, label)) + 1;
-        const int pairY = metricBounds.getY() + (metricBounds.getHeight() - 12) / 2;
-
-        g.setFont (labelFont);
-        g.setColour (getTheme().text0.withAlpha (0.6f));
-        g.drawText (label, metricBounds.getX(), pairY, labelW, 12,
-                    juce::Justification::centredLeft);
-
-        g.setFont (valueFont);
-        g.setColour (valueColour);
-        g.drawText (value, metricBounds.getX() + labelW + 3, pairY,
-                    metricBounds.getWidth() - labelW - 3, 12,
-                    juce::Justification::centredLeft);
+        if (! area.isEmpty())
+            drawInlineValue (g, area.reduced (kCellInsetX, 0), label, inlineLabelWidth (label), juce::String (value), isReadOnly);
     };
-
-    {
-        const auto& ui = processor.getUiSliceSnapshot();
-        const bool rootEditable = (ui.numSlices == 0);
-        drawContextMetric (contextSlicesBounds, "SLICES", juce::String (ui.numSlices),
-                           getTheme().text0);
-        drawContextMetric (contextRootBounds, "ROOT", juce::String (ui.rootNote),
-                           rootEditable ? getTheme().text0 : getTheme().text2.withAlpha (0.6f));
-        paintedVoices = getMaxVoices (processor);
-        drawContextMetric (contextVoicesBounds, "VOICES", juce::String (paintedVoices), getTheme().text0);
-    }
+    const auto& ui = processor.getUiSliceSnapshot();
+    paintedVoices = getMaxVoices (processor);
+    drawMetric (contextSlicesBounds, "SLICES", ui.numSlices, true);
+    drawMetric (contextRootBounds, "ROOT", ui.rootNote, ui.numSlices > 0);
+    drawMetric (contextVoicesBounds, "VOICES", paintedVoices, false);
 
     // Draw expand toggle arrow: as big, as bright and as far from the window's edge as the X in the sample lane
     {
@@ -1749,13 +1737,9 @@ void SignalChainBar::paint (juce::Graphics& g)
         g.fillRect (stripBounds);
 
         if (expanded)
-        {
-            g.setFont (IntersectLookAndFeel::makeFont (7.0f, true));
-            g.setColour (getTheme().text0.withAlpha (0.4f));
-            g.drawText (isSliceStrip ? "SLICE" : (selectedSampleIsGrouped() ? "GROUP" : "SAMPLE"),
-                        stripBounds.getX() + 2, stripBounds.getY() + 1, 36, 10,
-                        juce::Justification::centredLeft);
-        }
+            drawRowName (g, stripBounds.withWidth (kModuleInset + kRowNameWidth),
+                         isSliceStrip ? sliceName (ui.selectedSlice, ui.numSlices) : sampleName(),
+                         ! isSliceStrip || ui.selectedSlice >= 0);
 
         for (size_t mi = 0; mi < stripModules.size(); ++mi)
         {
@@ -1870,30 +1854,7 @@ void SignalChainBar::drawParamCell (juce::Graphics& g, const Cell& cell) const
 
     if (cell.isContextInline)
     {
-        const bool hasLabel = cell.label.isNotEmpty();
-        const int labelWidth = hasLabel ? 24 : 0;
-        const int labelGap = hasLabel ? 4 : 0;
-
-        auto valueFont = IntersectLookAndFeel::fitFontToWidth (cell.valueText, 9.0f, 8.0f,
-                                                               contentBounds.getWidth() - labelWidth - labelGap, false);
-
-        if (hasLabel)
-        {
-            auto labelFont = IntersectLookAndFeel::makeFont (7.5f, true);
-            g.setFont (labelFont);
-            g.setColour (getTheme().text0.brighter (0.15f).withAlpha (alpha));
-            g.drawText (cell.label, contentBounds.getX(), contentBounds.getY(),
-                        labelWidth, contentBounds.getHeight(), juce::Justification::centredLeft);
-        }
-
-        g.setFont (valueFont);
-        auto valueColour = (cell.isLocked ? getTheme().text1 : getTheme().text2).withAlpha (alpha);
-        if (cell.isReadOnly)
-            valueColour = valueColour.withMultipliedAlpha (0.65f);
-        g.setColour (valueColour);
-        g.drawFittedText (cell.valueText, contentBounds.getX() + labelWidth + labelGap, contentBounds.getY(),
-                          contentBounds.getWidth() - labelWidth - labelGap, contentBounds.getHeight(),
-                          juce::Justification::centredLeft, 1);
+        drawInlineValue (g, contentBounds, cell.label, 24, cell.valueText, cell.isReadOnly, alpha, cell.isLocked);
         return;
     }
 
@@ -2020,6 +1981,23 @@ void SignalChainBar::clearSliceOverride (uint64_t lockBit)
     cmd.sliceIdx = processor.sliceManager.selectedSlice.load();
     processor.pushCommand (cmd);
     layoutDirty = true;
+}
+
+// SLICES, ROOT and VOICES at the right end of the bottom row; takes their room off `row`.
+void SignalChainBar::placeKitMetrics (juce::Rectangle<int>& row)
+{
+    // Room for two digits, so that they stay in place while a value is dragged
+    const int digits = (int) std::ceil (measureTextWidth (IntersectLookAndFeel::makeFont (kInlineValueFont, false), "00"));
+    const auto place = [&row, digits] (const juce::String& label)
+    {
+        const auto area = row.removeFromRight (inlineLabelWidth (label) + kInlineLabelGap + digits + 2 * kCellInsetX);
+        row.removeFromRight (6);
+        return area;
+    };
+    row.removeFromRight (10);
+    addVoicesContextCell (place ("VOICES"));
+    contextRootBounds = place ("ROOT");
+    contextSlicesBounds = place ("SLICES");
 }
 
 // VOICES is plugin-level (the shared voice pool), so it sits with SLICES and ROOT in the

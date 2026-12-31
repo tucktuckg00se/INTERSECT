@@ -198,7 +198,7 @@ The bottom bar is the main parameter editor. It has four modules: `TIME/PITCH`, 
 
 **Collapsed mode** (default): `SAMPLE` and `SLICE` tabs switch between scopes, with one parameter strip visible at a time. `SAMPLE` edits the selected sample only: every sample in the session keeps its own settings.
 
-**Expanded mode**: shows both strips simultaneously — slice on top, sample below (labelled `GROUP` for a group) — with no tabs. Click the chevron toggle on the right edge of the context bar to switch between modes.
+**Expanded mode**: shows both strips simultaneously — slice on top, sample below — with no tabs. The name at the left edge of each strip says what it edits: `SLICE 1`, and `SAMPLE` or `GROUP`. Click the chevron toggle on the right edge of the context bar to switch between modes.
 
 ![The expanded signal chain: a SLICE strip above a GROUP strip, each with TIME/PITCH, FILTER, AMP and PLAYBACK, and the bottom row with the slice range, NOTE, MEMBERS, SLICES, ROOT and VOICES]({{ site.baseurl }}/assets/images/interface-signal-chain.png)
 *Expanded mode for a group slice: the slice strip above the group strip.*

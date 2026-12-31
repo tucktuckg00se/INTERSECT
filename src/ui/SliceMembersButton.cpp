@@ -7,7 +7,7 @@
 namespace
 {
 constexpr int kPadX = 7;
-constexpr int kLabelW = 44;
+constexpr int kLabelW = 41;
 constexpr int kBadge = 11;
 constexpr int kMaxBadges = 7;
 constexpr int kSuffixW = 50;
@@ -68,7 +68,7 @@ void SliceMembersButton::paint (juce::Graphics& g)
 
     area.reduce (kPadX, 0);
     g.setColour (textColour (own ? ownColour : getTheme().text0));
-    g.setFont (IntersectLookAndFeel::makeFont (8.0f, true));
+    g.setFont (IntersectLookAndFeel::makeFont (7.5f, true));   // like NOTE beside it
     g.drawText ("MEMBERS", area.removeFromLeft (kLabelW), juce::Justification::centredLeft, false);
 
     for (const auto& badge : badges)

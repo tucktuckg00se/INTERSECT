@@ -22,6 +22,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Slices that aren't selected fade into the background in every theme. They used to be darkened, which made them dark blocks in light themes.
 - The waveform moves more smoothly: the playhead glides instead of jumping from pixel to pixel, and playing and dragging no longer slow down to about half speed in large windows.
 - Intersect's window uses far less of your processor while it's open, most of all when nothing is playing.
+- When you open the bottom bar to see both rows, **SLICE 1** and **GROUP** or **SAMPLE** now stand at the left edge of their row, in the colour of the tabs. The settings no longer move down to make room for them, and the open bar is a little shorter.
 - MP3s you add are read the same way on Windows, Mac and Linux, without the short silence most MP3s have at the start and end, so a loop keeps its real length. MP3s in your existing projects start where they always did, so no slices move. In an older version of Intersect, slices on newly added MP3s are up to 40 ms off.
 - Intersect is built with JUCE 9, the new version of the framework it's based on. It includes security fixes for opening damaged audio files.
 
@@ -41,6 +42,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Some slice numbers were nearly invisible in the **studio98** and **koda** themes.
 - The text cursor was the same blue in every theme. It now has the theme's accent colour.
 - Changes you made to `light.intersectstyle` were overwritten the next time Intersect opened.
+- **SLICES**, **ROOT** and **VOICES** in the bottom bar line up with the note beside them, in the same text size.
 
 ## [0.21.1] - 2026-12-29
 
