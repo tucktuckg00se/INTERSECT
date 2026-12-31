@@ -204,7 +204,7 @@ The bottom bar is the main parameter editor. It has four modules: `TIME/PITCH`, 
 *Expanded mode for a group slice: the slice strip above the group strip.*
 
 **Context bar** (bottom edge):
-- `SLICES` count, the sample `ROOT` note and `VOICES` (the plugin-wide voice limit) are always visible on the right. The sample `ROOT` is editable only when no slices exist.
+- `SLICES` count, the sample `ROOT` note and `VOICES` (the plugin-wide voice limit) are on the right. In collapsed mode, they're hidden while the `SLICE` tab is open. The sample `ROOT` is editable only when no slices exist.
 - When a slice is selected: slice sample range, length, a `NOTE`/`RANGE` toggle, numeric note controls, read-only note names, and override count. For a slice of a group, `MEMBERS` shows which samples it plays; click it to choose (see [Sample groups]({{ site.baseurl }}{% link sample-groups.md %})).
 
 ```text
