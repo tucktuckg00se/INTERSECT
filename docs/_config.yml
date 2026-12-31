@@ -6,7 +6,7 @@ remote_theme: just-the-docs/just-the-docs
 url: "https://tucktuckg00se.github.io"
 baseurl: "/INTERSECT"
 
-# Pay-what-you-want download page (free: type 0 at checkout). Pages link to it with {{ site.gumroad_url }}.
+# Pay-what-you-want download page. Pages link to it with {{ site.gumroad_url }}.
 gumroad_url: "https://tuckyes.gumroad.com/l/INTERSECT"
 
 permalink: pretty

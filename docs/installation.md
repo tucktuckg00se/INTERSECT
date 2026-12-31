@@ -6,7 +6,7 @@ description: "Install Intersect on Windows, macOS, or Linux (x64 and ARM64) — 
 
 # Installation
 
-Download the latest zip for your system from [Gumroad]({{ site.gumroad_url }}) (free: type 0 at checkout) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases), then place plugin files in your system plugin folders.
+Download the latest zip for your system from [Gumroad]({{ site.gumroad_url }}) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases), then place plugin files in your system plugin folders.
 
 ## Release package contents
 

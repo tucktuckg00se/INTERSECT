@@ -24,12 +24,11 @@ Intersect is a free, open-source sample slicer with stem separation built in. It
 
 <div align="center">
 
-[![Download Intersect: free, type 0 at checkout](https://img.shields.io/badge/Download-Free%20%E2%80%94%20type%200%20at%20checkout-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
+[![Download Intersect: free](https://img.shields.io/badge/Download-Free-ff90e8?style=for-the-badge)](https://tuckyes.gumroad.com/l/INTERSECT)
 
 </div>
 
-**Intersect is free.** On the Gumroad page, type `0` in the price box to download it for nothing,
-or pay what you want to support development. Every build for Windows, macOS, and Linux is there.
+Pay what you want on Gumroad to support development. Every build for Windows, macOS, and Linux is there.
 
 > Prefer GitHub? All builds are also attached to the [latest release](https://github.com/tucktuckg00se/INTERSECT/releases/latest), and the source is right here.
 
@@ -117,7 +116,7 @@ Docs: [NRPN MIDI routing](https://tucktuckg00se.github.io/INTERSECT/nrpn-midi/) 
 
 ## Install
 
-Download the latest zip for your system from [Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) (free: type 0 at checkout) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases) (Windows and Linux come in `x64` and `arm64`; macOS in `arm64` and `x64`) and copy the plugin files into your system plugin folder.
+Download the latest zip for your system from [Gumroad](https://tuckyes.gumroad.com/l/INTERSECT) or from [GitHub Releases](https://github.com/tucktuckg00se/INTERSECT/releases) (Windows and Linux come in `x64` and `arm64`; macOS in `arm64` and `x64`) and copy the plugin files into your system plugin folder.
 
 | Format | Windows | macOS | Linux |
 | --- | --- | --- | --- |
