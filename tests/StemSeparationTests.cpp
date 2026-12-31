@@ -422,6 +422,26 @@ void coreMlAssetsParseAndResolve()
     require (findInstalledCoreMlPackage (withoutCoreMl, folder) == juce::File() && ! isStemModelUpdateAvailable (withoutCoreMl, folder),
              "a model without a Core ML version never asks for one");
 
+    // A newer package: the old one is deleted with its compiled copies, but only once the new one is installed.
+    const auto newer = parse (R"({ "release_asset_name": "mini_v2_coreml.zip", "release_asset_url": "https://x/mini_v2_coreml.zip",
+                                   "package_name": "mini_v2.mlpackage",
+                                   "replaces": [ "mini.mlpackage", "../evil.mlpackage", "mini.onnx", "mini_v2.mlpackage", "" ] })");
+    require (newer.coreml.isValid() && newer.coreml.replacesPackageNames == juce::StringArray ("mini.mlpackage"),
+             "only other packages inside the models folder can be replaced");
+    require (isStemModelUpdateAvailable (newer, folder) == usesNativeCoreMl(), "old package only: UPDATE on a Mac");
+
+    const auto cache = folder.getChildFile ("cache");
+    const auto oldCompiled = cache.getChildFile ("mini-4-1.mlmodelc"), newCompiled = cache.getChildFile ("mini_v2-4-1.mlmodelc");
+    require (oldCompiled.createDirectory() && newCompiled.createDirectory(), "compiled copies");
+    require (removeReplacedCoreMlPackages (newer, folder, cache) == 0 && package.isDirectory() && oldCompiled.isDirectory(),
+             "the only installed package is never deleted");
+    const auto newPackage = folder.getChildFile ("mini_v2.mlpackage");
+    require (newPackage.createDirectory() && newPackage.getChildFile ("Manifest.json").replaceWithText ("{}"), "new package");
+    require (removeReplacedCoreMlPackages (newer, folder, cache) == 1 && ! package.exists() && ! oldCompiled.exists(),
+             "old package and its compiled copy deleted");
+    require (newPackage.isDirectory() && newCompiled.isDirectory() && folder.getChildFile ("mini.onnx").existsAsFile(),
+             "the new package, its compiled copy and the ONNX file stay");
+
     (void) folder.deleteRecursively();
 }
 

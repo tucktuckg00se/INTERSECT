@@ -85,7 +85,7 @@ Press `CANCEL` on the sample lane to stop the job. Nothing is added to the sessi
 
 - **macOS Intel x64** does not support stem separation. ONNX Runtime 1.24 dropped x86_64 macOS, so Intel Macs see a "Not available" message in the stem view.
 - **MVSep Mega 53** stems overlap (a piano part can appear in both `piano` and `keys`), so they don't add up to the original mix.
-- **MVSep Mega 53 on a Mac's GPU** can be far slower than on the CPU (about 28 minutes per segment on an M5 Ultra). Set `DEVICE` to `CPU` for this model until an updated Mac version is out.
+- **MVSep Mega 53 on a Mac's GPU** needs the updated Mac version: click `UPDATE` next to the model if Intersect offers it. With the old one, a segment took about 28 minutes on an M5 Ultra; now it takes 0.22 seconds. The first segment of a run still takes about half a minute, while macOS prepares the model.
 - **AMD cards on Linux** can't run Mini-BS-RoFormer or BS-RoFormer SW yet: Intersect stops with a message, and both need an updated model file. Use the CPU for them. AMD support is experimental.
 - **Older PCs on CPU** can take several minutes per minute of audio. This is expected.
 - **Large samples + GPU** may run out of VRAM on entry-level cards. Switch to CPU if you see a GPU memory error in the header status bar.

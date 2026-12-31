@@ -10,7 +10,6 @@ Being worked on for upcoming releases; not in a release yet.
 
 ### Fixed
 - GPU stem separation with Mini-BS-RoFormer and BS-RoFormer SW on AMD cards on Linux (MIGraphX), which need updated models (#67).
-- MVSep Mega 53 on a Mac's GPU (Core ML) can take about 28 minutes per segment on an M5 Ultra, where the CPU takes about 2.5 seconds (#68).
 
 ## [Unreleased]
 
@@ -25,6 +24,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Intersect's window uses far less of your processor while it's open, most of all when nothing is playing.
 
 ### Fixed
+- Updating a Mac GPU model also deletes the version it replaces, about 720 MB for MVSep Mega 53. The new Mega 53 model fixes the very slow separation on a Mac's GPU, and works in earlier versions too: open **STEMS** and click `UPDATE` (#68).
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
 - In light themes, muted samples in a group turned into dark blocks, and selected text in text fields and the warning when grouping samples were hard to read.

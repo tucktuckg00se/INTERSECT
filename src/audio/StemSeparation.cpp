@@ -584,7 +584,14 @@ StemModelCatalogEntry parseStemModelManifestEntry (const juce::var& manifestMode
                 asset.sha256 = text;
             if (asset.isValid() && isBareName (asset.fileName) && isBareName (asset.packageName)
                 && asset.packageName.endsWithIgnoreCase (".mlpackage") && asset.downloadUrl.startsWith ("https://"))
+            {
+                if (auto* replaces = coreml->getProperty ("replaces").getArray())
+                    for (const auto& name : *replaces)
+                        if (const auto text = name.toString().trim();
+                            isBareName (text) && text.endsWithIgnoreCase (".mlpackage") && text != asset.packageName)
+                            asset.replacesPackageNames.addIfNotAlreadyThere (text);
                 entry.coreml = asset;
+            }
         }
     }
 
@@ -757,12 +764,33 @@ int removeReplacedStemModelFiles (const StemModelCatalogEntry& entry, const juce
     return removed;
 }
 
+int removeReplacedCoreMlPackages (const StemModelCatalogEntry& entry, const juce::File& modelFolder, const juce::File& cacheRoot)
+{
+    if (findInstalledCoreMlPackage (entry, modelFolder) == juce::File())
+        return 0;
+
+    int removed = 0;
+    for (const auto& name : entry.coreml.replacesPackageNames)
+    {
+        const auto earlier = modelFolder.getChildFile (name);
+        if (! earlier.isDirectory() || ! earlier.deleteRecursively())
+            continue;
+        ++removed;
+        // StemCoreML names a compiled copy <package>-<weights size>-<time>.mlmodelc.
+        for (const auto& compiled : cacheRoot.findChildFiles (juce::File::findDirectories, false,
+                                                              earlier.getFileNameWithoutExtension() + "-*.mlmodelc"))
+            (void) compiled.deleteRecursively();
+    }
+    return removed;
+}
+
 int removeAllReplacedStemModelFiles (const juce::File& modelFolder)
 {
     int removed = 0;
     for (const auto& entry : getEffectiveStemModelCatalog (modelFolder))
         if (entry.isValid() && modelFolder.getChildFile (entry.fileName).existsAsFile())
-            removed += removeReplacedStemModelFiles (entry, modelFolder);
+            removed += removeReplacedStemModelFiles (entry, modelFolder)
+                     + removeReplacedCoreMlPackages (entry, modelFolder, getCoreMlCacheRoot());
     return removed;
 }
 

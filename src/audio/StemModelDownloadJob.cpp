@@ -309,6 +309,7 @@ void StemModelDownloadJob::run()
                 fail ("unpack failed" + (unpackError.isNotEmpty() ? ": " + unpackError : juce::String()), entry.coreml.fileName);
                 return;
             }
+            (void) removeReplacedCoreMlPackages (entry, downloadFolder, getCoreMlCacheRoot());
         }
 
         progress.store ((float) (i + 1) / (float) requestedModels.size(), std::memory_order_release);

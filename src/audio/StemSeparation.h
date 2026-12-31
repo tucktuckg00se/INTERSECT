@@ -163,6 +163,7 @@ struct StemCoreMlAsset
     juce::int64 downloadBytes = 0;
     juce::String sha256;        // lowercase hex of the zip
     juce::String packageName;   // the .mlpackage folder inside the zip
+    juce::StringArray replacesPackageNames;   // earlier packages this one replaces (`artifacts.coreml.replaces`)
 
     bool isValid() const noexcept { return fileName.isNotEmpty() && downloadUrl.isNotEmpty() && packageName.isNotEmpty(); }
 };
@@ -269,10 +270,13 @@ juce::String getStemModelUpdateNote (const StemModelCatalogEntry& entry, const j
 
 // Where compiled Core ML models (.mlmodelc) are kept between separations (macOS: ~/Library/Caches/INTERSECT/coreml).
 juce::File getCoreMlCacheRoot();
+// Deletes the earlier packages listed in coreml.replacesPackageNames, and their compiled copies in cacheRoot, once
+// the current package is installed. Returns how many packages were deleted.
+int removeReplacedCoreMlPackages (const StemModelCatalogEntry& entry, const juce::File& modelFolder, const juce::File& cacheRoot);
 // Deletes the earlier versions listed in replacesFileNames from modelFolder (never the current file).
 // Returns how many files were deleted.
 int removeReplacedStemModelFiles (const StemModelCatalogEntry& entry, const juce::File& modelFolder);
-// The same for every model whose current file is installed. A replaced file that is still open (a
+// Both of these for every model whose current file is installed. A replaced file that is still open (a
 // separation was using it when the update finished) can't be deleted on Windows; calling this again
 // later, e.g. when STEMS opens or after a separation, removes it then.
 int removeAllReplacedStemModelFiles (const juce::File& modelFolder);
