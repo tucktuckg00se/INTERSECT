@@ -20,6 +20,15 @@ constexpr uint64_t kValidLockMask =
     | kLockLoopStart | kLockLoopLength
     | kLockHighNote | kLockSliceRootNote | kLockMembers;
 
+void setMp3Reading (std::vector<SampleData::SessionSample>& samples, int sampleId, float saved)
+{
+    // A value from a newer version counts as the newest one known here
+    const bool isOlder = saved >= (float) Mp3Reading::olderLinux && saved <= (float) Mp3Reading::olderMac;
+    for (auto& sample : samples)
+        if (sample.sampleId == sampleId)
+            sample.mp3Reading = isOlder ? (Mp3Reading) juce::roundToInt (saved) : Mp3Reading::exact;
+}
+
 Slice sanitiseRestoredSlice (Slice s)
 {
     s.sampleId = juce::jmax (0, s.sampleId);
@@ -264,6 +273,7 @@ PostSliceParseResult tryParsePostSliceData (const void* data, size_t size, juce:
                     sample.sampleId = trialStream.readInt();
                     sample.filePath = trialStream.readString();
                     sample.fileName = trialStream.readString();
+                    sample.mp3Reading = Mp3::readingOfOlderProject (sample.filePath);   // unless one was saved, see below
                     result.sessionSamples.push_back (std::move (sample));
                 }
 
@@ -352,6 +362,8 @@ PostSliceParseResult tryParsePostSliceData (const void* data, size_t size, juce:
                             const float value = trialStream.readFloat();
                             if (field == ParamFieldIds::FieldAutomationNumber && std::isfinite (value))
                                 automationNumber = juce::roundToInt (juce::jlimit (0.0f, (float) SampleParamTable::kMaxAutomationNumber, value));
+                            else if (field == ParamFieldIds::FieldMp3Reading)
+                                setMp3Reading (result.sessionSamples, sampleId, value);
                             else
                                 params.setField (field, value);
                         }
@@ -608,10 +620,12 @@ void StateFormat::write (const SessionState& state, juce::OutputStream& stream)
     stream.writeInt (numSessionSamples);
     for (int i = 0; i < numSessionSamples; ++i)
     {
-        const int sampleId = state.sessionSamples[(size_t) i].sampleId;
+        const auto& sample = state.sessionSamples[(size_t) i];
+        const int sampleId = sample.sampleId;
+        const bool isMp3 = Mp3::isMp3 (sample.filePath);
         const auto& sampleParams = params.get (sampleId);   // factory defaults if missing
         stream.writeInt (sampleId);
-        stream.writeInt (SampleParams::kNumFields + 1);
+        stream.writeInt (SampleParams::kNumFields + (isMp3 ? 2 : 1));
         for (int field : SampleParams::fieldIds())
         {
             stream.writeInt (field);
@@ -619,6 +633,11 @@ void StateFormat::write (const SessionState& state, juce::OutputStream& stream)
         }
         stream.writeInt (ParamFieldIds::FieldAutomationNumber);
         stream.writeFloat ((float) params.automationNumberOf (sampleId));
+        if (isMp3)
+        {
+            stream.writeInt (ParamFieldIds::FieldMp3Reading);
+            stream.writeFloat ((float) sample.mp3Reading);
+        }
     }
     // Extension v8: per-session-sample stem names (model output names such as "lead-vocal").
     stream.writeInt (numSessionSamples);

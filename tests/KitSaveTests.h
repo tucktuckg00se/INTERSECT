@@ -5,4 +5,6 @@ namespace KitSaveTests
 {
 void savingWhileLoadingKeepsTheKit();
 void removedLastSampleStaysGone();
+void mp3sKeepHowTheyAreRead();
+void olderProjectsMp3s();
 }

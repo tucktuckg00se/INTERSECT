@@ -32,10 +32,17 @@ jobs:
           echo "ZIP_TAG=$(echo '${{ github.ref_name }}' | tr '/' '-')" >> $GITHUB_ENV
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DINTERSECT_VERSION=${{ env.PLUGIN_VERSION }}
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DINTERSECT_BUILD_TESTS=ON -DINTERSECT_VERSION=${{ env.PLUGIN_VERSION }}
 
       - name: Build
         run: cmake --build build --config Release --target Intersect_All
+
+      # The CI workflow runs every test on Linux. These need this system's own MP3 reader, which older
+      # projects made here still use.
+      - name: Audio tests
+        run: |
+          cmake --build build --config Release --target IntersectAudioTests
+          ctest --test-dir build -C Release -R lazy_chop --output-on-failure
 
       # pluginval at strictness 5 (no GUI tests): host-compatibility checks (state, buses,
       # parameters, threading) on what this job ships. pluginval has native builds for Windows x64,
@@ -254,7 +261,7 @@ jobs:
           echo "ZIP_TAG=$(echo '${{ github.ref_name }}' | tr '/' '-')" >> $GITHUB_ENV
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DINTERSECT_VERSION=${{ env.PLUGIN_VERSION }}
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DINTERSECT_BUILD_TESTS=ON -DINTERSECT_VERSION=${{ env.PLUGIN_VERSION }}
 
       - name: Build
         run: cmake --build build --config Release --target Intersect_All
@@ -268,6 +275,13 @@ jobs:
           codesign --force --deep --sign - "$ART_ROOT/AU/INTERSECT.component"
           codesign --force --deep --sign - "$ART_ROOT/VST3/INTERSECT.vst3"
           codesign --force --deep --sign - "$ART_ROOT/Standalone/INTERSECT.app"
+
+      # The CI workflow runs every test on Linux. These need this system's own MP3 reader, which older
+      # projects made here still use.
+      - name: Audio tests
+        run: |
+          cmake --build build --config Release --target IntersectAudioTests
+          ctest --test-dir build -C Release -R lazy_chop --output-on-failure
 
       # pluginval at strictness 5 (no GUI tests): host-compatibility checks (state, buses,
       # parameters, threading) on what this job ships. pluginval has native builds for Windows x64,

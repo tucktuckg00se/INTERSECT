@@ -22,6 +22,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Slices that aren't selected fade into the background in every theme. They used to be darkened, which made them dark blocks in light themes.
 - The waveform moves more smoothly: the playhead glides instead of jumping from pixel to pixel, and playing and dragging no longer slow down to about half speed in large windows.
 - Intersect's window uses far less of your processor while it's open, most of all when nothing is playing.
+- MP3s you add are read the same way on Windows, Mac and Linux, without the short silence most MP3s have at the start and end, so a loop keeps its real length. MP3s in your existing projects start where they always did, so no slices move. In an older version of Intersect, slices on newly added MP3s are up to 40 ms off.
 - Intersect is built with JUCE 9, the new version of the framework it's based on. It includes security fixes for opening damaged audio files.
 
 ### Fixed
@@ -29,6 +30,8 @@ Being worked on for upcoming releases; not in a release yet.
 - Updating a Mac GPU model also deletes the version it replaces, about 720 MB for MVSep Mega 53. The new Mega 53 model fixes the very slow separation on a Mac's GPU, and works in earlier versions too: open **STEMS** and click `UPDATE` (#68).
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
+- Slices on MP3s stay in place when you move a project between Windows, Mac and Linux. Before, they could be up to 40 ms off.
+- On Linux, some drum hits in MP3s lost part of their highs, and some old MP3s with a low bitrate sounded wrong.
 - On Linux, MP3s load at their real length. Files below 32 kHz were twice as long, with silence at the end, and some with a variable bitrate were cut short.
 - Missing samples in a project from another system keep their saved location when you change the kit or the sample rate. Before, saving the project afterwards could lose it.
 - Saving a project while its samples were still loading could keep only the first one. Now they're all saved.

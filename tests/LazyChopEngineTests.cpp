@@ -295,6 +295,7 @@ void loopSeamPlaysEachPassOnce (int algorithm)
 } // namespace
 
 int runSampleDataTests (int& passed, int& failed);
+int runMp3Tests (int& passed, int& failed);
 void runStretchEngineTests (int& passed, int& failed);
 
 int main()
@@ -327,6 +328,7 @@ int main()
         run ("loop seam plays each pass once", loopSeamPlaysEachPassOnce);
     }
     runSampleDataTests (passed, failed);
+    runMp3Tests (passed, failed);
     runStretchEngineTests (passed, failed);
     std::cout << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;

@@ -1600,6 +1600,8 @@ int main (int argc, char* argv[])
         run ("undo after adding a file keeps groups", AutomationTests::undoOfAddKeepsGroups);
         run ("saving while the samples load keeps the kit", KitSaveTests::savingWhileLoadingKeepsTheKit);
         run ("a removed last sample stays gone", KitSaveTests::removedLastSampleStaysGone);
+        run ("MP3s keep how they are read", KitSaveTests::mp3sKeepHowTheyAreRead);
+        run ("MP3s of older projects", KitSaveTests::olderProjectsMp3s);
         run ("undo brings a removed sample's slices back", KitUndoTests::removedSampleGetsItsSlicesBack);
         run ("undo brings a removed group's slices back", KitUndoTests::removedGroupGetsItsSlicesBack);
         run ("slices wait for their sample to load", KitUndoTests::slicesWaitForTheirSample);

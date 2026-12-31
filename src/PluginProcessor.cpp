@@ -2269,6 +2269,7 @@ void IntersectProcessor::describeKitBeingLoaded (SessionState& state) const
         sample.sampleId = source.sampleId;
         sample.filePath = source.file.getFullPathName();
         sample.fileName = AppFiles::nameFromSavedPath (sample.filePath);
+        sample.mp3Reading = source.mp3Reading;
         state.sessionSamples.push_back (std::move (sample));
     }
 }
@@ -2483,9 +2484,10 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
     std::vector<SampleData::Source> restored;
     for (const auto& sample : state.sessionSamples)
         if (sample.filePath.isNotEmpty())
-            restored.push_back ({ resolveSamplePath (sample.filePath), sample.sampleId, false });
+            restored.push_back ({ resolveSamplePath (sample.filePath), sample.sampleId, false, sample.mp3Reading });
     if (state.sessionSamples.empty() && state.filePath.isNotEmpty())
-        restored.push_back ({ resolveSamplePath (state.filePath), generateSessionSampleId(), false });
+        restored.push_back ({ resolveSamplePath (state.filePath), generateSessionSampleId(), false,
+                              Mp3::readingOfOlderProject (state.filePath) });
 
     // Sample-level parameters: saved per sample since extension v7. Older projects stored one
     // shared set in the legacy APVTS params, so every sample starts from those values and the

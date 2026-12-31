@@ -86,16 +86,11 @@ if(_intersect_ort_supported)
     endif()
 endif()
 
+include(cmake/FixJuceMp3Reader.cmake)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/JUCE JUCE)
 
-# Which decoder reads a file must not change between versions, or slices in saved projects end up at other
-# positions: MP3s use the system's decoder on Windows and macOS (JUCE 9 would put its own first) and JUCE's
-# on Linux, which has none.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    add_compile_definitions(JUCE_USE_MP3AUDIOFORMAT=1)
-else()
-    add_compile_definitions(JUCE_USE_MP3AUDIOFORMAT=0)
-endif()
+# JUCE's MP3 reader, on every system. AudioFileReader picks the reader of each MP3 by name.
+add_compile_definitions(JUCE_USE_MP3AUDIOFORMAT=1)
 add_compile_definitions(JUCE_USE_OPUS=0)
 # Not used here, and on Linux the plugin would export libwebp's functions, which can clash with a host's own copy.
 add_compile_definitions(JUCE_USE_WEBP=0)
@@ -189,6 +184,8 @@ set(INTERSECT_CORE_SOURCES
     src/UpdateCheck.cpp
     src/state/SessionState.cpp
     src/audio/SampleData.cpp
+    src/audio/AudioFileReader.cpp
+    src/audio/Mp3Reading.cpp
     src/audio/Rex2Import.cpp
     src/audio/SliceManager.cpp
     src/audio/SliceEdits.cpp

@@ -96,6 +96,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decode (const std::vector
         region.meta.sampleId = source.sampleId;
         region.meta.fileName = AppFiles::nameFromSavedPath (source.file.getFullPathName());
         region.meta.filePath = source.file.getFullPathName();
+        region.meta.mp3Reading = source.mp3Reading;
         region.meta.availability = availability;
         regions.push_back (std::move (region));
     };
@@ -159,7 +160,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decode (const std::vector
             continue;
         }
 
-        auto reader = AudioFileReader::create (fm, file);
+        auto reader = AudioFileReader::create (fm, file, source.mp3Reading);
         if (reader == nullptr || reader->lengthInSamples <= 0)
         {
             addPlaceholder (source, SessionSample::Availability::unreadable);
@@ -217,6 +218,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decode (const std::vector
         region.meta.numFrames = numFrames;
         region.meta.sourceNumFrames = sourceNumFrames;
         region.meta.sourceSampleRate = sourceSampleRate;
+        region.meta.mp3Reading = source.mp3Reading;
         totalSourceFrames += sourceNumFrames;
         regions.push_back (std::move (region));
     }

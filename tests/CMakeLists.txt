@@ -5,6 +5,7 @@ juce_add_console_app(IntersectAudioTests
 
 target_sources(IntersectAudioTests PRIVATE
     LazyChopEngineTests.cpp
+    Mp3Tests.cpp
     SampleDataTests.cpp
     StretchEngineTests.cpp
     ../src/audio/LazyChopEngine.cpp
@@ -13,6 +14,9 @@ target_sources(IntersectAudioTests PRIVATE
     ../src/audio/VoiceSettings.cpp
     ../src/audio/SliceManager.cpp
     ../src/audio/SampleData.cpp
+    ../src/audio/AudioFileReader.cpp
+    ../src/audio/Mp3Reading.cpp
+    ../src/audio/SampleGroups.cpp
     ../src/audio/Rex2Import.cpp
 )
 target_include_directories(IntersectAudioTests PRIVATE
@@ -330,6 +334,7 @@ juce_add_console_app(IntersectStateTests
 target_sources(IntersectStateTests PRIVATE
     StateFormatTests.cpp
     ../src/state/SessionState.cpp
+    ../src/audio/Mp3Reading.cpp
     ../src/params/SampleParams.cpp
     ../src/audio/SampleGroups.cpp
 )

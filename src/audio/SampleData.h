@@ -1,4 +1,5 @@
 #pragma once
+#include "Mp3Reading.h"
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "StemSeparation.h"
@@ -33,6 +34,7 @@ public:
         juce::File file;
         int sampleId = 0;
         bool importSlices = false;   // REX2: create the slices stored in the file (freshly loaded files only)
+        Mp3Reading mp3Reading = Mp3Reading::exact;
     };
 
     struct SessionSample
@@ -62,12 +64,14 @@ public:
         std::vector<BeatAnchor> beatAnchors;
         float anchorTempoBpm = 0.0f;
 
+        Mp3Reading mp3Reading = Mp3Reading::exact;   // saved with MP3s, and kept when the file is relinked
+
         bool isPlaceholder() const { return availability != Availability::loaded; }
 
         /** This sample's file for a reload, with its path exactly as saved: a missing sample from another
             system (one below C: on Linux, say) isn't a path here, and juce::File would put it below the
             current folder. Allocates nothing. */
-        Source source() const { return { juce::File::createFileWithoutCheckingPath (filePath), sampleId, false }; }
+        Source source() const { return { juce::File::createFileWithoutCheckingPath (filePath), sampleId, false, mp3Reading }; }
     };
 
     struct DecodedSample

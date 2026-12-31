@@ -7,8 +7,8 @@
 INTERSECT instance in a project (default 0). Writes <out.bin> plus <out.json> with what the
 processor tests check: base state version, extension (RPM1) version, slice count, sample count.
 
-Every saved sample path becomes /fixtures/sample-N.<ext> and every file name sample-N.<ext>, so
-no local folder or sample names end up in the repo. JUCE writes strings null-terminated with no
+Every saved sample path becomes /fixtures/sample-N.<ext> (C:\\fixtures\\... if it's from Windows) and
+every file name sample-N.<ext>, so no local folder or sample names end up in the repo. JUCE writes strings null-terminated with no
 length prefix, so a replacement of any length keeps the blob readable.
 
 Standard library only.
@@ -73,7 +73,8 @@ def neutralise_paths(blob):
         base = re.split(rb'[\\/]', path)[-1]
         ext = base.rsplit(b'.', 1)[-1].lower()
         new_base = b'sample-%d.%s' % (n, ext)
-        blob = blob.replace(path + b'\0', b'/fixtures/' + new_base + b'\0')
+        folder = b'/fixtures/' if path.startswith(b'/') else b'C:\\fixtures\\'
+        blob = blob.replace(path + b'\0', folder + new_base + b'\0')
         blob = blob.replace(b'\0' + base + b'\0', b'\0' + new_base + b'\0')
         if path in blob or (b'\0' + base + b'\0') in blob:
             sys.exit(f'could not replace every copy of sample {n}')
