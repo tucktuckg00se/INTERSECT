@@ -13,6 +13,8 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-31
+
 ### Added
 - **Refresh rate** in **SET > General** sets how smoothly the waveform scrolls, zooms and plays: **Standard**, **60**, **90**, **120**, **144** or **Same as screen**. The line below it shows what your screen really gets.
 - One more theme: **light-classic**, the default light theme until now. The [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all thirteen.
