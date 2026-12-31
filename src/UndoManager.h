@@ -112,6 +112,12 @@ public:
         return getSnapshot (current);
     }
 
+    // The step last restored, or else the last one taken; null when there is none.
+    const Snapshot* newestStep() const
+    {
+        return size > 0 ? &getSnapshot (current < size ? current : size - 1) : nullptr;
+    }
+
     void clear()
     {
         start = 0;

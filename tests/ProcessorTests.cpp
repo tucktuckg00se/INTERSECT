@@ -8,6 +8,7 @@
 #include "ProcessorTestHost.h"
 #include "SampleToolTests.h"
 #include "AutomationTests.h"
+#include "KitUndoTests.h"
 #include "ProcessorBench.h"
 #include "audio/SliceEdits.h"
 #include "state/SessionState.h"
@@ -1541,6 +1542,14 @@ int main (int argc, char* argv[])
         run ("held notes follow their sample", AutomationTests::heldNotesFollow);
         run ("held notes move without clicks", AutomationTests::heldNotesDoNotClick);
         run ("undo after adding a file keeps groups", AutomationTests::undoOfAddKeepsGroups);
+        run ("undo brings a removed sample's slices back", KitUndoTests::removedSampleGetsItsSlicesBack);
+        run ("undo brings a removed group's slices back", KitUndoTests::removedGroupGetsItsSlicesBack);
+        run ("slices wait for their sample to load", KitUndoTests::slicesWaitForTheirSample);
+        run ("quick undo and redo of a removal", KitUndoTests::quickUndoAndRedo);
+        run ("edits while an undone sample loads", KitUndoTests::editsWhileTheSampleLoads);
+        run ("undoing a relink keeps slice positions", KitUndoTests::relinkKeepsSlicePositions);
+        run ("adding a file over an undo", KitUndoTests::addingAFileOverAnUndo);
+        run ("undo after removing everything", KitUndoTests::removingEverything);
     }
     else if (group == "stress")
     {

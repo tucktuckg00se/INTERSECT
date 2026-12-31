@@ -266,6 +266,7 @@ target_sources(IntersectProcessorTests PRIVATE
     ProcessorTests.cpp
     SampleToolTests.cpp
     AutomationTests.cpp
+    KitUndoTests.cpp
     ProcessorBench.cpp
     ${INTERSECT_CORE_SOURCES}
 )

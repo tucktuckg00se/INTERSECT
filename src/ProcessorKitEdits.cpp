@@ -108,26 +108,7 @@ void IntersectProcessor::deleteSessionSample (int sampleId)
                 return false;
             };
 
-            const int oldSelectedSlice = sliceManager.selectedSlice.load (std::memory_order_relaxed);
-            const int oldNumSlices = sliceManager.getNumSlices();
-            int writeSlice = 0;
-            int nextSelectedSlice = -1;
-            for (int i = 0; i < oldNumSlices; ++i)
-            {
-                const auto& src = sliceManager.getSlice (i);
-                if (removed (src.sampleId))
-                    continue;
-
-                sliceManager.getSlice (writeSlice) = src;
-                if (i == oldSelectedSlice)
-                    nextSelectedSlice = writeSlice;
-                ++writeSlice;
-            }
-
-            for (int i = writeSlice; i < SliceManager::kMaxSlices; ++i)
-                sliceManager.getSlice (i).active = false;
-            sliceManager.setNumSlices (writeSlice);
-            sliceManager.selectedSlice.store (nextSelectedSlice, std::memory_order_relaxed);
+            sliceManager.removeSlicesIf ([&removed] (const Slice& slice) { return removed (slice.sampleId); });
 
             clearVoicesBeforeSampleSwap();
             RetiredObjects replaced;

@@ -14,6 +14,10 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+### Fixed
+- Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
+- Undoing a relink to a shorter file no longer leaves slices cut short.
+
 ## [0.21.1] - 2026-12-29
 
 ### Added

@@ -334,6 +334,7 @@ UndoManager::Snapshot IntersectProcessor::makeSnapshot()
         for (int i = 0; i < snap.numSessionSamples; ++i)
             snap.sessionSamples[(size_t) i] = sampleSnap->sessionSamples[(size_t) i];
     }
+    useKitBeingLoaded (snap);
     snap.selectedSessionSampleId = selectedSessionSampleId.load (std::memory_order_relaxed);
     for (int i = 0; i < SliceManager::kMaxSlices; ++i)
         snap.slices[(size_t) i] = sliceManager.getSlice (i);
@@ -352,6 +353,59 @@ UndoManager::Snapshot IntersectProcessor::makeSnapshot()
 void IntersectProcessor::captureSnapshot()
 {
     undoMgr.push (makeSnapshot());
+}
+
+// Steps the message thread took before it changed something itself (enqueueUiUndoSnapshot).
+void IntersectProcessor::takeUiUndoSteps()
+{
+    const auto scope = uiUndoFifo.read (uiUndoFifo.getNumReady());
+    scope.forEach ([this] (int index)
+    {
+        auto& step = uiUndoBuffer[(size_t) index];
+        useKitBeingLoaded (step);
+        undoMgr.push (step);
+    });
+}
+
+// While an undo's samples are still loading, a new step has to come back to the kit that's on its
+// way (the newest step has it), not to the one still in place: the slices already belong to it.
+void IntersectProcessor::useKitBeingLoaded (UndoManager::Snapshot& snap) const
+{
+    if (const auto* step = undoneKitLoading ? undoMgr.newestStep() : nullptr)
+    {
+        snap.sessionSamples = step->sessionSamples;
+        snap.numSessionSamples = step->numSessionSamples;
+    }
+}
+
+// Undo and redo bring the slices back at once, their samples only after a reload. A slice whose
+// sample isn't in the kit yet, or has another length there, waits for the reload (parked): it makes
+// no sound, and its place in the sample must not be cut to fit the audio that's there now.
+void IntersectProcessor::placeRestoredSlices (const UndoManager::Snapshot& snap)
+{
+    const auto isInKitAlready = [this, &snap] (int sampleId)
+    {
+        const auto* now = findActiveSessionSample (sampleId);
+        for (int i = 0; now != nullptr && i < snap.numSessionSamples; ++i)
+            if (const auto& then = snap.sessionSamples[(size_t) i]; then.sampleId == sampleId)
+                return then.numFrames == now->numFrames && then.isPlaceholder() == now->isPlaceholder();
+        return false;
+    };
+
+    const int kitFrames = sampleData.getNumFrames();
+    for (int i = 0; i < sliceManager.getNumSlices(); ++i)
+    {
+        auto& slice = sliceManager.getSlice (i);
+        if (isInKitAlready (slice.sampleId))
+        {
+            syncSliceAbsoluteToCurrentSession (slice);
+            continue;
+        }
+
+        slice.parked = true;
+        slice.startSample = juce::jlimit (0, juce::jmax (0, kitFrames - 1), slice.startSample);
+        slice.endSample = juce::jlimit (slice.startSample + 1, juce::jmax (slice.startSample + 1, kitFrames), slice.endSample);
+    }
 }
 
 void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
@@ -386,7 +440,7 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
 
     if (reload.numSamples > 0)
     {
-        syncAllSliceAbsolutePositions();
+        placeRestoredSlices (snap);
         sliceManager.rebuildMidiMap();
         pendingStateRestoreToken.store (0, std::memory_order_release);
         reload.kind = LoadKindPreserveSlices;
@@ -401,6 +455,7 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
         updateSampleMissingState();
         sliceManager.rebuildMidiMap();
     }
+    undoneKitLoading = reload.numSamples > 0;
     loadRequests.push (std::move (reload));   // also clears the pending state file when there is no sample
 
     uiSnapshotDirty.store (true, std::memory_order_release);

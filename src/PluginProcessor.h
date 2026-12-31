@@ -449,6 +449,7 @@ public:
 
     // Undo/redo
     UndoManager undoMgr;
+    bool undoneKitLoading = false;   // audio thread: undo or redo has asked for its samples, they haven't landed yet
 
     // Deferred parameter restore: message thread picks up pending POD state.
     // Returns true if a restore was applied.
@@ -646,6 +647,7 @@ private:
     void updateSampleMissingState();
     void deselectParkedSlice();
     bool isPlaceholderSample (int sampleId) const;
+    bool isWaitingForItsSample (const Slice& slice) const;
     void setUiStatusMessage (const juce::String& text, bool isWarning,
                              UiStatusMessage::Source source = UiStatusMessage::Source::generic);
     void setUiStatusMessage (const StatusText& text,
@@ -670,6 +672,9 @@ private:
     UndoManager::Snapshot makeSnapshot();
     void captureSnapshot();
     void restoreSnapshot (const UndoManager::Snapshot& snap);
+    void placeRestoredSlices (const UndoManager::Snapshot& snap);
+    void takeUiUndoSteps();
+    void useKitBeingLoaded (UndoManager::Snapshot& snap) const;
     // Sample-level parameters (audio thread). Every slice resolves against its own sample's
     // set; previews (lazy chop, shift preview) use the selected sample's set.
     const SampleParams& paramsForSample (int sampleId) const { return sampleParams.get (sampleId); }

@@ -1236,14 +1236,8 @@ int IntersectProcessor::generateSessionSampleId()
 
 bool IntersectProcessor::isPlaceholderSample (int sampleId) const
 {
-    const auto sampleSnap = sampleData.getSnapshot();
-    if (sampleSnap == nullptr)
-        return false;
-
-    for (const auto& sample : sampleSnap->sessionSamples)
-        if (sample.sampleId == sampleId)
-            return sample.isPlaceholder();
-    return false;
+    const auto* sample = findActiveSessionSample (sampleId);
+    return sample != nullptr && sample->isPlaceholder();
 }
 
 void IntersectProcessor::updateSampleMissingState()
@@ -1265,10 +1259,19 @@ void IntersectProcessor::deselectParkedSlice()
         sliceManager.selectedSlice.store (-1, std::memory_order_relaxed);
 }
 
+// An undone slice whose sample hasn't loaded again yet (placeRestoredSlices).
+bool IntersectProcessor::isWaitingForItsSample (const Slice& slice) const
+{
+    return slice.parked && findActiveSessionSample (slice.sampleId) == nullptr;
+}
+
 void IntersectProcessor::syncSliceOwnershipFromAbsolute (Slice& slice, bool clampToSessionBounds)
 {
     const auto sampleSnap = sampleData.getSnapshot();
     if (sampleSnap == nullptr || sampleSnap->sessionSamples.empty())
+        return;
+
+    if (isWaitingForItsSample (slice))
         return;
 
     // Slices of a placeholder are parked: their in-sample positions are the only record of
@@ -1323,15 +1326,10 @@ void IntersectProcessor::syncSliceAbsoluteToCurrentSession (Slice& slice)
     if (sampleSnap == nullptr || sampleSnap->sessionSamples.empty())
         return;
 
-    const SampleData::SessionSample* owner = nullptr;
-    for (const auto& sample : sampleSnap->sessionSamples)
-    {
-        if (sample.sampleId == slice.sampleId)
-        {
-            owner = &sample;
-            break;
-        }
-    }
+    if (isWaitingForItsSample (slice))
+        return;
+
+    const auto* owner = findActiveSessionSample (slice.sampleId);
     if (owner == nullptr)
         owner = &sampleSnap->sessionSamples.front();
 
@@ -1956,14 +1954,7 @@ void IntersectProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         hostStateChanged.store (true, std::memory_order_release);
 
     // Drain UI-thread undo snapshots before command handling
-    {
-        const auto uiScope = uiUndoFifo.read (uiUndoFifo.getNumReady());
-        for (int i = 0; i < uiScope.blockSize1; ++i)
-            undoMgr.push (uiUndoBuffer[(size_t) (uiScope.startIndex1 + i)]);
-        for (int i = 0; i < uiScope.blockSize2; ++i)
-            undoMgr.push (uiUndoBuffer[(size_t) (uiScope.startIndex2 + i)]);
-    }
-
+    takeUiUndoSteps();
     drainCommands();
     takeHostAutomation (buffer.getNumSamples());
     serviceSaveRequest();   // a save waiting for a consistent copy (captureSessionState)
@@ -2131,6 +2122,7 @@ bool IntersectProcessor::applyCompletedLoad()
         }
         else
         {
+            undoneKitLoading = false;
             clearVoicesBeforeSampleSwap();
             RetiredObjects replaced;
             replaced.sample = sampleData.applyDecodedSample (std::move (load->sample));
@@ -2197,6 +2189,8 @@ bool IntersectProcessor::applyCompletedLoad()
             {
                 applyPendingSliceTimelineRemap();
                 syncAllSliceAbsolutePositions();
+                // Another load came in between, and an undone sample isn't coming back after all.
+                sliceManager.removeSlicesIf ([this] (const Slice& slice) { return isWaitingForItsSample (slice); });
                 clampSlicesToSampleBounds();
                 deselectParkedSlice();
                 sliceManager.rebuildMidiMap();
@@ -2495,6 +2489,7 @@ bool IntersectProcessor::restoreState (const void* data, int sizeInBytes, const 
 void IntersectProcessor::applySessionState (const SessionState& state, const RestoreOptions& options)
 {
     pendingStateRestoreToken.store (0, std::memory_order_release);
+    undoneKitLoading = false;
     clearUiStatusMessage();
 
     // APVTS state
