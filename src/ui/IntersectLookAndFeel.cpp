@@ -23,7 +23,7 @@ juce::Typeface::Ptr IntersectLookAndFeel::sBoldTypeface;
 
 IntersectLookAndFeel::IntersectLookAndFeel()
 {
-    setColour (juce::ResizableWindow::backgroundColourId, getTheme().surface1);
+    refreshThemeColours();
 
     regularTypeface = juce::Typeface::createSystemTypefaceFor (
         BinaryData::Inter_24ptRegular_ttf, BinaryData::Inter_24ptRegular_ttfSize);
@@ -32,6 +32,13 @@ IntersectLookAndFeel::IntersectLookAndFeel()
 
     sRegularTypeface = regularTypeface;
     sBoldTypeface = boldTypeface;
+}
+
+void IntersectLookAndFeel::refreshThemeColours()
+{
+    setColour (juce::ResizableWindow::backgroundColourId, getTheme().surface1);
+    setColour (juce::TextEditor::highlightedTextColourId, getTheme().text2);
+    setColour (juce::CaretComponent::caretColourId, getTheme().accent);
 }
 
 IntersectLookAndFeel::~IntersectLookAndFeel()

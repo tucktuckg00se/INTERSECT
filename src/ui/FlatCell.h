@@ -37,12 +37,6 @@ struct State
     bool enabled = true;
 };
 
-/** The accent, lighter: for small marks on the dark blocks and tints. */
-inline juce::Colour lightAccent()
-{
-    return getTheme().accent.brighter (0.8f);
-}
-
 /** Behind a lit M. */
 inline juce::Colour muteBackground()
 {
@@ -83,6 +77,13 @@ inline juce::Colour readableOn (juce::Colour background, juce::Colour wanted)
     return contrast (theme.text2, background) >= contrast (theme.surface0, background) ? theme.text2 : theme.surface0;
 }
 
+/** The accent for a small mark on a block or tint: lighter or darker, whichever stands out. */
+inline juce::Colour accentMarkOn (juce::Colour background)
+{
+    const auto lighter = getTheme().accent.brighter (0.8f), darker = getTheme().accent.darker (0.4f);
+    return readableOn (background, contrast (lighter, background) >= contrast (darker, background) ? lighter : darker);
+}
+
 /** Text on a hovered cell. Themes differ a lot in how far surface5 is from their text and accent colours. */
 inline juce::Colour hoverTextColour (juce::Colour wanted)
 {
@@ -103,7 +104,7 @@ inline juce::Colour textColour (const State& state)
     if (! state.enabled)
         return theme.text0.withMultipliedAlpha (0.45f);
     if (state.on)
-        return state.tone == Tone::mute ? readableOn (muteBackground(), lightAccent()) : theme.accent;
+        return state.tone == Tone::mute ? accentMarkOn (muteBackground()) : theme.accent;
     const auto colour = state.tone == Tone::primary       ? theme.accent
                         : state.tone == Tone::destructive ? destructiveColour()
                         : state.hovered                   ? theme.text2

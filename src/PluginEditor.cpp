@@ -1099,15 +1099,13 @@ void IntersectEditor::ensureDefaultThemes()
     if (! dir.createDirectory())
         return;  // sandboxed or read-only — fall back to in-memory defaults
 
-    // Only when it's missing: people who had Intersect before v0.21.1 keep the dark theme they know.
-    auto darkFile = dir.getChildFile ("dark.intersectstyle");
-    if (! darkFile.existsAsFile())
-        darkFile.replaceWithText (ThemeData::darkTheme().toThemeFile());
-
-    auto lightFile = dir.getChildFile ("light.intersectstyle");
-    auto lightText = ThemeData::lightTheme().toThemeFile();
-    if (! lightFile.existsAsFile() || lightFile.loadFileAsString() != lightText)
-        lightFile.replaceWithText (lightText);
+    // Only when they're missing: people who already have Intersect keep the dark and light themes they know.
+    for (const auto& theme : { ThemeData::darkTheme(), ThemeData::lightTheme() })
+    {
+        const auto file = dir.getChildFile (theme.name + ".intersectstyle");
+        if (! file.existsAsFile())
+            file.replaceWithText (theme.toThemeFile());
+    }
 }
 
 juce::StringArray IntersectEditor::getAvailableThemes()
@@ -1131,34 +1129,19 @@ juce::StringArray IntersectEditor::getAvailableThemes()
 
 void IntersectEditor::applyTheme (const juce::String& themeName)
 {
-    auto dir = getThemesDir();
-    for (auto& f : dir.findChildFiles (juce::File::findFiles, false, "*.intersectstyle"))
+    auto theme = themeName == "light" ? ThemeData::lightTheme() : ThemeData::darkTheme();   // when no file has it
+    for (auto& f : getThemesDir().findChildFiles (juce::File::findFiles, false, "*.intersectstyle"))
     {
-        auto content = f.loadFileAsString();
-        auto theme = ThemeData::fromThemeFile (content);
-        if (theme.name == themeName)
+        const auto fromFile = ThemeData::fromThemeFile (f.loadFileAsString());
+        if (fromFile.name == themeName)
         {
-            setTheme (theme);
-            processor.sliceManager.setSlicePalette (getTheme().slicePalette);
-            processor.sliceManager.recolourFromPalette();
-            processor.markUiSnapshotDirty();
-            browser.refreshThemeColours();
-            stemView.refreshThemeColours();
-            settingsView.refreshThemeColours();
-            urlImportPanel.refreshThemeColours();
-            float scale = processor.apvts.getRawParameterValue (ParamIds::uiScale)->load();
-            saveUserSettings (scale, themeName);
-            repaint();
-            return;
+            theme = fromFile;
+            break;
         }
     }
 
-    // Fallback to built-in
-    if (themeName == "light")
-        setTheme (ThemeData::lightTheme());
-    else
-        setTheme (ThemeData::darkTheme());
-
+    setTheme (theme);
+    lnf.refreshThemeColours();
     processor.sliceManager.setSlicePalette (getTheme().slicePalette);
     processor.sliceManager.recolourFromPalette();
     processor.markUiSnapshotDirty();

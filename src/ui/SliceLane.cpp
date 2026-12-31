@@ -74,8 +74,9 @@ void SliceLane::paint (juce::Graphics& g)
     }
 
     // Pass 1: Draw non-selected first, selected last (z-order) without sorting. The selected slice has its full
-    // colour, like its handles on the waveform. It covers the line along the bottom, so they join up.
-    const auto barColour = [] (const SliceInfo& si) { return si.selected ? si.col : si.col.darker (0.82f).withAlpha (0.92f); };
+    // colour, like its handles on the waveform. It covers the line along the bottom, so they join up. The others
+    // fade halfway into the background, on dark and light themes alike.
+    const auto barColour = [] (const SliceInfo& si) { return si.selected ? si.col : getTheme().surface0.interpolatedWith (si.col, 0.5f); };
     const SliceInfo* selectedSlice = nullptr;
     for (int pass = 0; pass < 2; ++pass)
     {
@@ -97,13 +98,13 @@ void SliceLane::paint (juce::Graphics& g)
             g.setColour (barColour (si));
             g.fillRect (si.x1, 0, sw, h);
 
-            // A group slice with its own members: a corner in the light accent colour (member dots wouldn't fit at 16).
+            // A group slice with its own members: a corner in the accent colour (member dots wouldn't fit at 16).
             if (si.ownMembers && sw >= 6)
             {
                 juce::Path corner;
                 const float r = (float) si.x2, t = 0.0f, size = juce::jmin (7.0f, (float) sw - 1.0f);
                 corner.addTriangle (r - size, t, r, t, r, t + size);
-                g.setColour (FlatCell::readableOn (barColour (si), FlatCell::lightAccent()));
+                g.setColour (FlatCell::accentMarkOn (barColour (si)));
                 g.fillPath (corner);
             }
         }
@@ -147,7 +148,9 @@ void SliceLane::paint (juce::Graphics& g)
                 // On the selected slice's bright bar: the theme's darkest or lightest, whichever reads best. An
                 // overlapping slice's number can sit there too.
                 const bool onSelected = selectedSlice != nullptr && labelX < selectedSlice->x2 && labelX + labelW > selectedSlice->x1;
-                g.setColour (! onSelected ? si.col.withAlpha (0.7f)
+                // Elsewhere it has its slice's colour, unless that would vanish on the bar (yellow on a white theme).
+                const bool vanishes = FlatCell::contrast (si.col, barColour (si)) < 1.5f;
+                g.setColour (! onSelected ? (vanishes ? getTheme().text2 : si.col).withAlpha (0.7f)
                                           : FlatCell::readableOn (selectedSlice->col, selectedSlice->col).withAlpha (si.selected ? 1.0f : 0.6f));
                 g.drawText (label, labelX, 0, labelW, h, juce::Justification::centredLeft);
                 if (labelEndCount < SliceManager::kMaxSlices)

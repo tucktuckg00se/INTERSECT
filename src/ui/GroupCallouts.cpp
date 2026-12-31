@@ -181,7 +181,7 @@ public:
             g.drawText ("No other samples in the kit", list.getBounds(), juce::Justification::centredLeft, true);
         if (warning.isNotEmpty())
         {
-            g.setColour (juce::Colour (0xfff0c070));
+            g.setColour (FlatCell::readableOn (getTheme().surface2, juce::Colour (0xfff0c070)));
             g.drawFittedText (warning, warningArea, juce::Justification::centredLeft, 2);
         }
     }

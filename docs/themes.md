@@ -6,7 +6,7 @@ description: "Author custom .intersectstyle theme files for Intersect — full r
 
 # Themes
 
-Intersect loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy. A `dark.intersectstyle` that is already there is never replaced.
+Intersect loads custom `.intersectstyle` theme files from a per-user themes folder. On first launch it writes default `dark.intersectstyle` and `light.intersectstyle` files there so you always have a working example to copy. Files that are already there are never replaced.
 
 ## Where themes live
 
@@ -157,18 +157,19 @@ slice16: 808080
 
 ## Bundled themes
 
-There are twelve themes in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes), each with a screenshot and a download link. `dark` and `light` come with Intersect. Copy any of them as a starting point.
+There are thirteen themes in [`themes/`](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes), each with a screenshot and a download link. `dark` and `light` come with Intersect. Copy any of them as a starting point.
 
-If you used Intersect v0.21.0 or older, your `dark` is still the one you know, which is now called `dark-classic`. To switch to the new one, delete `dark.intersectstyle` from your themes folder and restart Intersect, which then writes the new file.
+New default themes don't replace the ones you know. If you used Intersect v0.21.0 or older, your `dark` is the one that is now called `dark-classic`. If you used v0.21.1 or older, your `light` is the one that is now called `light-classic`. To switch to a new one, delete `dark.intersectstyle` or `light.intersectstyle` from your themes folder and restart Intersect, which then writes the new file.
 
 ![The same kit shown in four bundled themes: dark, light, rose-pine and studio98]({{ site.baseurl }}/assets/images/themes-bundled.png)
-*Four of the twelve themes. The screenshots elsewhere in these docs use the new `dark`.*
+*Four of the thirteen themes. The screenshots elsewhere in these docs use the new `dark`.*
 
 | File | Style |
 | --- | --- |
 | `dark.intersectstyle` | The default. Black and white, with slices from blue through violet to red |
-| `light.intersectstyle` | The default light theme |
+| `light.intersectstyle` | Like `dark`, in black on white |
 | `dark-classic.intersectstyle` | The default dark theme up to v0.21.0 |
+| `light-classic.intersectstyle` | The default light theme up to v0.21.1 |
 | `cool.intersectstyle` | Like `dark`, with slices in blue and teal |
 | `clean.intersectstyle` | Like `dark`, with neighbouring slices in clearly different colours |
 | `modus.intersectstyle` | Black and white with soft slice colours, based on [Modus Vivendi](https://github.com/protesilaos/modus-themes) |

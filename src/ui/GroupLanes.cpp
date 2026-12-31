@@ -37,7 +37,7 @@ void paintHatch (juce::Graphics& g, juce::Rectangle<int> area)
 {
     juce::Graphics::ScopedSaveState state (g);
     g.reduceClipRegion (area);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.setColour (getTheme().surface0.withAlpha (0.55f));
     g.fillRect (area);
     g.setColour (getTheme().surface5.withAlpha (0.55f));
     for (int x = area.getX() - area.getHeight(); x < area.getRight(); x += 6)
@@ -167,13 +167,13 @@ void GroupLanePainter::paintOverlays (juce::Graphics& g, juce::Rectangle<int> bo
                 for (const auto& [range, mask] : own)
                 {
                     if (range.getStart() > x)
-                        g.setColour (juce::Colours::black.withAlpha (0.6f)),
+                        g.setColour (getTheme().surface0.withAlpha (0.6f)),
                         g.fillRect (juce::Rectangle<int> (x, lane.getY(), range.getStart() - x, lane.getHeight()).getIntersection (slot));
                     x = juce::jmax (x, range.getEnd());
                 }
                 if (x < slot.getRight())
                 {
-                    g.setColour (juce::Colours::black.withAlpha (0.6f));
+                    g.setColour (getTheme().surface0.withAlpha (0.6f));
                     g.fillRect (juce::Rectangle<int> (x, lane.getY(), slot.getRight() - x, lane.getHeight()));
                 }
             }

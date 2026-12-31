@@ -1,47 +1,48 @@
-# Intersect Light Theme
+# Intersect Light Theme: the light counterpart of dark, black on white with slices from blue through violet to red
 #
-# Copy this file to your Intersect themes folder and give it a new name:
-# e.g. mytheme.intersectstyle
+# Its black, white and greys are based on Modus Operandi by Protesilaos Stavrou (GPL-3.0):
+# https://github.com/protesilaos/modus-themes
 #
+# To make your own, copy this file and give it a new name: e.g. mytheme.intersectstyle
 # Themes folder: https://tucktuckg00se.github.io/INTERSECT/themes/#where-themes-live
 #
-# Colours are 6-digit hex (RRGGBB). Restart the plugin to apply changes.
+# Colours are 6-digit hex (RRGGBB).
 
 name: light
 
-surface0: fafafe    # lightest (waveform area)
-surface1: f0f0f4    # base background
-surface2: e8e8f0    # raised panels
-surface3: d0d4dc    # borders
-surface4: bcc0cc    # recessed controls
-surface5: 9090a0    # hover / separator
+surface0: ffffff    # lightest (waveform pit)
+surface1: ffffff    # base background
+surface2: f7f7f7    # buttons and bars, popups
+surface3: d0d0d0    # lines between buttons
+surface4: d4d4d4    # buttons that are on, outlines
+surface5: c0c0c0    # hover
 
-text0: 9090a0       # muted / inactive
-text1: 5e6874       # body / secondary
-text2: 1a1a2e       # primary
+text0: 595959    # muted / inactive
+text1: 3b3b3b    # body / secondary
+text2: 000000    # primary
 
-waveform: 2a4060    # audio waveform rendering
-accent: 1a8888      # main accent + selection + active tabs
+waveform: 000000    # audio waveform rendering
+accent: 4f42c9    # main accent + selection + active tabs
 
-color1: 4a7098      # playback module
-color2: 98783a      # filter module
-color3: 4a7858      # amp module
-color4: 685090      # output module
-color5: cc4444      # alert / warning
+color1: 595959    # time/pitch module
+color2: 595959    # filter module
+color3: 595959    # amp module
+color4: 595959    # playback module
+color5: dd2729    # alert / warning / lock
 
-slice1: 5aabb8               # Cold Teal
-slice2: b85a5a               # Muted Red
-slice3: 5aa66e               # Dark Green
-slice4: b89650               # Rust
-slice5: 8066b8               # Dusk Violet
-slice6: a6a65a               # Olive
-slice7: 50a6b8               # Steel Cyan
-slice8: b8668e               # Dark Rose
-slice9: 6e9e5a               # Moss
-slice10: b87a66              # Clay
-slice11: 6670b8              # Slate Blue
-slice12: 96966e              # Concrete
-slice13: 8e5a98              # Plum
-slice14: 5a9e88              # Patina
-slice15: a07098              # Mauve
-slice16: 7a9e80              # Lichen
+slice1: 026a9d
+slice2: 103ca1
+slice3: 5f4dbd
+slice4: 621e8b
+slice5: 97338d
+slice6: 84004c
+slice7: af283d
+slice8: 84004c
+slice9: 97338d
+slice10: 621e8b
+slice11: 5f4dbd
+slice12: 103ca1
+slice13: 026a9d
+slice14: 103ca1
+slice15: 3a3a3a
+slice16: 646464

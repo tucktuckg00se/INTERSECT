@@ -11,6 +11,9 @@ public:
     IntersectLookAndFeel();
     ~IntersectLookAndFeel() override;
 
+    /** The colours JUCE's own widgets look up: for text fields, the cursor and selected text. */
+    void refreshThemeColours();
+
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&,
                                bool isHighlighted, bool isDown) override;
     void drawButtonText (juce::Graphics&, juce::TextButton&, bool, bool) override;

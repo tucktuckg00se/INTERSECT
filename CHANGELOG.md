@@ -14,9 +14,20 @@ Being worked on for upcoming releases; not in a release yet.
 
 ## [Unreleased]
 
+### Added
+- One more theme: **light-classic**, the default light theme until now. The [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all thirteen.
+
+### Changed
+- The default **light** theme is new: the counterpart of **dark**, in black on white, with slices from blue through violet to red. If you already use Intersect, your `light` stays the way it is. To switch, delete `light.intersectstyle` from your themes folder and restart Intersect.
+- Slices that aren't selected fade into the background in every theme. They used to be darkened, which made them dark blocks in light themes.
+
 ### Fixed
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
+- In light themes, muted samples in a group turned into dark blocks, and selected text in text fields and the warning when grouping samples were hard to read.
+- Some slice numbers were nearly invisible in the **studio98** and **koda** themes.
+- The text cursor was the same blue in every theme. It now has the theme's accent colour.
+- Changes you made to `light.intersectstyle` were overwritten the next time Intersect opened.
 
 ## [0.21.1] - 2026-12-29
 
