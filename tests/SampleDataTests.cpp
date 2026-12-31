@@ -2,6 +2,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 // Missing-sample placeholders: a kit with absent or unreadable files still decodes, keeping
 // every sample's id, order and path so it can be relinked later.
@@ -100,6 +101,27 @@ void allMissingSamplesShareTheViewEvenly()
     }
     require (decoded->decodedSampleRate == kRate, "placeholders use the project rate");
 }
+
+// Half a second each. JUCE's MP3 reader gives those below 32 kHz twice their length, and guesses it for the
+// ones with a variable bitrate and no Info header: they start with a loud, large frame, so it guesses too low.
+void mp3sHaveTheirRealLength()
+{
+    for (const auto* name : { "mp3-24khz.mp3", "mp3-24khz-no-info.mp3", "mp3-44khz.mp3",
+                             #if JUCE_USE_MP3AUDIOFORMAT
+                              "mp3-24khz-vbr-no-info.mp3", "mp3-44khz-vbr-no-info.mp3",
+                             #endif
+                            })
+    {
+        const auto file = juce::File (INTERSECT_TEST_FIXTURES_DIR).getChildFile ("audio").getChildFile (name);
+        const auto decoded = SampleData::decodeFromFiles ({ file }, kRate);
+        require (decoded != nullptr && ! decoded->sessionSamples[0].isPlaceholder(), "the MP3 loads");
+
+        const int length = decoded->buffer.getNumSamples();
+        const auto seconds = std::to_string (length / kRate);
+        require (length > 0.49 * kRate && length < 0.65 * kRate, (std::string (name) + " lasts " + seconds + " s").c_str());
+        require (decoded->buffer.getMagnitude (0, length * 3 / 4, length / 8) > 0.05f, "sound right up to the end");
+    }
+}
 } // namespace
 
 int runSampleDataTests (int& passed, int& failed)
@@ -120,5 +142,6 @@ int runSampleDataTests (int& passed, int& failed)
     };
     run ("missing samples become placeholders in order", keepsMissingSamplesAsPlaceholdersInOrder);
     run ("all-missing kit shares the view evenly", allMissingSamplesShareTheViewEvenly);
+    run ("MP3s have their real length", mp3sHaveTheirRealLength);
     return failed;
 }

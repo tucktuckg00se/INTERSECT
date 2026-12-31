@@ -1,4 +1,5 @@
 #include "SampleData.h"
+#include "AudioFileReader.h"
 #include "Rex2Import.h"
 #include "../AppFiles.h"
 #include <algorithm>
@@ -171,7 +172,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
             continue;
         }
 
-        std::unique_ptr<juce::AudioFormatReader> reader (fm.createReaderFor (file));
+        auto reader = AudioFileReader::create (fm, file);
         if (reader == nullptr || reader->lengthInSamples <= 0)
         {
             addPlaceholder (file, sampleId, SessionSample::Availability::unreadable);

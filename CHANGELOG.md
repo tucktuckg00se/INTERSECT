@@ -29,6 +29,7 @@ Being worked on for upcoming releases; not in a release yet.
 - Updating a Mac GPU model also deletes the version it replaces, about 720 MB for MVSep Mega 53. The new Mega 53 model fixes the very slow separation on a Mac's GPU, and works in earlier versions too: open **STEMS** and click `UPDATE` (#68).
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
+- On Linux, MP3s load at their real length. Files below 32 kHz were twice as long, with silence at the end, and some with a variable bitrate were cut short.
 - In light themes, muted samples in a group turned into dark blocks, and selected text in text fields and the warning when grouping samples were hard to read.
 - Some slice numbers were nearly invisible in the **studio98** and **koda** themes.
 - The text cursor was the same blue in every theme. It now has the theme's accent colour.

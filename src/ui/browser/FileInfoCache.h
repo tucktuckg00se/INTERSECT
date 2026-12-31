@@ -2,6 +2,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_events/juce_events.h>
 #include "../../AppFiles.h"
+#include "../../audio/AudioFileReader.h"
 #include "../../audio/Rex2Import.h"
 #include "../../PresetFile.h"
 #include <functional>
@@ -158,7 +159,7 @@ private:
             return info;
         }
 
-        std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
+        auto reader = AudioFileReader::create (formats, file);
         if (reader == nullptr || reader->sampleRate <= 0.0)
             return info;
 

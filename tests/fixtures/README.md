@@ -24,3 +24,6 @@ python3 tests/fixtures/extract_state.py <file.intersectpreset | project.rpp> tes
 - The script replaces sample paths and names with `/fixtures/sample-N.*`. Check the `.bin` has no
   other personal text (`strings <file>`) before committing it.
 - Every state or extension version bump adds a fixture saved by the previous release.
+
+`audio/` holds half-second MP3s (made with ffmpeg) for `IntersectAudioTests`: 24 and 44.1 kHz, with and
+without an Info header, and with a variable bitrate (a short noise, then a sine).

@@ -1,4 +1,5 @@
 #include "AuditionPlayer.h"
+#include "AudioFileReader.h"
 #include "Rex2Import.h"
 #include "../AppFiles.h"
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -82,7 +83,7 @@ std::shared_ptr<const AuditionClip> AuditionClip::decode (const juce::File& file
 
     juce::AudioFormatManager formats;
     formats.registerBasicFormats();
-    std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
+    auto reader = AudioFileReader::create (formats, file);
     if (reader == nullptr || reader->sampleRate <= 0.0 || reader->lengthInSamples <= 0)
         return nullptr;
 
