@@ -1,8 +1,10 @@
 #include "SettingsPages.h"
 #include "../FlatCell.h"
+#include "../FramePacer.h"
 #include "../IntersectLookAndFeel.h"
 #include "../../AppFiles.h"
 #include "../../PluginProcessor.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace SettingsUi;
@@ -67,7 +69,7 @@ void SettingsPage::resized()
 GeneralSettingsPage::GeneralSettingsPage (IntersectProcessor& p, SettingsHost& h)
     : SettingsPage (p, h)
 {
-    for (auto* c : std::initializer_list<juce::Component*> { &scaleStepper, &themeDropdown, &middleCChips,
+    for (auto* c : std::initializer_list<juce::Component*> { &scaleStepper, &themeDropdown, &refreshDropdown, &middleCChips,
                                                              &updateButton, &discordButton, &supportButton, &issueButton })
         addAndMakeVisible (*c);
 
@@ -95,6 +97,17 @@ GeneralSettingsPage::GeneralSettingsPage (IntersectProcessor& p, SettingsHost& h
             host.applyTheme (themes[index]);   // also saves settings and recolours this view
     };
 
+    juce::StringArray rates;
+    for (const int rate : RefreshRate::kChoices)
+        rates.add (rate == RefreshRate::kStandard ? "Standard" : rate == RefreshRate::kScreen ? "Same as screen" : juce::String (rate));
+    refreshDropdown.setOptions (rates);
+    refreshDropdown.onChange = [this] (int index)
+    {
+        if (juce::isPositiveAndBelow (index, (int) RefreshRate::kChoices.size()))
+            host.setRefreshRate (RefreshRate::kChoices[(size_t) index]);
+        updateRefreshHint();
+    };
+
     middleCChips.setOptions ({ "C3", "C4", "C5" });
     middleCChips.onChange = [this] (int index) { host.setMiddleCOctave (3 + index); };
 
@@ -111,15 +124,19 @@ void GeneralSettingsPage::reload()
     themes.sortNatural();
     themeDropdown.setOptions (themes);
     themeDropdown.setSelectedIndex (themes.indexOf (getTheme().name));
+    const auto rate = std::find (RefreshRate::kChoices.begin(), RefreshRate::kChoices.end(), host.getRefreshRate());
+    refreshDropdown.setSelectedIndex ((int) std::distance (RefreshRate::kChoices.begin(), rate));
     middleCChips.setSelectedIndex (host.getMiddleCOctave() - 3);
     updateScale();
+    updateRefreshHint();
     updateUpdateRow();
     relayout();
 }
 
 void GeneralSettingsPage::tick()
 {
-    updateScale();       // the effective scale changes when the window moves to another display
+    updateScale();       // both change when the window moves to another display
+    updateRefreshHint();
     updateUpdateRow();   // the check runs in the background
 }
 
@@ -189,6 +206,16 @@ void GeneralSettingsPage::refreshThemeColours()
     repaint();
 }
 
+void GeneralSettingsPage::updateRefreshHint()
+{
+    const auto hint = host.describeRefreshRate();
+    if (hint != refreshHint)
+    {
+        refreshHint = hint;
+        relayout();
+    }
+}
+
 void GeneralSettingsPage::layout (RowLayout& rows)
 {
     scaleStepper.setBounds (rows.row ("UI scale").removeFromLeft (Stepper::kPreferredWidth));
@@ -196,6 +223,9 @@ void GeneralSettingsPage::layout (RowLayout& rows)
 
     themeDropdown.setBounds (rows.row ("Theme").removeFromLeft (200));
     rows.hint ("Themes are .intersectstyle files in the themes folder (OPEN SETTINGS FOLDER below)");
+
+    refreshDropdown.setBounds (rows.row ("Refresh rate").removeFromLeft (200));
+    rows.hint (refreshHint);
 
     middleCChips.setBounds (rows.row ("Middle C").removeFromLeft (140));
     rows.hint ("The name shown for MIDI note 60 in note fields");

@@ -149,17 +149,25 @@ For an end-to-end walkthrough — picking a model, device, and mode, then runnin
 
 Click `SET` in the header to open the settings view. Like the browser, it takes over everything below the sample lane; click `SET` again, press `CLOSE` (bottom right) or press `Esc` to go back. The bottom bar also shows the plugin version and has `OPEN SETTINGS FOLDER`, which opens the folder holding `settings.yaml`, themes and presets. Pick a category on the left (the arrow keys also step through them). Changes apply and are saved straight away.
 
-![SET, General page: UI SCALE 1.50x with minus and plus buttons, THEME set to dark, and MIDDLE C with C3, C4 and C5]({{ site.baseurl }}/assets/images/settings-general.png)
+![SET, General page: UI SCALE 1.50x with minus and plus buttons, THEME set to dark, REFRESH RATE set to Standard, and MIDDLE C with C3, C4 and C5]({{ site.baseurl }}/assets/images/settings-general.png)
 *SET → General.*
 
 | Page | What's there |
 | --- | --- |
-| General | UI scale (`−` / `+`, with a note when the window is shown smaller to fit your display), theme, which octave is called middle C, whether a newer Intersect is out (`VIEW RELEASE` opens its page), links to the Discord and to Intersect on Gumroad (`SUPPORT ON GUMROAD`), and `REPORT AN ISSUE`, which opens a bug report on GitHub with your Intersect version, OS, plugin format and DAW already filled in (nothing is sent until you submit it) |
+| General | UI scale (`−` / `+`, with a note when the window is shown smaller to fit your display), theme, how often the waveform is redrawn (`Refresh rate`, below), which octave is called middle C, whether a newer Intersect is out (`VIEW RELEASE` opens its page), links to the Discord and to Intersect on Gumroad (`SUPPORT ON GUMROAD`), and `REPORT AN ISSUE`, which opens a bug report on GitHub with your Intersect version, OS, plugin format and DAW already filled in (nothing is sent until you submit it) |
 | MIDI | NRPN editing on/off, consume NRPN CCs, and the NRPN channel (`OMNI` = all channels). See [NRPN MIDI routing]({{ site.baseurl }}{% link nrpn-midi.md %}) |
 | Files | The default folder for the `FILES` button: **Last used** or a **Chosen folder** |
 | Presets | The default presets folder and an optional custom one. See [Presets]({{ site.baseurl }}{% link presets.md %}) |
 | Stems | Model folder, the device `STEMS` starts with, ONNX Runtime bundles and model downloads, with progress. See [Stem separation]({{ site.baseurl }}{% link stem-separation.md %}) |
 | URL Import | Save imports **To the folder** or **Ask each time**, the folder, the output **Format** and **Sample rate**, yt-dlp **Stable** or **Nightly** builds, the installed tool versions, `UPDATE NOW` and `REMOVE`. See [Import from URL](#import-from-url) |
+
+**Refresh rate** sets how smoothly the waveform scrolls, zooms and plays:
+
+- **Standard** (default) redraws it 30 times a second, and 60 while something plays or you drag a slice.
+- **60**, **90**, **120** and **144** redraw it that often all the time. **Same as screen** follows your screen.
+- The line below the setting says what you really get: a screen can't show more than its own rate, and only even steps of that rate look smooth (90 on a 144 Hz screen is shown at 72).
+
+Higher rates use more of your processor. If drawing takes too long, frames are left out so your DAW stays responsive. The sound is never affected.
 
 Opening settings asks GitHub whether a newer release exists (at most every 6 hours). Otherwise Intersect only goes online when you download stem models or runtimes, or import from a URL. Everything here is saved in the [settings file]({{ site.baseurl }}{% link settings-file.md %}), not in your session.
 

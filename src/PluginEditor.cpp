@@ -2,17 +2,7 @@
 #include "AppFiles.h"
 #include <algorithm>
 #include <cmath>
-
-namespace
-{
-// Sample-level params of the sample that owns the selected slice (else the selected sample).
-const SampleParams& selectedSliceSampleParams (const IntersectProcessor::UiSliceSnapshot& ui)
-{
-    const bool hasSlice = ui.selectedSlice >= 0 && ui.selectedSlice < ui.numSlices;
-    return ui.sampleParamsFor (hasSlice ? ui.slices[(size_t) ui.selectedSlice].sampleId
-                                        : ui.selectedSessionSampleId);
-}
-}
+#include <utility>
 
 static constexpr int kBaseW        = 800;
 static constexpr int kBaseH        = 400;
@@ -42,68 +32,6 @@ static juce::File getThemesDir()
 {
     return AppFiles::getSettingsDir().getChildFile ("themes");
 }
-
-namespace
-{
-struct FadeOverlayState
-{
-    bool visible = false;
-    bool pingPong = false;
-    bool reverse = false;
-    float crossfadePct = 0.0f;
-
-    bool operator== (const FadeOverlayState& other) const noexcept
-    {
-        if (visible != other.visible)
-            return false;
-
-        if (! visible)
-            return true;
-
-        if (pingPong != other.pingPong)
-            return false;
-
-        if (std::abs (crossfadePct - other.crossfadePct) > 1.0e-4f)
-            return false;
-
-        return pingPong || reverse == other.reverse;
-    }
-};
-
-FadeOverlayState resolveSelectedFadeOverlayState (const IntersectProcessor::UiSliceSnapshot& ui,
-                                                  float globalCrossfadePct,
-                                                  int sampleLoopMode,
-                                                  bool sampleReverse)
-{
-    const int selectedSlice = ui.selectedSlice;
-    if (selectedSlice < 0 || selectedSlice >= ui.numSlices)
-        return {};
-
-    const auto& slice = ui.slices[(size_t) selectedSlice];
-    if (! slice.active)
-        return {};
-
-    const float resolvedCrossfade = (slice.lockMask & kLockCrossfade) != 0
-        ? slice.crossfadePct
-        : globalCrossfadePct;
-    const int resolvedLoopMode = (slice.lockMask & kLockLoop) != 0
-        ? slice.loopMode
-        : sampleLoopMode;
-    const bool resolvedReverse = (slice.lockMask & kLockReverse) != 0
-        ? slice.reverse
-        : sampleReverse;
-
-    if (resolvedCrossfade <= 0.0f || resolvedLoopMode == 0)
-        return {};
-
-    FadeOverlayState state;
-    state.visible = true;
-    state.pingPong = (resolvedLoopMode == 2);
-    state.reverse = resolvedReverse;
-    state.crossfadePct = resolvedCrossfade;
-    return state;
-}
-} // namespace
 
 IntersectEditor::IntersectEditor (IntersectProcessor& p)
     : AudioProcessorEditor (p),
@@ -220,14 +148,7 @@ IntersectEditor::IntersectEditor (IntersectProcessor& p)
     updateUiTransform();   // host's first getSize sees the restored scale; refitted post-attach
     lastUiSnapshotVersion = processor.getUiSliceSnapshotVersion();
     lastPresetSaveVersion = processor.getPresetSaveVersion();
-    {
-        const auto& fadeSample = selectedSliceSampleParams (processor.getUiSliceSnapshot());
-        lastSampleFadeCrossfade = fadeSample.crossfadePct;
-        lastSampleFadeLoopMode = fadeSample.loopMode;
-        lastSampleFadeReverse = fadeSample.reverse ? 1 : 0;
-    }
-    timerHz = 30;
-    startTimerHz (timerHz);
+    startTimerHz (30);
 }
 
 IntersectEditor::~IntersectEditor()
@@ -973,29 +894,9 @@ void IntersectEditor::timerCallback()
     if (auto pending = processor.takePendingUrlImportSave())
         askWhereToSaveImport (*pending);
 
-    bool uiChanged = false;
-    bool viewportChanged = false;
-    bool fadeOverlayChanged = false;
-    const bool previewActive = waveformView.hasActiveSlicePreview();
-    const bool waveformInteracting = waveformView.isInteracting();
-    const bool rulerDragging = scrollZoomBar.isDraggingNow();
-    const auto& ui = processor.getUiSliceSnapshot();
-
     const auto snapshotVersion = processor.getUiSliceSnapshotVersion();
-    if (snapshotVersion != lastUiSnapshotVersion)
-    {
-        lastUiSnapshotVersion = snapshotVersion;
-        uiChanged = true;
-    }
-
-    const float zoom = processor.zoom.load();
-    const float scroll = processor.scroll.load();
-    if (zoom != lastZoom || scroll != lastScroll)
-    {
-        lastZoom = zoom;
-        lastScroll = scroll;
-        viewportChanged = true;
-    }
+    bool uiChanged = snapshotVersion != lastUiSnapshotVersion;
+    lastUiSnapshotVersion = snapshotVersion;
 
     // Persist the *desired* scale when the param changes; the transform uses the
     // effective (auto-fitted) scale so the window always fits the current display.
@@ -1009,88 +910,19 @@ void IntersectEditor::timerCallback()
     if (updateUiTransform())
         uiChanged = true;
 
-    // The selected slice inherits fade/loop/reverse from its own sample.
-    const auto& fadeSample = selectedSliceSampleParams (ui);
-    const float sampleCrossfade = fadeSample.crossfadePct;
-    const int sampleLoopMode = fadeSample.loopMode;
-    const int sampleReverse = fadeSample.reverse ? 1 : 0;
-    const bool sampleFadeParamsChanged = std::abs (sampleCrossfade - lastSampleFadeCrossfade) > 1.0e-4f
-        || sampleLoopMode != lastSampleFadeLoopMode
-        || sampleReverse != lastSampleFadeReverse;
+    // A window that grows is redrawn before the system has made it bigger (Linux), which leaves the new part empty.
+    if (const auto* window = getPeer())
+        if (const auto size = window->getBounds().withZeroOrigin(); std::exchange (lastWindowSize, size) != size)
+            repaint();
 
-    if (sampleFadeParamsChanged)
-    {
-        const auto previousFadeState = resolveSelectedFadeOverlayState (ui,
-                                                                        lastSampleFadeCrossfade,
-                                                                        lastSampleFadeLoopMode,
-                                                                        lastSampleFadeReverse != 0);
-        const auto currentFadeState = resolveSelectedFadeOverlayState (ui,
-                                                                       sampleCrossfade,
-                                                                       sampleLoopMode,
-                                                                       sampleReverse != 0);
-        fadeOverlayChanged = ! (previousFadeState == currentFadeState);
-        lastSampleFadeCrossfade = sampleCrossfade;
-        lastSampleFadeLoopMode = sampleLoopMode;
-        lastSampleFadeReverse = sampleReverse;
-    }
-
-    const bool playbackActive = std::any_of (processor.voicePool.voicePositions.begin(),
-                                             processor.voicePool.voicePositions.end(),
-                                             [] (const std::atomic<float>& pos)
-                                             {
-                                                 return pos.load (std::memory_order_relaxed) > 0.0f;
-                                             });
-
-    const bool waveformAnimating = waveformInteracting
-        || rulerDragging
-        || previewActive
-        || playbackActive
-        || processor.lazyChop.isActive();
-    const bool waveformNeedsRepaint = uiChanged
-        || viewportChanged
-        || waveformAnimating
-        || lastWaveformAnimating
-        || fadeOverlayChanged;
-
-    const bool laneNeedsRepaint = uiChanged
-        || viewportChanged
-        || previewActive
-        || lastPreviewActive;
-
-    const bool rulerNeedsRepaint = uiChanged
-        || viewportChanged
-        || rulerDragging;
-
-    lastWaveformAnimating = waveformAnimating;
-    lastPreviewActive = previewActive;
-
-    const int targetHz = waveformAnimating ? 60 : 30;
-    if (targetHz != timerHz)
-    {
-        startTimerHz (targetHz);
-        timerHz = targetHz;
-    }
-
-    if (waveformNeedsRepaint)
-        waveformView.repaint();
-
-    if (laneNeedsRepaint)
-        sampleLane.repaint();
-
-    if (laneNeedsRepaint)
-        sliceLane.repaint();
-
-    if (rulerNeedsRepaint)
-        scrollZoomBar.repaint();
-
-    // HeaderBar and SignalChainBar display APVTS param values that can change
-    // independently of the audio-thread snapshot (e.g. dragging a header param
-    // while a slice is selected), so repaint them every tick.
-    headerBar.repaint();
-    signalChainBar.repaint();
-
+    // The waveform and what moves with it have their own clock (WaveformRefresh).
     if (uiChanged)
+    {
+        headerBar.repaint();
         actionPanel.repaint();
+    }
+    if (uiChanged || signalChainBar.needsRepaint())
+        signalChainBar.repaint();
 }
 
 void IntersectEditor::ensureDefaultThemes()
@@ -1165,6 +997,12 @@ void IntersectEditor::setMiddleCOctave (int octave)
     saveUserSettings (scale, getTheme().name);
 }
 
+void IntersectEditor::setRefreshRate (int rate)
+{
+    waveformRefresh.setRate (rate);
+    persistSettings();
+}
+
 void IntersectEditor::saveUserSettings (float scale, const juce::String& themeName)
 {
     if (loadingSettings)
@@ -1184,6 +1022,7 @@ void IntersectEditor::saveUserSettings (float scale, const juce::String& themeNa
     values.set ("nrpnChannel", juce::String (processor.midiEditState.channel.load (std::memory_order_relaxed)));
     values.set ("nrpnBlockCc", boolText (processor.midiEditState.consumeMidiEditCc.load (std::memory_order_relaxed)));
     values.set ("middleC", juce::String (middleCOctave));
+    values.set ("refreshRate", RefreshRate::toSetting (waveformRefresh.getRate()));
     values.setList ("sampleBrowserBookmarks", browser.getBookmarks());
     values.setList ("browserRecentFolders", browser.getRecentFolders());
     setPath (values, "browserLastFolder", browser.getCurrentFolder());
@@ -1244,6 +1083,8 @@ void IntersectEditor::loadUserSettings()
         middleCOctave = octave;
     signalChainBar.middleCOctave = middleCOctave;
     processor.middleCOctave.store (middleCOctave, std::memory_order_relaxed);
+
+    waveformRefresh.setRate (RefreshRate::fromSetting (values.getString ("refreshRate")));
 
     // "sampleBrowserVisible" is retired: the full-view browser always starts closed.
     browser.setBookmarks (values.getList ("sampleBrowserBookmarks"));

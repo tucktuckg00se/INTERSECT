@@ -2,6 +2,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "WaveformCache.h"
 #include "GroupLanes.h"
+#include "Playheads.h"
 
 class IntersectProcessor;
 
@@ -18,6 +19,7 @@ public:
     std::function<void (int sampleId, const juce::File& file)> onRelinkFileDropped;
 
     void paint (juce::Graphics& g) override;
+    void paintOverChildren (juce::Graphics& g) override;
     void resized() override;
     void mouseDown (const juce::MouseEvent& e) override;
     void mouseDrag (const juce::MouseEvent& e) override;
@@ -38,6 +40,15 @@ public:
     bool hasActiveSlicePreview() const noexcept;
     bool getActiveSlicePreview (int& sliceIdx, int& startSample, int& endSample) const;
     bool isInteracting() const noexcept;
+
+    // How WaveformRefresh redraws it. The playheads only move with these two calls, so what's on screen is
+    // always known and the strips around them are enough.
+    bool isPlaying() const { return playheads.arePlaying(); }
+    void repaintAll();
+    /** Redraws where the playheads were and where they are now. False when they haven't moved. */
+    bool repaintPlayheads();
+    /** How long the last drawing took. */
+    double getLastPaintSeconds() const noexcept { return lastPaintSeconds; }
 
     /** Moving a slice, also from its block in the slice lane. `x` is in this view's pixels; false when the
         slice can't be moved now (missing sample, or MIDI is editing a slice). One undo step. */
@@ -108,12 +119,11 @@ private:
     void syncAltStateFromMods (const juce::ModifierKeys& mods);
     void timerCallback() override;
 
+    void paintBackground (juce::Graphics& g);
     void drawWaveform (juce::Graphics& g);
     void drawSlices (juce::Graphics& g);
     void drawFadeRegions (juce::Graphics& g);
-    void drawPlaybackCursors (juce::Graphics& g);
     void paintDrawSlicePreview (juce::Graphics& g);
-    void paintLazyChopOverlay (juce::Graphics& g);
     void paintTransientMarkers (juce::Graphics& g);
     void paintOverlayHint (juce::Graphics& g);
 
@@ -127,6 +137,9 @@ private:
     };
 
     IntersectProcessor& processor;
+    Playheads playheads { processor };
+    std::vector<juce::Rectangle<int>> changedParts;   // kept between frames, so playing doesn't allocate
+    double paintStart = 0.0, lastPaintSeconds = 0.0;
     WaveformCache cache;
     GroupLanePainter groupLanes;
     GroupLaneControls groupControls;

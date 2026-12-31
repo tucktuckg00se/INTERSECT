@@ -1,4 +1,5 @@
 #include "SettingsFile.h"
+#include "ui/FramePacer.h"
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -125,6 +126,65 @@ void twoEditorsSharingOneFile()
 }
 } // namespace
 
+// Frames drawn in ten seconds, when the screen (or JUCE's timer on Linux) calls every `interval` seconds.
+int framesPerSecond (double interval, double screenHz, int wantedHz, double drawSeconds = 0.0)
+{
+    FramePacer pacer;
+    pacer.drawingTook (drawSeconds);
+    int frames = 0;
+    for (double now = 1.0; now < 11.0; now += interval)
+    {
+        if (pacer.isDue (now, screenHz, wantedHz))
+        {
+            pacer.frameDrawn (now);
+            ++frames;
+        }
+    }
+    return juce::roundToInt (frames / 10.0);
+}
+
+void refreshRateTakesEvenStepsOfTheScreen()
+{
+    struct Case { double screenHz; int wantedHz, shown; };
+    for (const auto& c : { Case { 59.98, 30, 30 }, { 59.98, 60, 60 }, { 59.98, 90, 60 }, { 59.98, 144, 60 },
+                           { 75.0, 30, 38 }, { 75.0, 60, 75 }, { 120.0, 30, 30 }, { 120.0, 60, 60 }, { 120.0, 90, 120 },
+                           { 144.0, 30, 29 }, { 144.0, 60, 72 }, { 144.0, 90, 72 }, { 144.0, 120, 144 }, { 144.0, 144, 144 },
+                           { 165.0, 60, 55 }, { 165.0, 120, 165 }, { 240.0, 30, 30 }, { 240.0, 90, 80 }, { 240.0, 144, 120 },
+                           { 240.0, RefreshRate::kScreen, 240 } })
+    {
+        const int shown = framesPerSecond (1.0 / c.screenHz, c.screenHz, c.wantedHz);
+        require (shown == c.shown, std::to_string (c.wantedHz) + " on a " + std::to_string (c.screenHz) + " Hz screen gives "
+                                       + std::to_string (shown) + ", not " + std::to_string (c.shown));
+    }
+}
+
+void refreshRateSurvivesUnevenClocks()
+{
+    // JUCE on Linux counts in whole milliseconds, and calls 100 times a second when it doesn't know the screen's rate.
+    require (framesPerSecond (0.016, 59.98, 30) == 31, "30 on Linux");
+    require (std::abs (framesPerSecond (0.016, 59.98, 60) - 62) <= 1, "60 on Linux");
+    require (framesPerSecond (0.010, 0.0, 30) == 33, "30 on an unknown screen");
+    require (framesPerSecond (0.010, 0.0, 60) == 50, "60 on an unknown screen");
+    require (framesPerSecond (0.010, 0.0, RefreshRate::kScreen) == 100, "every refresh of an unknown screen");
+}
+
+void slowDrawingLeavesTimeForTheHost()
+{
+    require (framesPerSecond (1.0 / 60.0, 60.0, 60, 0.010) == 60, "10 ms fit into a refresh");
+    require (framesPerSecond (1.0 / 60.0, 60.0, 60, 0.015) == 30, "15 ms take every other refresh");
+    require (framesPerSecond (1.0 / 144.0, 144.0, RefreshRate::kScreen, 0.006) == 72, "6 ms at 144 Hz");
+    require (framesPerSecond (1.0 / 60.0, 60.0, 60, 3600.0) >= 6, "a hold-up of an hour doesn't stop the drawing");
+}
+
+void refreshRateSettingRoundTrips()
+{
+    for (const int rate : RefreshRate::kChoices)
+        require (RefreshRate::fromSetting (RefreshRate::toSetting (rate)) == rate, "every choice is read back");
+    require (RefreshRate::toSetting (144) == "144" && RefreshRate::toSetting (RefreshRate::kScreen) == "screen", "file format");
+    for (const char* other : { "", "0", "-1", "31", "fast", "1e9" })
+        require (RefreshRate::fromSetting (other) == RefreshRate::kStandard, "anything else is the standard rate");
+}
+
 int main()
 {
     int failed = 0;
@@ -150,6 +210,10 @@ int main()
     run ("merge keeps other editors' changes", mergeKeepsOtherEditorsChanges);
     run ("merge removals and lists", mergeHandlesRemovalsAndLists);
     run ("two editors sharing one file", twoEditorsSharingOneFile);
+    run ("refresh rate: even steps of the screen's rate", refreshRateTakesEvenStepsOfTheScreen);
+    run ("refresh rate: uneven clocks and unknown screens", refreshRateSurvivesUnevenClocks);
+    run ("refresh rate: slow drawing leaves out frames", slowDrawingLeavesTimeForTheHost);
+    run ("refresh rate: settings.yaml value", refreshRateSettingRoundTrips);
 
     std::cout << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;

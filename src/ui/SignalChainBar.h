@@ -34,6 +34,8 @@ public:
     void mouseDoubleClick (const juce::MouseEvent& e) override;
 
     void markLayoutDirty() { layoutDirty = true; }
+    /** Whether something it shows has changed since it was last drawn. */
+    bool needsRepaint() const;
     bool isExpanded() const { return expanded; }
     float getDesiredHeight() const;
     std::function<void()> onHeightChanged;
@@ -242,6 +244,7 @@ private:
 
     // Layout cache: rebuild only when inputs have changed.
     bool layoutDirty = true;
+    int paintedVoices = -1;
     uint32_t lastSnapshotVersion = 0;
     juce::Rectangle<int> lastBounds;
     void resized() override { layoutDirty = true; }

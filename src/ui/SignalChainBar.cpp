@@ -1630,6 +1630,18 @@ void SignalChainBar::rebuildPlaybackModule (const LayoutInput& input,
                    (float) outputBus, 0.0f, (float) (kMaxOutputBuses - 1), 1.0f, 0.25f, 0, outputLocked, false, false, 0, 1.0f);
 }
 
+static int getMaxVoices (const IntersectProcessor& processor)
+{
+    const auto* voices = processor.apvts.getRawParameterValue (ParamIds::maxVoices);
+    return voices != nullptr ? juce::roundToInt (voices->load()) : 16;
+}
+
+bool SignalChainBar::needsRepaint() const
+{
+    return layoutDirty || processor.getUiSliceSnapshotVersion() != lastSnapshotVersion
+        || getMaxVoices (processor) != paintedVoices;
+}
+
 void SignalChainBar::paint (juce::Graphics& g)
 {
     // Rebuild layout when state affecting cells has changed:
@@ -1712,9 +1724,8 @@ void SignalChainBar::paint (juce::Graphics& g)
                            getTheme().text0);
         drawContextMetric (contextRootBounds, "ROOT", juce::String (ui.rootNote),
                            rootEditable ? getTheme().text0 : getTheme().text2.withAlpha (0.6f));
-        if (auto* voices = processor.apvts.getRawParameterValue (ParamIds::maxVoices))
-            drawContextMetric (contextVoicesBounds, "VOICES", juce::String (juce::roundToInt (voices->load())),
-                               getTheme().text0);
+        paintedVoices = getMaxVoices (processor);
+        drawContextMetric (contextVoicesBounds, "VOICES", juce::String (paintedVoices), getTheme().text0);
     }
 
     // Draw expand toggle arrow: as big, as bright and as far from the window's edge as the X in the sample lane
@@ -2015,9 +2026,6 @@ void SignalChainBar::clearSliceOverride (uint64_t lockBit)
 // context row rather than in the per-sample / per-slice modules.
 void SignalChainBar::addVoicesContextCell (const juce::Rectangle<int>& bounds)
 {
-    auto* raw = processor.apvts.getRawParameterValue (ParamIds::maxVoices);
-    const int voices = raw != nullptr ? juce::roundToInt (raw->load()) : 16;
-
     // The cell only handles drag/edit; the text is drawn like SLICES / ROOT in paint().
     contextVoicesBounds = bounds;
     Cell cell;
@@ -2025,7 +2033,7 @@ void SignalChainBar::addVoicesContextCell (const juce::Rectangle<int>& bounds)
     cell.bounds = bounds;
     cell.pluginParamId = ParamIds::maxVoices;
     cell.isContextInline = true;
-    cell.currentValue = (float) voices;
+    cell.currentValue = (float) getMaxVoices (processor);
     cell.minVal = 1.0f;
     cell.maxVal = 31.0f;
     cell.step = 1.0f;

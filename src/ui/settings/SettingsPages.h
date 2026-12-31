@@ -59,6 +59,7 @@ protected:
 
 private:
     void updateScale();
+    void updateRefreshHint();
     /** Text and button for the update row from the shared checker's status. */
     void updateUpdateRow();
     /** Version, OS, plugin format and host for REPORT AN ISSUE's pre-filled form. */
@@ -66,6 +67,7 @@ private:
 
     Stepper scaleStepper;
     DropdownField themeDropdown;
+    DropdownField refreshDropdown;
     SegmentedControl middleCChips;
     juce::TextButton updateButton;
     juce::String updateText;
@@ -75,6 +77,7 @@ private:
     juce::TextButton issueButton { "REPORT AN ISSUE" };
     juce::StringArray themes;
     juce::String scaleHint;
+    juce::String refreshHint;
 };
 
 /** NRPN editing from a hardware controller. */

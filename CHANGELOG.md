@@ -15,11 +15,14 @@ Being worked on for upcoming releases; not in a release yet.
 ## [Unreleased]
 
 ### Added
+- **Refresh rate** in **SET > General** sets how smoothly the waveform scrolls, zooms and plays: **Standard**, **60**, **90**, **120**, **144** or **Same as screen**. The line below it shows what your screen really gets.
 - One more theme: **light-classic**, the default light theme until now. The [themes page](https://github.com/tucktuckg00se/INTERSECT/tree/main/themes) shows all thirteen.
 
 ### Changed
 - The default **light** theme is new: the counterpart of **dark**, in black on white, with slices from blue through violet to red. If you already use Intersect, your `light` stays the way it is. To switch, delete `light.intersectstyle` from your themes folder and restart Intersect.
 - Slices that aren't selected fade into the background in every theme. They used to be darkened, which made them dark blocks in light themes.
+- The waveform moves more smoothly: the playhead glides instead of jumping from pixel to pixel, and playing and dragging no longer slow down to about half speed in large windows.
+- Intersect's window uses far less of your processor while it's open, most of all when nothing is playing.
 
 ### Fixed
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.

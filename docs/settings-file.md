@@ -6,7 +6,7 @@ description: "Where Intersect writes user settings and what each key does — th
 
 # Settings file
 
-Intersect persists user-wide preferences (the ones that aren't part of a saved session) to a single file: `settings.yaml`. This includes the active theme, UI scale, NRPN settings, file-browser bookmarks, recent and last-used folders, audition settings, the custom presets folder, the stem separation model folder, and the Import from URL save folder and update channel.
+Intersect persists user-wide preferences (the ones that aren't part of a saved session) to a single file: `settings.yaml`. This includes the active theme, UI scale, refresh rate, NRPN settings, file-browser bookmarks, recent and last-used folders, audition settings, the custom presets folder, the stem separation model folder, and the Import from URL save folder and update channel.
 
 ## Where it lives
 
@@ -22,7 +22,7 @@ The folder is created on first launch. `themes/`, `presets/` (your saved presets
 
 `settings.yaml` is rewritten whenever you change any of the persisted preferences from inside the plugin:
 
-- Adjust UI scale, theme or middle-C octave in **SET → General**
+- Adjust UI scale, theme, refresh rate or middle-C octave in **SET → General**
 - Browse to another folder in the file browser (`FILES`) — the folder is saved straight away, so other open instances and your next session follow it
 - Change browser bookmarks, add or load from a new folder (recent folders), or change `AUTO` or the audition volume
 - Change the `FILES` default folder in **SET → Files**, or right-click a folder and choose **Set as Default Folder**
@@ -46,6 +46,7 @@ nrpnEnabled: false
 nrpnChannel: 0
 nrpnBlockCc: true
 middleC: 4
+refreshRate: standard
 sampleBrowserBookmarks:
   - /home/you/samples/breaks
   - /home/you/samples/oneshots
@@ -70,8 +71,8 @@ urlImportFormat: wav-f32
 urlImportSampleRate: 0
 ```
 
-![SET, General page: UI SCALE, THEME and MIDDLE C]({{ site.baseurl }}/assets/images/settings-general.png)
-*SET → General writes uiScale, theme and middleC.*
+![SET, General page: UI SCALE, THEME, REFRESH RATE and MIDDLE C]({{ site.baseurl }}/assets/images/settings-general.png)
+*SET → General writes uiScale, theme, refreshRate and middleC.*
 
 ## Key reference
 
@@ -83,6 +84,7 @@ urlImportSampleRate: 0
 | `nrpnChannel` | int | 0 to 16 (0 = omni) | MIDI channel filter for NRPN editing. |
 | `nrpnBlockCc` | bool | `true` / `false` | If true, NRPN edit CCs are stripped from MIDI output instead of passing through. |
 | `middleC` | int | 3, 4, or 5 | Which octave the note name display calls middle C. Doesn't change stored MIDI data. |
+| `refreshRate` | string | `standard` / `60` / `90` / `120` / `144` / `screen` | How often the waveform is redrawn while it moves. `standard` (default) is 30 times a second, and 60 while playing or dragging; `screen` follows your screen. Unknown values mean `standard`. |
 | `sampleBrowserBookmarks` | list | YAML-style nested list of paths | Pinned folders shown under `BOOKMARKS` in the file browser. |
 | `browserRecentFolders` | list | YAML-style nested list of paths, newest first (max 8) | Folders you recently added or loaded files from, shown under `RECENT`. |
 | `browserLastFolder` | string | filesystem path | The folder last browsed in any Intersect instance; updated on every folder change. `FILES` opens here when `browserDefaultFolderMode` is `last`. Falls back to your home folder if it no longer exists. |

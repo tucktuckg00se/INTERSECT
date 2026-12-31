@@ -15,6 +15,7 @@
 #include "ui/SliceLane.h"
 #include "ui/WaveformView.h"
 #include "ui/ScrollZoomBar.h"
+#include "ui/WaveformRefresh.h"
 #include "ui/ActionPanel.h"
 #include "ui/UrlImportPanel.h"
 
@@ -36,6 +37,9 @@ public:
     void applyTheme (const juce::String& themeName) override;
     void setMiddleCOctave (int octave) override;
     int getMiddleCOctave() const override { return middleCOctave; }
+    void setRefreshRate (int rate) override;
+    int getRefreshRate() const override { return waveformRefresh.getRate(); }
+    juce::String describeRefreshRate() const override { return waveformRefresh.describeRate(); }
     float getDesiredUiScale() const override;
     float getEffectiveUiScale() const override { return lastAppliedScale; }
     void adjustUiScale (float delta) override;
@@ -92,14 +96,7 @@ private:
     float lastFitDesired = -1.0f;    // guard cache: forces first fit on first post-attach tick
     juce::Point<int> lastFitScreenPos;
     int fitCheckCounter = 0;
-    float lastZoom = -1.0f;
-    float lastScroll = -1.0f;
-    float lastSampleFadeCrossfade = -1.0f;
-    int lastSampleFadeLoopMode = -1;
-    int lastSampleFadeReverse = -1;
-    int timerHz = 30;
-    bool lastWaveformAnimating = false;
-    bool lastPreviewActive = false;
+    juce::Rectangle<int> lastWindowSize;
     float savedScale = -1.0f;
     bool browserVisible = false;
     bool stemViewVisible = false;
@@ -120,6 +117,7 @@ private:
     SliceLane       sliceLane;
     WaveformView    waveformView;
     ScrollZoomBar   scrollZoomBar;
+    WaveformRefresh waveformRefresh { processor, waveformView, sliceLane, sampleLane, scrollZoomBar };
     ActionPanel     actionPanel;
     UrlImportPanel  urlImportPanel;
 

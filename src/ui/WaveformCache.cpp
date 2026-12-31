@@ -120,13 +120,26 @@ void WaveformCache::paint (juce::Graphics& g, juce::Rectangle<int> lane, juce::C
     const double samplesPerPixel = view.framesPerPixel();
     g.setColour (colour);
 
+    // Leaves out parts that aren't being redrawn: while notes play that's all but a few strips. Each part reaches
+    // a little past what is redrawn, so where the shape is cut off never shows.
+    constexpr int partWidth = 32, margin = 4;
+    auto isDrawn = [this, &g, &lane, part = -1, redrawn = false] (int x) mutable
+    {
+        if (x / partWidth != part)
+        {
+            part = x / partWidth;
+            redrawn = g.clipRegionIntersects ({ part * partWidth - margin, lane.getY(), partWidth + 2 * margin, lane.getHeight() });
+        }
+        return redrawn && present[(size_t) x];
+    };
+
     int px = std::max (0, lane.getX());
     while (px < numPeaks)
     {
-        while (px < numPeaks && ! present[(size_t) px])
+        while (px < numPeaks && ! isDrawn (px))
             ++px;
         const int runStart = px;
-        while (px < numPeaks && present[(size_t) px])
+        while (px < numPeaks && isDrawn (px))
             ++px;
         const int runEnd = px;   // exclusive
         if (runEnd <= runStart)

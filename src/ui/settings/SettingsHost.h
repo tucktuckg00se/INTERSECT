@@ -3,7 +3,7 @@
 #include "../browser/BrowserTypes.h"
 
 /**
-    What the settings view needs from the editor: theme, UI scale, note naming, the browser's
+    What the settings view needs from the editor: theme, UI scale, refresh rate, note naming, the browser's
     preset and default folders, and saving settings.yaml.
 
     Processor-level settings (NRPN, stem models, ONNX Runtime) are changed on the processor
@@ -24,6 +24,11 @@ public:
     virtual float getDesiredUiScale() const = 0;
     virtual float getEffectiveUiScale() const = 0;
     virtual void adjustUiScale (float delta) = 0;
+
+    /** How often the waveform is redrawn, one of RefreshRate::kChoices, and what that means on this screen. */
+    virtual int getRefreshRate() const = 0;
+    virtual void setRefreshRate (int rate) = 0;
+    virtual juce::String describeRefreshRate() const = 0;
 
     virtual juce::File getCustomPresetsFolder() const = 0;
     virtual void setCustomPresetsFolder (const juce::File& folder) = 0;

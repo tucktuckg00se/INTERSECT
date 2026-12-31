@@ -90,6 +90,7 @@ static int snapToZeroCrossing (const IntersectProcessor& processor, const Sample
 
 WaveformView::WaveformView (IntersectProcessor& p) : processor (p), groupControls (p)
 {
+    setOpaque (true);   // nothing behind it has to be drawn
     addAndMakeVisible (groupControls);   // lane headers, in-slice M's, + ADD SAMPLE, + GROUP (hit-tested)
     if (Intersect::LinuxDesktopSupport::shouldUseWaylandDndFallbackMessaging())
     {
@@ -240,37 +241,14 @@ void WaveformView::rebuildCacheIfNeeded()
 
 void WaveformView::paint (juce::Graphics& g)
 {
+    paintStart = juce::Time::getMillisecondCounterHiRes();
     auto sampleSnap = processor.sampleData.getSnapshot();
-    g.fillAll (getTheme().surface0);
-
-    int cy = getHeight() / 2;
-    g.setColour (getTheme().surface4.withAlpha (0.5f));
-    g.drawHorizontalLine (cy, 0.0f, (float) getWidth());
-    g.setColour (getTheme().surface4.withAlpha (0.2f));
-    g.drawHorizontalLine (getHeight() / 4, 0.0f, (float) getWidth());
-    g.drawHorizontalLine (getHeight() * 3 / 4, 0.0f, (float) getWidth());
 
     if (sampleSnap != nullptr)
     {
         cachedPaintViewState = buildViewState (sampleSnap);
         paintViewStateActive = cachedPaintViewState.valid;
-        if (cachedPaintViewState.valid)
-        {
-            const auto& segments = cachedPaintViewState.map.getSegments();
-            for (size_t i = 0; i < segments.size(); ++i)
-            {
-                const auto& view = cachedPaintViewState.view;
-                int x1 = cachedPaintViewState.map.timelineToPixel (view, segments[i].timelineStart);
-                int x2 = cachedPaintViewState.map.timelineToPixel (view, segments[i].timelineStart + segments[i].numFrames);
-                x1 = juce::jlimit (0, getWidth(), x1);
-                x2 = juce::jlimit (0, getWidth(), x2);
-                if (x2 > x1)
-                {
-                    g.setColour ((i % 2 == 0 ? getTheme().surface1 : getTheme().surface2).withAlpha (0.22f));
-                    g.fillRect (x1, 0, x2 - x1, getHeight());
-                }
-            }
-        }
+        paintBackground (g);
         rebuildCacheIfNeeded();
         drawWaveform (g);
         if (cachedPaintViewState.valid)
@@ -287,14 +265,18 @@ void WaveformView::paint (juce::Graphics& g)
         drawSlices (g);   // after the overlays: muted lanes mustn't dim the selected slice's handles
         drawFadeRegions (g);
         paintDrawSlicePreview (g);
-        paintLazyChopOverlay (g);
+        if (cachedPaintViewState.valid)
+            playheads.paintLazyChop (g, cachedPaintViewState.map, cachedPaintViewState.view, getHeight());
         paintTransientMarkers (g);
-        drawPlaybackCursors (g);
+        if (cachedPaintViewState.valid)
+            playheads.paint (g, cachedPaintViewState.map, cachedPaintViewState.view, getHeight());
         paintViewStateActive = false;
     }
     else
     {
+        cachedPaintViewState = {};
         paintViewStateActive = false;
+        paintBackground (g);
         g.setColour (getTheme().text2.withAlpha (0.25f));
         const auto prompt = getEmptyWaveformPrompt();
         g.setFont (IntersectLookAndFeel::fitFontToWidth (prompt, 22.0f, 12.0f, getWidth() - 24, true));
@@ -307,6 +289,53 @@ void WaveformView::paint (juce::Graphics& g)
     }
 
     paintOverlayHint (g);
+}
+
+// Every pixel is filled once with its final colour: this is most of the work when the whole waveform is redrawn.
+void WaveformView::paintBackground (juce::Graphics& g)
+{
+    const auto& theme = getTheme();
+    const auto fill = [&] (int x1, int x2, juce::Colour tint)
+    {
+        const auto base = theme.surface0.overlaidWith (tint);
+        const auto line = [&] (int y, float alpha)
+        {
+            g.setColour (theme.surface0.overlaidWith (theme.surface4.withAlpha (alpha)).overlaidWith (tint));
+            g.fillRect (x1, y, x2 - x1, 1);
+        };
+        g.setColour (base);
+        g.fillRect (x1, 0, x2 - x1, getHeight());
+        line (getHeight() / 2, 0.5f);
+        line (getHeight() / 4, 0.2f);
+        line (getHeight() * 3 / 4, 0.2f);
+    };
+
+    if (! cachedPaintViewState.valid || cachedPaintViewState.map.getSegments().empty())
+    {
+        fill (0, getWidth(), juce::Colours::transparentBlack);
+        return;
+    }
+
+    // Samples take turns with two shades. Each fill reaches one pixel into the next sample, which covers it again:
+    // at uneven sizes the pixel between them would otherwise be left half empty.
+    const auto& view = cachedPaintViewState.view;
+    const auto& segments = cachedPaintViewState.map.getSegments();
+    for (size_t i = 0; i < segments.size(); ++i)
+    {
+        const bool last = i + 1 == segments.size();
+        const int start = i == 0 ? 0 : cachedPaintViewState.map.timelineToPixel (view, segments[i].timelineStart);
+        const int end = last ? getWidth() : cachedPaintViewState.map.timelineToPixel (view, segments[i + 1].timelineStart) + 1;
+        const int x1 = juce::jlimit (0, getWidth(), start), x2 = juce::jlimit (0, getWidth(), end);
+        if (x2 > x1)
+            fill (x1, x2, (i % 2 == 0 ? theme.surface1 : theme.surface2).withAlpha (0.22f));
+    }
+}
+
+void WaveformView::paintOverChildren (juce::Graphics&)
+{
+    if (paintStart > 0.0)   // JUCE leaves out paint() when only the edge next to it is redrawn
+        lastPaintSeconds = (juce::Time::getMillisecondCounterHiRes() - paintStart) * 0.001;
+    paintStart = 0.0;
 }
 
 std::vector<WaveformView::PlaceholderSlot> WaveformView::getPlaceholderSlots (const SampleData::SnapshotPtr& sampleSnap) const
@@ -457,31 +486,6 @@ void WaveformView::paintDrawSlicePreview (juce::Graphics& g)
             g.setColour (getTheme().accent.withAlpha (0.75f));
             g.strokePath (dashed, pst);
         }
-    }
-}
-
-void WaveformView::paintLazyChopOverlay (juce::Graphics& g)
-{
-    if (! (processor.lazyChop.isActive() && processor.lazyChop.isPlaying()
-           && processor.lazyChop.getChopPos() >= 0))
-        return;
-
-    int previewIdx = LazyChopEngine::getPreviewVoiceIndex();
-    const auto previewIndex = static_cast<size_t> (previewIdx);
-    float playhead = processor.voicePool.voicePositions[previewIndex].load (std::memory_order_relaxed);
-    if (playhead <= 0.0f)
-        return;
-
-    int chopSample = processor.lazyChop.getChopPos();
-    int headSample = (int) playhead;
-    int x1 = sampleToPixel (std::min (chopSample, headSample));
-    int x2 = sampleToPixel (std::max (chopSample, headSample));
-    if (x2 > x1)
-    {
-        g.setColour (getTheme().color5.withAlpha (0.15f));
-        g.fillRect (x1, 0, x2 - x1, getHeight());
-        g.setColour (getTheme().color5.withAlpha (0.5f));
-        g.drawVerticalLine (sampleToPixel (chopSample), 0.0f, (float) getHeight());
     }
 }
 
@@ -684,53 +688,25 @@ void WaveformView::drawFadeRegions (juce::Graphics& g)
     fillFadeTriangle (loopState.endSample - fadeLen, loopState.endSample, loopState.endSample);
 }
 
-void WaveformView::drawPlaybackCursors (juce::Graphics& g)
+void WaveformView::repaintAll()
 {
-    int previewIdx = LazyChopEngine::getPreviewVoiceIndex();
-    for (int i = 0; i < VoicePool::kMaxVoices; ++i)
-    {
-        const auto voiceIndex = static_cast<size_t> (i);
-        float pos = processor.voicePool.voicePositions[voiceIndex].load (std::memory_order_relaxed);
-        if (pos > 0.0f)
-        {
-            int px = sampleToPixel ((int) pos);
-            if (px >= 0 && px < getWidth())
-            {
-                if (i == previewIdx && processor.lazyChop.isActive())
-                    g.setColour (getTheme().color5);
-                else
-                    g.setColour (getTheme().accent.withAlpha (0.7f));  // yellow
+    playheads.update();
+    repaint();
+}
 
-                g.drawVerticalLine (px, 0.0f, (float) getHeight());
-            }
-        }
-    }
+bool WaveformView::repaintPlayheads()
+{
+    const auto previous = playheads;
+    if (! playheads.update())
+        return false;
 
-    // Draw crossfade source cursor for selected slice voices
-    const auto& ui = processor.getUiSliceSnapshot();
-    const int sel = ui.selectedSlice;
-    if (sel >= 0 && sel < ui.numSlices)
-    {
-        const auto& s = ui.slices[(size_t) sel];
-        if (isEditableSlice (s))
-        {
-            for (int i = 0; i < VoicePool::kMaxVoices; ++i)
-            {
-                if (processor.voicePool.getVoice (i).sliceIdx != sel) continue;
-                const auto voiceIndex = static_cast<size_t> (i);
-                float xfPos = processor.voicePool.xfadeSourcePositions[voiceIndex].load (std::memory_order_relaxed);
-                if (xfPos > 0.0f)
-                {
-                    int px = sampleToPixel ((int) xfPos);
-                    if (px >= 0 && px < getWidth())
-                    {
-                        g.setColour (s.colour);
-                        g.drawVerticalLine (px, 0.0f, (float) getHeight());
-                    }
-                }
-            }
-        }
-    }
+    const auto state = buildViewState (processor.sampleData.getSnapshot());
+    if (! state.valid || ! playheads.addChangesSince (previous, state.map, state.view, getHeight(), changedParts))
+        repaint();
+    for (const auto& part : changedParts)
+        repaint (part);
+    changedParts.clear();
+    return true;
 }
 
 void WaveformView::resized()

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../PluginProcessor.h"
+#include <cmath>
 #include <vector>
 
 /** The timeline the editor draws: the kit's samples side by side, except group members other than
@@ -67,6 +68,13 @@ public:
     int timelineToPixel (const View& view, int timelineFrame) const noexcept
     {
         return (int) ((float) (timelineFrame - view.start) / (float) view.length * (float) view.width);
+    }
+
+    /** Where a playhead between two frames is drawn, between two pixels. */
+    float kitToExactPixel (const View& view, double kitFrame) const noexcept
+    {
+        const double whole = std::floor (kitFrame);
+        return (float) ((kitToTimeline ((int) whole) + (kitFrame - whole) - view.start) / view.framesPerPixel());
     }
 
     int pixelToTimeline (const View& view, int px) const noexcept

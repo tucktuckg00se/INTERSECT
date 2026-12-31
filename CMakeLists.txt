@@ -222,8 +222,10 @@ set(INTERSECT_CORE_SOURCES
     src/ui/SliceMembersButton.cpp
     src/ui/TimelineMap.cpp
     src/ui/SignalChainBar.cpp
+    src/ui/Playheads.cpp
     src/ui/WaveformView.cpp
     src/ui/WaveformCache.cpp
+    src/ui/WaveformRefresh.cpp
     src/ui/ScrollZoomBar.cpp
     src/ui/SliceLane.cpp
     src/ui/ActionPanel.cpp
