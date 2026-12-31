@@ -3,6 +3,9 @@
 // settings; the audio thread takes in the DAW's automation at the start of each block.
 
 #include "PluginProcessor.h"
+#include "ProcessorInternal.h"
+
+using ProcessorInternal::keptFile;
 
 void IntersectProcessor::timerCallback()
 {
@@ -44,7 +47,7 @@ void IntersectProcessor::startRequestedLoads()
         if (request.updatesPendingStateFile)
         {
             if (request.numSamples > 0)
-                setPendingStateFile (juce::File (request.paths[0]));
+                setPendingStateFile (keptFile (request.paths[0]));
             else
                 clearPendingStateFile();
         }
@@ -58,7 +61,7 @@ void IntersectProcessor::startRequestedLoads()
         std::vector<int> importIds;
         for (int i = 0; i < request.numSamples; ++i)
         {
-            files.emplace_back (request.paths[(size_t) i]);
+            files.push_back (keptFile (request.paths[(size_t) i]));
             sampleIds.push_back (request.sampleIds[(size_t) i]);
         }
         for (int i = 0; i < request.numImportIds; ++i)

@@ -458,6 +458,23 @@ void pathFromAnotherSystemIsKept()
     require (again.has_value() && again->sessionSamples.size() == 1, "one sample after saving again");
     require (again->sessionSamples[0].filePath == foreign,
              "the path is kept (got " + again->sessionSamples[0].filePath.toStdString() + ")");
+
+    // Reloading the kit around the missing sample keeps it too
+    const auto requireKept = [&] (int numSamples, const std::string& after)
+    {
+        here.runUntil ([&] { return here.ui().numSessionSamples == numSamples; }, after.c_str());
+        const auto data = here.save();
+        const auto now = StateFormat::read (data.getData(), data.getSize()).state;
+        require (now.has_value() && (int) now->sessionSamples.size() == numSamples, "the kit after " + after);
+        require (now->sessionSamples[0].filePath == foreign,
+                 "the path is kept after " + after + " (got " + now->sessionSamples[0].filePath.toStdString() + ")");
+    };
+    here.processor.addFilesToKit ({ writeSine (temp.dir.getChildFile ("added.wav"), (int) kRate) });
+    requireKept (2, "adding a sample");
+    here.push (IntersectProcessor::CmdUndo);
+    requireKept (1, "undoing that");
+    here.push (IntersectProcessor::CmdRedo);
+    requireKept (2, "redoing it");
 }
 
 // MIDI in -> audio out: a slice's note plays that slice, and note-off ends it after the release.

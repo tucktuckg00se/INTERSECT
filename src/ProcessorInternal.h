@@ -1,7 +1,7 @@
 #pragma once
 
 // Helpers shared by the files that implement IntersectProcessor (PluginProcessor.cpp,
-// ProcessorCommands.cpp). Not part of the processor's interface.
+// ProcessorCommands.cpp, ProcessorHandOffs.cpp). Not part of the processor's interface.
 
 #include "Constants.h"
 #include "audio/SampleData.h"
@@ -11,6 +11,14 @@
 namespace ProcessorInternal
 {
 constexpr int kMidiEditMinSliceLength = kMinSliceLengthSamples;
+
+/** A session sample's file for a reload, with its path exactly as saved: a missing sample from another
+    system (one below C: on Linux, say) isn't a path here, and juce::File would put it below the
+    current folder. */
+inline juce::File keptFile (const juce::String& path)
+{
+    return juce::File::createFileWithoutCheckingPath (path);
+}
 
 inline PreviewStretchParams makePreviewStretchParams (const SampleParams& sampleLevel,
                                                float dawBpm,

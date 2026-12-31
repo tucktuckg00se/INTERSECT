@@ -70,6 +70,7 @@ private:
     FailureFn onFailure;
 };
 
+using ProcessorInternal::keptFile;
 using ProcessorInternal::kMidiEditMinSliceLength;
 using ProcessorInternal::makePreviewStretchParams;
 
@@ -557,7 +558,7 @@ void IntersectProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         sampleIds.reserve (sampleSnap->sessionSamples.size());
         for (const auto& sample : sampleSnap->sessionSamples)
         {
-            files.emplace_back (sample.filePath);
+            files.push_back (keptFile (sample.filePath));
             sampleIds.push_back (sample.sampleId);
         }
         requestSampleLoad (files, LoadKindPreserveSlices, &sampleIds);
@@ -688,7 +689,7 @@ void IntersectProcessor::loadFilesAsync (const std::vector<juce::File>& files, b
             sampleIds.reserve (sampleSnap->sessionSamples.size() + files.size());
             for (const auto& sample : sampleSnap->sessionSamples)
             {
-                orderedFiles.emplace_back (sample.filePath);
+                orderedFiles.push_back (keptFile (sample.filePath));
                 sampleIds.push_back (sample.sampleId);
             }
         }
@@ -728,7 +729,7 @@ void IntersectProcessor::relinkSessionSamplesAsync (const std::vector<std::pair<
 
     for (const auto& sample : sampleSnap->sessionSamples)
     {
-        juce::File file (sample.filePath);
+        auto file = keptFile (sample.filePath);
         for (const auto& [sampleId, replacement] : relinks)
         {
             if (sampleId == sample.sampleId && replacement.existsAsFile())
@@ -767,7 +768,7 @@ void IntersectProcessor::reorderSessionSampleAsync (int sourceSampleId, int targ
         const auto& sample = sampleSnap->sessionSamples[(size_t) i];
         if (sample.sampleId == sourceSampleId)
             sourceIndex = i;
-        files.emplace_back (sample.filePath);
+        files.push_back (keptFile (sample.filePath));
         sampleIds.push_back (sample.sampleId);
     }
 
