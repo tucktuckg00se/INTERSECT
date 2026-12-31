@@ -88,6 +88,18 @@ endif()
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/JUCE JUCE)
 
+# Which decoder reads a file must not change between versions, or slices in saved projects end up at other
+# positions: MP3s use the system's decoder on Windows and macOS (JUCE 9 would put its own first) and JUCE's
+# on Linux, which has none.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_compile_definitions(JUCE_USE_MP3AUDIOFORMAT=1)
+else()
+    add_compile_definitions(JUCE_USE_MP3AUDIOFORMAT=0)
+endif()
+add_compile_definitions(JUCE_USE_OPUS=0)
+# Not used here, and on Linux the plugin would export libwebp's functions, which can clash with a host's own copy.
+add_compile_definitions(JUCE_USE_WEBP=0)
+
 # --- Bungee (built as static library) ---
 set(BUNGEE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/bungee)
 
@@ -275,10 +287,7 @@ target_compile_definitions(Intersect PUBLIC
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_package(CURL REQUIRED)
-    target_compile_definitions(Intersect PUBLIC
-        JUCE_USE_MP3AUDIOFORMAT=1
-        JUCE_USE_CURL=1
-    )
+    target_compile_definitions(Intersect PUBLIC JUCE_USE_CURL=1)
 else()
     target_compile_definitions(Intersect PUBLIC JUCE_USE_CURL=0)
 endif()

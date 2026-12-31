@@ -1033,8 +1033,8 @@ void IntersectProcessor::startStemSeparation (int sampleId,
     juce::File outputRoot = outputFolder;
     if (outputRoot == juce::File())
     {
-        const auto sourceFile = juce::File (targetSample->filePath);
-        if (! juce::File::isAbsolutePath (targetSample->filePath))
+        const auto sourceFile = AppFiles::fileFromSavedPath (targetSample->filePath);
+        if (sourceFile == juce::File())
         {
             setUiStatusMessage ("Choose an export folder for this sample", true);
             return;
@@ -2549,7 +2549,7 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
     {
         auto file = options.resolveSamplePath != nullptr
             ? options.resolveSamplePath (savedPath)
-            : (juce::File::isAbsolutePath (savedPath) ? juce::File (savedPath) : juce::File());
+            : AppFiles::fileFromSavedPath (savedPath);
         return file != juce::File() ? file : juce::File::createFileWithoutCheckingPath (savedPath);
     };
 
@@ -2857,7 +2857,7 @@ void IntersectProcessor::applyLoadedPreset (const PresetJobResult& job)
             return it->second;
 
         // Unresolved: keep the saved path so the relink flow can name the missing file.
-        return juce::File::isAbsolutePath (savedPath) ? juce::File (savedPath) : juce::File();
+        return AppFiles::fileFromSavedPath (savedPath);
     };
 
     if (! restoreState (job.state.getData(), (int) job.state.getSize(), options))

@@ -14,6 +14,7 @@ RUN apt-get update \
         libwebkit2gtk-4.1-dev \
         libx11-dev \
         libxcursor-dev \
+        libxi-dev \
         libxinerama-dev \
         libxrandr-dev \
         pkg-config \

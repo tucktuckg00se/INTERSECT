@@ -77,7 +77,7 @@ IntersectEditor::IntersectEditor (IntersectProcessor& p)
         if (! browserVisible)
         {
             const auto lastUsed = settingsFile.readValue ("browserLastFolder");
-            browser.applyDefaultFolder (juce::File::isAbsolutePath (lastUsed) ? juce::File (lastUsed) : juce::File());
+            browser.applyDefaultFolder (AppFiles::fileFromSavedPath (lastUsed));
         }
         setBrowserVisible (! browserVisible);
     };
@@ -1062,8 +1062,7 @@ void IntersectEditor::loadUserSettings()
     };
     auto getPath = [&values] (const char* key)
     {
-        const auto path = values.getString (key);
-        return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
+        return AppFiles::fileFromSavedPath (values.getString (key));
     };
 
     savedScale = -1.0f;

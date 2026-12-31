@@ -38,11 +38,6 @@ bool copyBytes (juce::InputStream& in, juce::OutputStream& out, juce::int64 numB
     return true;
 }
 
-juce::File fileFromSavedPath (const juce::String& path)
-{
-    return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
-}
-
 // Embedded names come from untrusted files: strip path characters, refuse "." / "..", and only
 // accept audio extensions so a preset can't drop arbitrary files into the cache.
 juce::String safeAudioFileName (const juce::String& name)
@@ -103,7 +98,7 @@ juce::File resolveSample (const juce::File& presetFile, const SampleEntry& entry
     const auto presetDir = presetFile.getParentDirectory();
     const auto safeName = safeAudioFileName (entry.fileName);
 
-    if (const auto original = fileFromSavedPath (entry.savedPath); usable (original))
+    if (const auto original = AppFiles::fileFromSavedPath (entry.savedPath); usable (original))
         return original;
 
     if (entry.relativePath.isNotEmpty())
@@ -130,7 +125,7 @@ juce::Result write (const juce::File& destination,
     std::vector<SampleSource> samples;
     samples.reserve ((size_t) samplePaths.size());
     for (const auto& path : samplePaths)
-        samples.push_back ({ path, fileFromSavedPath (path) });
+        samples.push_back ({ path, AppFiles::fileFromSavedPath (path) });
     return write (destination, state, samples, embedSamples, shouldAbort);
 }
 
@@ -177,7 +172,7 @@ juce::Result write (const juce::File& destination,
                                  ? file.getRelativePathFrom (presetDir).replaceCharacter ('\\', '/')
                                  : juce::String());
             out.writeString (file != juce::File() ? file.getFileName()
-                                                  : fileFromSavedPath (sample.savedPath).getFileName());
+                                                  : AppFiles::fileFromSavedPath (sample.savedPath).getFileName());
 
             const bool embed = embedSamples && file.existsAsFile();
             out.writeBool (embed);

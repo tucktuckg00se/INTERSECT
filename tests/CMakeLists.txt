@@ -290,9 +290,7 @@ target_compile_definitions(IntersectProcessorTests PRIVATE
     INTERSECT_TEST_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
 )
 # On Linux, NEEDS_CURL above defines JUCE_USE_CURL=1 and links libcurl, like the plugin's JUCE_USE_CURL=1.
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_compile_definitions(IntersectProcessorTests PRIVATE JUCE_USE_MP3AUDIOFORMAT=1)
-else()
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(IntersectProcessorTests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
 endif()
 if(WIN32)

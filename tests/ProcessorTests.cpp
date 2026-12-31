@@ -426,6 +426,40 @@ void missingSampleKeepsLoopPoints()
                  + std::to_string (reopened.ui().slices[0].loopLength) + ")");
 }
 
+// A project from another system: its sample is missing here, and saving keeps the path it came with,
+// so the project still finds the sample back where it was made.
+void pathFromAnotherSystemIsKept()
+{
+   #if JUCE_WINDOWS
+    const juce::String foreign ("/Users/ana/Music/song.wav");
+   #else
+    const juce::String foreign ("C:\\Users\\ana\\Music\\song.wav");
+   #endif
+
+    TempDir temp;
+    Host host;
+    host.loadKit (writeSine (temp.dir.getChildFile ("song.wav"), (int) kRate), 1);
+
+    const auto saved = host.save();
+    auto state = StateFormat::read (saved.getData(), saved.getSize()).state;
+    require (state.has_value() && state->sessionSamples.size() == 1, "one sample in the saved project");
+    state->filePath = state->sessionSamples[0].filePath = foreign;
+    juce::MemoryBlock fromElsewhere;
+    {
+        juce::MemoryOutputStream out (fromElsewhere, false);
+        StateFormat::write (*state, out);
+    }
+
+    Host here;
+    here.restore (fromElsewhere);
+    here.runUntil ([&] { return here.ui().numMissingSessionSamples == 1; }, "the project from the other system");
+    const auto resaved = here.save();
+    const auto again = StateFormat::read (resaved.getData(), resaved.getSize()).state;
+    require (again.has_value() && again->sessionSamples.size() == 1, "one sample after saving again");
+    require (again->sessionSamples[0].filePath == foreign,
+             "the path is kept (got " + again->sessionSamples[0].filePath.toStdString() + ")");
+}
+
 // MIDI in -> audio out: a slice's note plays that slice, and note-off ends it after the release.
 void notesPlayTheirSlices()
 {
@@ -1496,6 +1530,7 @@ int main (int argc, char* argv[])
         run ("slice commands save the expected bytes", sliceCommandsSaveExpectedBytes);
         run ("a damaged state changes nothing", damagedStateChangesNothing);
         run ("a missing sample keeps its slices' loops", missingSampleKeepsLoopPoints);
+        run ("a path from another system is kept", pathFromAnotherSystemIsKept);
         run ("notes play their slices, note-off ends them", notesPlayTheirSlices);
         run ("add, remove, undo and redo samples while playing", kitEditsWhilePlaying);
         run ("group slices play their members", groupSlicesPlayTheirMembers);

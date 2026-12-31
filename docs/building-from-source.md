@@ -45,7 +45,7 @@ Pick your platform below to install the required toolchain and libraries, then f
 ```bash
 sudo apt update
 sudo apt install -y build-essential cmake git libasound2-dev libfreetype-dev \
-  libx11-dev libxrandr-dev libxcursor-dev libxinerama-dev \
+  libx11-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev \
   libwebkit2gtk-4.1-dev libcurl4-openssl-dev
 ```
 
@@ -56,7 +56,7 @@ sudo apt install -y build-essential cmake git libasound2-dev libfreetype-dev \
 
 ```bash
 sudo dnf install -y gcc-c++ cmake git alsa-lib-devel freetype-devel \
-  libX11-devel libXrandr-devel libXcursor-devel libXinerama-devel \
+  libX11-devel libXrandr-devel libXcursor-devel libXi-devel libXinerama-devel \
   webkit2gtk4.1-devel libcurl-devel
 ```
 
@@ -67,7 +67,7 @@ sudo dnf install -y gcc-c++ cmake git alsa-lib-devel freetype-devel \
 
 ```bash
 sudo pacman -S --needed base-devel cmake git alsa-lib freetype2 \
-  libx11 libxrandr libxcursor libxinerama webkit2gtk-4.1 curl
+  libx11 libxrandr libxcursor libxi libxinerama webkit2gtk-4.1 curl
 ```
 
 </details>

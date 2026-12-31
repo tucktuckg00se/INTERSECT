@@ -29,6 +29,18 @@ inline bool isPresetFile (const juce::File& file)
     return file.hasFileExtension (kPresetExtension);
 }
 
+/** The file named by a path from a project, preset or the settings, or File() when it isn't a path on
+    this system. "/Users/ana/song.wav" on Windows comes from a Mac or Linux: juce::File would turn it
+    into C:\Users\ana\song.wav, and the next save would lose the original. */
+inline juce::File fileFromSavedPath (const juce::String& path)
+{
+   #if JUCE_WINDOWS
+    if (path.startsWithChar ('/'))
+        return {};
+   #endif
+    return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
+}
+
 /** Per-user INTERSECT folder: settings.yaml, themes/, presets/, downloaded runtimes and models. */
 inline juce::File getSettingsDir()
 {

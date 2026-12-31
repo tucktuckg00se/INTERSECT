@@ -22,8 +22,10 @@ Being worked on for upcoming releases; not in a release yet.
 - Slices that aren't selected fade into the background in every theme. They used to be darkened, which made them dark blocks in light themes.
 - The waveform moves more smoothly: the playhead glides instead of jumping from pixel to pixel, and playing and dragging no longer slow down to about half speed in large windows.
 - Intersect's window uses far less of your processor while it's open, most of all when nothing is playing.
+- Intersect is built with JUCE 9, the new version of the framework it's based on. It includes security fixes for opening damaged audio files.
 
 ### Fixed
+- Typing works in Cubase on Windows when many other plugins are loaded. Before, every key could go to Cubase instead of Intersect's text fields (#71).
 - Updating a Mac GPU model also deletes the version it replaces, about 720 MB for MVSep Mega 53. The new Mega 53 model fixes the very slow separation on a Mac's GPU, and works in earlier versions too: open **STEMS** and click `UPDATE` (#68).
 - Undo after removing a sample puts its slices back where they were. Before, they ended up on another sample.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
