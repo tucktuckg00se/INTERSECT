@@ -31,6 +31,9 @@ Being worked on for upcoming releases; not in a release yet.
 - Undoing a relink to a shorter file no longer leaves slices cut short.
 - On Linux, MP3s load at their real length. Files below 32 kHz were twice as long, with silence at the end, and some with a variable bitrate were cut short.
 - Missing samples in a project from another system keep their saved location when you change the kit or the sample rate. Before, saving the project afterwards could lose it.
+- Saving a project while its samples were still loading could keep only the first one. Now they're all saved.
+- When you removed a kit's last sample and saved the project, the sample came back the next time you opened it.
+- Relinking a missing sample in a Windows project on Linux or a Mac now finds the other missing samples next to it too.
 - In light themes, muted samples in a group turned into dark blocks, and selected text in text fields and the warning when grouping samples were hard to read.
 - Some slice numbers were nearly invisible in the **studio98** and **koda** themes.
 - The text cursor was the same blue in every theme. It now has the theme's accent colour.

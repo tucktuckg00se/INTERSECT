@@ -27,6 +27,14 @@ public:
 
     static constexpr int kNumMipmapLevels = 3;
 
+    /** A file to load into the kit. */
+    struct Source
+    {
+        juce::File file;
+        int sampleId = 0;
+        bool importSlices = false;   // REX2: create the slices stored in the file (freshly loaded files only)
+    };
+
     struct SessionSample
     {
         // A session sample whose file couldn't be loaded stays in the kit as a silent
@@ -55,6 +63,11 @@ public:
         float anchorTempoBpm = 0.0f;
 
         bool isPlaceholder() const { return availability != Availability::loaded; }
+
+        /** This sample's file for a reload, with its path exactly as saved: a missing sample from another
+            system (one below C: on Linux, say) isn't a path here, and juce::File would put it below the
+            current folder. Allocates nothing. */
+        Source source() const { return { juce::File::createFileWithoutCheckingPath (filePath), sampleId, false }; }
     };
 
     struct DecodedSample
@@ -69,10 +82,10 @@ public:
         double sourceSampleRate = 0.0;
         std::vector<SessionSample> sessionSamples;
 
-        // Populated only for REX2 files whose ids were passed as `importSliceSampleIds`
-        // (freshly loaded files): the slice boundaries embedded in the REX2 metadata, as
-        // absolute frame offsets into `buffer`. Reloads of existing session samples
-        // (append, reorder, undo, state restore) keep their slices and import none.
+        // Populated only for REX2 files loaded with `Source::importSlices` (freshly loaded
+        // files): the slice boundaries embedded in the REX2 metadata, as absolute frame
+        // offsets into `buffer`. Reloads of existing session samples (append, reorder, undo,
+        // state restore) keep their slices and import none.
         struct ImportedSlice
         {
             int sampleId = 0;
@@ -80,23 +93,19 @@ public:
             int endSample   = 0;
         };
         std::vector<ImportedSlice> importedSlices;
-        std::vector<int> importSliceSampleIds;   // carried so a sample-rate retry imports the same set
+        std::vector<Source> loadedFrom;   // what this was decoded from, so a sample-rate retry loads the same
 
         bool hasPlaceholders() const;
+        std::vector<Source> sources() const;   // every session sample's source(), to reload the kit
     };
 
     using SnapshotPtr = std::shared_ptr<const DecodedSample>;
 
     SampleData();
 
-    static std::unique_ptr<DecodedSample> decodeFromFile (const juce::File& file,
-                                                           double projectSampleRate);
     // Files that don't exist or can't be decoded become silent placeholders of equal length
-    // (see SessionSample::Availability); returns nullptr only when `files` is empty.
-    static std::unique_ptr<DecodedSample> decodeFromFiles (const std::vector<juce::File>& files,
-                                                           double projectSampleRate,
-                                                           const std::vector<int>* sampleIds = nullptr,
-                                                           const std::vector<int>* importSliceSampleIds = nullptr);
+    // (see SessionSample::Availability); returns nullptr only when `sources` is empty.
+    static std::unique_ptr<DecodedSample> decode (const std::vector<Source>& sources, double projectSampleRate);
     static std::unique_ptr<DecodedSample> rebuildWithSessionSamples (const DecodedSample& source,
                                                                      const std::vector<SessionSample>& sessionSamples);
 

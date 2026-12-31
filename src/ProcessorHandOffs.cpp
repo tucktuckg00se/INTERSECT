@@ -3,9 +3,6 @@
 // settings; the audio thread takes in the DAW's automation at the start of each block.
 
 #include "PluginProcessor.h"
-#include "ProcessorInternal.h"
-
-using ProcessorInternal::keptFile;
 
 void IntersectProcessor::timerCallback()
 {
@@ -44,30 +41,10 @@ void IntersectProcessor::startRequestedLoads()
     LoadRequest request;
     while (loadRequests.pop (request))
     {
-        if (request.updatesPendingStateFile)
-        {
-            if (request.numSamples > 0)
-                setPendingStateFile (keptFile (request.paths[0]));
-            else
-                clearPendingStateFile();
-        }
-
-        // Nothing to load, or a newer load has started since the audio thread asked.
-        if (request.numSamples == 0 || request.token != latestLoadToken.load (std::memory_order_acquire))
-            continue;
-
-        std::vector<juce::File> files;
-        std::vector<int> sampleIds;
-        std::vector<int> importIds;
-        for (int i = 0; i < request.numSamples; ++i)
-        {
-            files.push_back (keptFile (request.paths[(size_t) i]));
-            sampleIds.push_back (request.sampleIds[(size_t) i]);
-        }
-        for (int i = 0; i < request.numImportIds; ++i)
-            importIds.push_back (request.importIds[(size_t) i]);
-
-        startSampleLoad (request.token, request.kind, files, &sampleIds, &importIds);
+        // Unless a newer load has started since the audio thread asked
+        if (request.token == latestLoadToken.load (std::memory_order_acquire))
+            startSampleLoad (request.token, request.kind,
+                             { request.sources.begin(), request.sources.begin() + request.numSources });
     }
 }
 

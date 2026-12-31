@@ -49,7 +49,7 @@ void keepsMissingSamplesAsPlaceholdersInOrder()
     unreadable.replaceWithText ("not audio");
 
     const std::vector<int> ids { 11, 22, 33, 44 };
-    auto decoded = SampleData::decodeFromFiles ({ first, missing, third, unreadable }, kRate, &ids);
+    auto decoded = SampleData::decode ({ { first, 11 }, { missing, 22 }, { third, 33 }, { unreadable, 44 } }, kRate);
     require (decoded != nullptr, "a kit with missing files must still decode");
 
     const auto& samples = decoded->sessionSamples;
@@ -87,11 +87,9 @@ void keepsMissingSamplesAsPlaceholdersInOrder()
 void allMissingSamplesShareTheViewEvenly()
 {
     TempDir temp;
-    const std::vector<int> ids { 1, 2, 3 };
-    auto decoded = SampleData::decodeFromFiles ({ temp.dir.getChildFile ("x.wav"),
-                                                  temp.dir.getChildFile ("y.wav"),
-                                                  temp.dir.getChildFile ("z.wav") },
-                                                kRate, &ids);
+    auto decoded = SampleData::decode ({ { temp.dir.getChildFile ("x.wav"), 1 },
+                                         { temp.dir.getChildFile ("y.wav"), 2 },
+                                         { temp.dir.getChildFile ("z.wav"), 3 } }, kRate);
     require (decoded != nullptr, "an all-missing kit still decodes");
     require (decoded->sessionSamples.size() == 3, "every missing file keeps a slot");
     for (const auto& sample : decoded->sessionSamples)
@@ -113,7 +111,7 @@ void mp3sHaveTheirRealLength()
                             })
     {
         const auto file = juce::File (INTERSECT_TEST_FIXTURES_DIR).getChildFile ("audio").getChildFile (name);
-        const auto decoded = SampleData::decodeFromFiles ({ file }, kRate);
+        const auto decoded = SampleData::decode ({ { file } }, kRate);
         require (decoded != nullptr && ! decoded->sessionSamples[0].isPlaceholder(), "the MP3 loads");
 
         const int length = decoded->buffer.getNumSamples();

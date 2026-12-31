@@ -412,16 +412,11 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
 {
     // Audio thread: the reload is started on the message thread (LoadRequest, timerCallback).
     LoadRequest reload;
-    reload.updatesPendingStateFile = true;
     for (int i = 0; i < juce::jmin (snap.numSessionSamples, SampleData::kMaxSessionSamples); ++i)
     {
         const auto& sample = snap.sessionSamples[(size_t) i];
         if (sample.filePath.isNotEmpty())
-        {
-            reload.paths[(size_t) reload.numSamples] = sample.filePath;
-            reload.sampleIds[(size_t) reload.numSamples] = sample.sampleId;
-            ++reload.numSamples;
-        }
+            reload.add (sample.source());
     }
 
     // Apply slice state immediately (safe — no allocation).
@@ -438,7 +433,7 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
     midiSelectsSlice.store (snap.midiSelectsSlice);
     snapToZeroCrossing.store (snap.snapToZeroCrossing);
 
-    if (reload.numSamples > 0)
+    if (reload.numSources > 0)
     {
         placeRestoredSlices (snap);
         sliceManager.rebuildMidiMap();
@@ -455,7 +450,7 @@ void IntersectProcessor::restoreSnapshot (const UndoManager::Snapshot& snap)
         updateSampleMissingState();
         sliceManager.rebuildMidiMap();
     }
-    undoneKitLoading = reload.numSamples > 0;
+    undoneKitLoading = reload.numSources > 0;
     loadRequests.push (std::move (reload));   // also clears the pending state file when there is no sample
 
     uiSnapshotDirty.store (true, std::memory_order_release);

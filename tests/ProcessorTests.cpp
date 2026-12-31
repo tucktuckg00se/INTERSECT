@@ -8,6 +8,7 @@
 #include "ProcessorTestHost.h"
 #include "SampleToolTests.h"
 #include "AutomationTests.h"
+#include "KitSaveTests.h"
 #include "KitUndoTests.h"
 #include "ProcessorBench.h"
 #include "audio/SliceEdits.h"
@@ -458,6 +459,9 @@ void pathFromAnotherSystemIsKept()
     require (again.has_value() && again->sessionSamples.size() == 1, "one sample after saving again");
     require (again->sessionSamples[0].filePath == foreign,
              "the path is kept (got " + again->sessionSamples[0].filePath.toStdString() + ")");
+    // Relinking looks for the other missing samples by this name
+    require (again->sessionSamples[0].fileName == "song.wav",
+             "only the file's name is shown (got " + again->sessionSamples[0].fileName.toStdString() + ")");
 
     // Reloading the kit around the missing sample keeps it too
     const auto requireKept = [&] (int numSamples, const std::string& after)
@@ -1594,6 +1598,8 @@ int main (int argc, char* argv[])
         run ("held notes follow their sample", AutomationTests::heldNotesFollow);
         run ("held notes move without clicks", AutomationTests::heldNotesDoNotClick);
         run ("undo after adding a file keeps groups", AutomationTests::undoOfAddKeepsGroups);
+        run ("saving while the samples load keeps the kit", KitSaveTests::savingWhileLoadingKeepsTheKit);
+        run ("a removed last sample stays gone", KitSaveTests::removedLastSampleStaysGone);
         run ("undo brings a removed sample's slices back", KitUndoTests::removedSampleGetsItsSlicesBack);
         run ("undo brings a removed group's slices back", KitUndoTests::removedGroupGetsItsSlicesBack);
         run ("slices wait for their sample to load", KitUndoTests::slicesWaitForTheirSample);

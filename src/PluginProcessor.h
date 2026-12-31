@@ -177,9 +177,7 @@ public:
     std::atomic<bool> pendingEndGesture { false };
 
     void loadFileAsync (const juce::File& file);
-    /** `importRexSlices` false: appended REX2 files don't bring their embedded slices (Duplicate
-        sample copies the source's slices instead). */
-    void loadFilesAsync (const std::vector<juce::File>& files, bool append, bool importRexSlices = true);
+    void loadFilesAsync (const std::vector<juce::File>& files, bool append);
     // ADD: appends existing audio files to the session (or loads them into an empty one) as one
     // undo step. Message thread. Here rather than in the editor so a URL import that finishes
     // while the editor is closed still lands in the kit.
@@ -588,15 +586,14 @@ private:
     void commitMidiSliceBoundaryGestureIfIdle (int blockSamples);
     void clearMidiEditGestureState();
     // Message thread: starts a load and returns its token (beginSampleLoad + startSampleLoad).
-    int requestSampleLoad (const std::vector<juce::File>& files, LoadKind kind,
-                           const std::vector<int>* sampleIds = nullptr,
-                           const std::vector<int>* importSliceSampleIds = nullptr);
+    int requestSampleLoad (std::vector<SampleData::Source> sources, LoadKind kind);
     // Any thread, atomics only: makes a load of `kind` the newest, so older loads' results are
     // dropped, and returns its token.
     int beginSampleLoad (LoadKind kind) noexcept;
+    // Message thread: starts loading these files at the end of the kit, or instead of it.
+    void loadSourcesAsync (std::vector<SampleData::Source> sources, bool append);
     // Message thread: queues the decode for a token from beginSampleLoad.
-    void startSampleLoad (int token, LoadKind kind, const std::vector<juce::File>& files,
-                          const std::vector<int>* sampleIds, const std::vector<int>* importSliceSampleIds);
+    void startSampleLoad (int token, LoadKind kind, std::vector<SampleData::Source> sources);
 
     // A reload the audio thread needs (undo/redo, a sample-rate retry). It calls beginSampleLoad
     // itself; timerCallback starts the decode. Paths are ref-counted strings copied into cleared
@@ -605,12 +602,14 @@ private:
     {
         int token = 0;
         LoadKind kind = LoadKindPreserveSlices;
-        bool updatesPendingStateFile = false;   // undo/redo: the first path (or none) is the pending state file
-        int numSamples = 0;
-        std::array<int, SampleData::kMaxSessionSamples> sampleIds {};
-        std::array<juce::String, SampleData::kMaxSessionSamples> paths;
-        int numImportIds = 0;
-        std::array<int, SampleData::kMaxSessionSamples> importIds {};
+        int numSources = 0;
+        std::array<SampleData::Source, SampleData::kMaxSessionSamples> sources;
+
+        void add (const SampleData::Source& source) noexcept
+        {
+            if (numSources < SampleData::kMaxSessionSamples)
+                sources[(size_t) numSources++] = source;
+        }
     };
     SpscQueue<LoadRequest, 32> loadRequests;   // roomy: stale requests are skipped, a dropped one would lose a reload
     void startRequestedLoads();   // message thread
@@ -657,9 +656,8 @@ private:
     bool clearDroppedCommandWarning();
     void setDroppedCommandWarning (uint32_t droppedCount, uint32_t droppedCriticalCount);
     const UiStatusMessage& getUiStatusMessage() const;
-    void setPendingStateFile (const juce::File& file);
-    void clearPendingStateFile();
-    juce::File getPendingStateFile() const;
+    std::vector<SampleData::Source> getKitBeingLoaded() const;   // empty once it's there
+    void describeKitBeingLoaded (SessionState& state) const;
     ParamUndoState captureParamUndoState() const;
     void applyParamUndoState (const ParamUndoState& state);
     void clearPendingSliceTimelineRemap();
@@ -862,8 +860,9 @@ private:
     std::array<UiStatusMessage, 2> uiStatusMessages {};
     std::atomic<int> uiStatusMessageIndex { 0 };
     std::atomic<int> pendingStateRestoreToken { 0 };
-    juce::File pendingStateFile;
-    mutable juce::CriticalSection pendingStateFileLock;
+    std::vector<SampleData::Source> latestLoadSources;   // for a save before they are there
+    mutable juce::CriticalSection latestLoadSourcesLock;
+    std::atomic<int> landedLoadToken { 0 };
 
     // Cached parameter pointers
     std::atomic<float>* maxVoicesParam   = nullptr;

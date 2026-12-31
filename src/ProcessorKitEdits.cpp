@@ -147,8 +147,7 @@ void IntersectProcessor::duplicateSessionSampleAsync (int sampleId)
     if (source == nullptr)
         return;
 
-    const auto file = juce::File::createFileWithoutCheckingPath (source->filePath);
-    if (source->isPlaceholder() || ! file.existsAsFile())
+    if (source->isPlaceholder() || ! source->source().file.existsAsFile())
     {
         setUiStatusMessage ("This sample's file is missing - relink it first", true);
         return;
@@ -166,7 +165,7 @@ void IntersectProcessor::duplicateSessionSampleAsync (int sampleId)
     delete pendingStemImport.exchange (pending, std::memory_order_acq_rel);
     stopAudition();
     enqueueUiUndoSnapshot();
-    loadFilesAsync ({ file }, true, false);   // a REX2 copy takes the source's slices, not the file's
+    loadSourcesAsync ({ source->source() }, true);   // a REX2 copy takes the source's slices, not the file's
 }
 
 void IntersectProcessor::addStemsToKit (int sourceSampleId, const std::vector<juce::File>& files,

@@ -41,6 +41,13 @@ inline juce::File fileFromSavedPath (const juce::String& path)
     return juce::File::isAbsolutePath (path) ? juce::File (path) : juce::File();
 }
 
+/** The file's name in a saved path, whichever system that is from (juce::File knows only this one's). */
+inline juce::String nameFromSavedPath (const juce::String& path)
+{
+    return path.startsWithChar ('/') ? path.fromLastOccurrenceOf ("/", false, false)
+                                     : path.substring (path.lastIndexOfAnyOf ("/\\") + 1);
+}
+
 /** Per-user INTERSECT folder: settings.yaml, themes/, presets/, downloaded runtimes and models. */
 inline juce::File getSettingsDir()
 {

@@ -172,7 +172,7 @@ juce::Result write (const juce::File& destination,
                                  ? file.getRelativePathFrom (presetDir).replaceCharacter ('\\', '/')
                                  : juce::String());
             out.writeString (file != juce::File() ? file.getFileName()
-                                                  : AppFiles::fileFromSavedPath (sample.savedPath).getFileName());
+                                                  : AppFiles::nameFromSavedPath (sample.savedPath));
 
             const bool embed = embedSamples && file.existsAsFile();
             out.writeBool (embed);

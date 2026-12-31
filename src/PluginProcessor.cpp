@@ -25,16 +25,12 @@ public:
                                           std::unique_ptr<SampleData::DecodedSample>)>;
     using FailureFn = std::function<void (int, IntersectProcessor::LoadKind, const juce::File&)>;
 
-    SampleDecodeJob (std::vector<juce::File> sourceFiles,
-                     std::vector<int> sourceSampleIds,
-                     std::vector<int> sliceImportSampleIds,
+    SampleDecodeJob (std::vector<SampleData::Source> sourcesIn,
                      double targetRate, int loadToken,
                      IntersectProcessor::LoadKind kind,
                      SuccessFn onSuccessIn, FailureFn onFailureIn)
         : juce::ThreadPoolJob ("SampleDecodeJob"),
-          files (std::move (sourceFiles)),
-          sampleIds (std::move (sourceSampleIds)),
-          importSliceSampleIds (std::move (sliceImportSampleIds)),
+          sources (std::move (sourcesIn)),
           sampleRate (targetRate),
           token (loadToken),
           loadKind (kind),
@@ -45,24 +41,22 @@ public:
 
     JobStatus runJob() override
     {
-        if (files.empty())
+        if (sources.empty())
             return jobHasFinished;
 
-        auto decoded = SampleData::decodeFromFiles (files, sampleRate, &sampleIds, &importSliceSampleIds);
+        auto decoded = SampleData::decode (sources, sampleRate);
         if (shouldExit())
             return jobHasFinished;
 
         if (decoded != nullptr)
             onSuccess (token, loadKind, std::move (decoded));
         else
-            onFailure (token, loadKind, files.front());
+            onFailure (token, loadKind, sources.front().file);
         return jobHasFinished;
     }
 
 private:
-    std::vector<juce::File> files;
-    std::vector<int> sampleIds;
-    std::vector<int> importSliceSampleIds;   // REX2 files whose embedded slices should be created
+    std::vector<SampleData::Source> sources;
     double sampleRate = 44100.0;
     int token = 0;
     IntersectProcessor::LoadKind loadKind = IntersectProcessor::LoadKindReplace;
@@ -70,7 +64,6 @@ private:
     FailureFn onFailure;
 };
 
-using ProcessorInternal::keptFile;
 using ProcessorInternal::kMidiEditMinSliceLength;
 using ProcessorInternal::makePreviewStretchParams;
 
@@ -437,22 +430,13 @@ void IntersectProcessor::handleStemJobCompletionOnMessageThread()
         updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true));
 }
 
-void IntersectProcessor::setPendingStateFile (const juce::File& file)
+std::vector<SampleData::Source> IntersectProcessor::getKitBeingLoaded() const
 {
-    const juce::ScopedLock sl (pendingStateFileLock);
-    pendingStateFile = file;
-}
+    if (landedLoadToken.load (std::memory_order_acquire) == latestLoadToken.load (std::memory_order_acquire))
+        return {};
 
-void IntersectProcessor::clearPendingStateFile()
-{
-    const juce::ScopedLock sl (pendingStateFileLock);
-    pendingStateFile = juce::File{};
-}
-
-juce::File IntersectProcessor::getPendingStateFile() const
-{
-    const juce::ScopedLock sl (pendingStateFileLock);
-    return pendingStateFile;
+    const juce::ScopedLock sl (latestLoadSourcesLock);
+    return latestLoadSources;
 }
 
 ParamUndoState IntersectProcessor::captureParamUndoState() const
@@ -552,16 +536,7 @@ void IntersectProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
                                             sampleData.getSourceNumFrames(),
                                             sampleData.getSourceSampleRate());
         }
-        std::vector<juce::File> files;
-        std::vector<int> sampleIds;
-        files.reserve (sampleSnap->sessionSamples.size());
-        sampleIds.reserve (sampleSnap->sessionSamples.size());
-        for (const auto& sample : sampleSnap->sessionSamples)
-        {
-            files.push_back (keptFile (sample.filePath));
-            sampleIds.push_back (sample.sampleId);
-        }
-        requestSampleLoad (files, LoadKindPreserveSlices, &sampleIds);
+        requestSampleLoad (sampleSnap->sources(), LoadKindPreserveSlices);
     }
 }
 
@@ -580,9 +555,7 @@ int IntersectProcessor::beginSampleLoad (LoadKind kind) noexcept
     return token;
 }
 
-int IntersectProcessor::requestSampleLoad (const std::vector<juce::File>& files, LoadKind kind,
-                                           const std::vector<int>* sampleIds,
-                                           const std::vector<int>* importSliceSampleIds)
+int IntersectProcessor::requestSampleLoad (std::vector<SampleData::Source> sources, LoadKind kind)
 {
     const int token = beginSampleLoad (kind);
 
@@ -590,28 +563,20 @@ int IntersectProcessor::requestSampleLoad (const std::vector<juce::File>& files,
     delete completedLoadData.exchange (nullptr, std::memory_order_acq_rel);
     delete completedLoadFailure.exchange (nullptr, std::memory_order_acq_rel);
 
-    startSampleLoad (token, kind, files, sampleIds, importSliceSampleIds);
+    startSampleLoad (token, kind, std::move (sources));
     return token;
 }
 
-void IntersectProcessor::startSampleLoad (int token, LoadKind kind, const std::vector<juce::File>& files,
-                                          const std::vector<int>* sampleIds,
-                                          const std::vector<int>* importSliceSampleIds)
+void IntersectProcessor::startSampleLoad (int token, LoadKind kind, std::vector<SampleData::Source> sources)
 {
-    if (files.empty())
+    {
+        const juce::ScopedLock sl (latestLoadSourcesLock);
+        latestLoadSources = sources;
+    }
+    if (sources.empty())
         return;
 
     const double sr = currentSampleRate > 0.0 ? currentSampleRate : 44100.0;
-    std::vector<int> copiedSampleIds;
-    if (sampleIds != nullptr)
-        copiedSampleIds = *sampleIds;
-    else
-    {
-        copiedSampleIds.reserve (files.size());
-        for (size_t i = 0; i < files.size(); ++i)
-            copiedSampleIds.push_back (generateSessionSampleId());
-    }
-
     auto onSuccess = [this] (int finishedToken, LoadKind finishedKind,
                              std::unique_ptr<SampleData::DecodedSample> decoded)
     {
@@ -639,12 +604,7 @@ void IntersectProcessor::startSampleLoad (int token, LoadKind kind, const std::v
         delete old;
     };
 
-    std::vector<int> copiedImportIds;
-    if (importSliceSampleIds != nullptr)
-        copiedImportIds = *importSliceSampleIds;
-
-    fileLoadPool.addJob (new SampleDecodeJob (files, copiedSampleIds, std::move (copiedImportIds),
-                                              sr, token, kind, onSuccess, onFailure), true);
+    fileLoadPool.addJob (new SampleDecodeJob (std::move (sources), sr, token, kind, onSuccess, onFailure), true);
 }
 
 void IntersectProcessor::loadFileAsync (const juce::File& file)
@@ -668,51 +628,35 @@ void IntersectProcessor::warnIfAudioNotRunning()
                         "Choose an output device in Options > Audio/MIDI Settings.", true);
 }
 
-void IntersectProcessor::loadFilesAsync (const std::vector<juce::File>& files, bool append, bool importRexSlices)
+void IntersectProcessor::loadFilesAsync (const std::vector<juce::File>& files, bool append)
+{
+    std::vector<SampleData::Source> added;
+    for (const auto& file : files)
+        added.push_back ({ file, 0, true });
+    loadSourcesAsync (std::move (added), append);
+}
+
+void IntersectProcessor::loadSourcesAsync (std::vector<SampleData::Source> added, bool append)
 {
     pendingStateRestoreToken.store (0, std::memory_order_release);
-    if (files.empty())
+    if (added.empty())
         return;
 
     warnIfAudioNotRunning();
 
     presetLoadGeneration.fetch_add (1, std::memory_order_acq_rel);   // a newer load wins over a pending preset
 
-    std::vector<juce::File> orderedFiles;
-    std::vector<int> sampleIds;
-
+    std::vector<SampleData::Source> sources;
     if (append)
-    {
-        if (auto sampleSnap = sampleData.getSnapshot())
-        {
-            orderedFiles.reserve (sampleSnap->sessionSamples.size() + files.size());
-            sampleIds.reserve (sampleSnap->sessionSamples.size() + files.size());
-            for (const auto& sample : sampleSnap->sessionSamples)
-            {
-                orderedFiles.push_back (keptFile (sample.filePath));
-                sampleIds.push_back (sample.sampleId);
-            }
-        }
-        // Only the newly appended files get their embedded REX2 slices imported.
-        std::vector<int> newSampleIds;
-        newSampleIds.reserve (files.size());
-        for (const auto& file : files)
-        {
-            orderedFiles.push_back (file);
-            sampleIds.push_back (generateSessionSampleId());
-            newSampleIds.push_back (sampleIds.back());
-        }
-        setPendingStateFile (orderedFiles.front());
-        requestSampleLoad (orderedFiles, LoadKindPreserveSlices, &sampleIds, importRexSlices ? &newSampleIds : nullptr);
-        return;
-    }
+        if (const auto sampleSnap = sampleData.getSnapshot())
+            sources = sampleSnap->sources();
 
-    orderedFiles = files;
-    sampleIds.reserve (files.size());
-    for (size_t i = 0; i < files.size(); ++i)
-        sampleIds.push_back (generateSessionSampleId());
-    setPendingStateFile (orderedFiles.front());
-    requestSampleLoad (orderedFiles, LoadKindReplace, &sampleIds, &sampleIds);
+    for (auto& source : added)
+    {
+        source.sampleId = generateSessionSampleId();
+        sources.push_back (std::move (source));
+    }
+    requestSampleLoad (std::move (sources), append ? LoadKindPreserveSlices : LoadKindReplace);
 }
 
 void IntersectProcessor::relinkSessionSamplesAsync (const std::vector<std::pair<int, juce::File>>& relinks)
@@ -721,25 +665,19 @@ void IntersectProcessor::relinkSessionSamplesAsync (const std::vector<std::pair<
     if (sampleSnap == nullptr || sampleSnap->sessionSamples.empty() || relinks.empty())
         return;
 
-    std::vector<juce::File> files;
-    std::vector<int> sampleIds;
-    files.reserve (sampleSnap->sessionSamples.size());
-    sampleIds.reserve (sampleSnap->sessionSamples.size());
+    auto sources = sampleSnap->sources();
     bool changed = false;
-
-    for (const auto& sample : sampleSnap->sessionSamples)
+    for (size_t i = 0; i < sources.size(); ++i)
     {
-        auto file = keptFile (sample.filePath);
+        auto& source = sources[i];
         for (const auto& [sampleId, replacement] : relinks)
         {
-            if (sampleId == sample.sampleId && replacement.existsAsFile())
+            if (sampleId == source.sampleId && replacement.existsAsFile())
             {
-                changed = changed || replacement != file || sample.isPlaceholder();
-                file = replacement;
+                changed = changed || replacement != source.file || sampleSnap->sessionSamples[i].isPlaceholder();
+                source.file = replacement;
             }
         }
-        files.push_back (file);
-        sampleIds.push_back (sample.sampleId);
     }
 
     if (! changed || ! enqueueUiUndoSnapshot())
@@ -747,8 +685,7 @@ void IntersectProcessor::relinkSessionSamplesAsync (const std::vector<std::pair<
 
     // Same ids, so per-sample params, stem metadata and the parked slices all carry over.
     pendingStateRestoreToken.store (0, std::memory_order_release);
-    setPendingStateFile (files.front());
-    requestSampleLoad (files, LoadKindPreserveSlices, &sampleIds);
+    requestSampleLoad (std::move (sources), LoadKindPreserveSlices);
 }
 
 void IntersectProcessor::reorderSessionSampleAsync (int sourceSampleId, int targetIndex)
@@ -757,38 +694,24 @@ void IntersectProcessor::reorderSessionSampleAsync (int sourceSampleId, int targ
     if (sampleSnap == nullptr || sampleSnap->sessionSamples.empty())
         return;
 
-    std::vector<juce::File> files;
-    std::vector<int> sampleIds;
-    files.reserve (sampleSnap->sessionSamples.size());
-    sampleIds.reserve (sampleSnap->sessionSamples.size());
-    int sourceIndex = -1;
-
-    for (int i = 0; i < (int) sampleSnap->sessionSamples.size(); ++i)
-    {
-        const auto& sample = sampleSnap->sessionSamples[(size_t) i];
-        if (sample.sampleId == sourceSampleId)
-            sourceIndex = i;
-        files.push_back (keptFile (sample.filePath));
-        sampleIds.push_back (sample.sampleId);
-    }
-
-    if (sourceIndex < 0)
+    auto sources = sampleSnap->sources();
+    const auto moved = std::find_if (sources.begin(), sources.end(),
+                                     [sourceSampleId] (const auto& source) { return source.sampleId == sourceSampleId; });
+    if (moved == sources.end())
         return;
 
-    targetIndex = juce::jlimit (0, (int) files.size() - 1, targetIndex);
-    if (targetIndex == sourceIndex)
+    const auto target = sources.begin() + juce::jlimit (0, (int) sources.size() - 1, targetIndex);
+    if (target == moved)
         return;
 
     if (! enqueueUiUndoSnapshot())
         return;
 
-    auto movedFile = files[(size_t) sourceIndex];
-    auto movedId = sampleIds[(size_t) sourceIndex];
-    files.erase (files.begin() + sourceIndex);
-    sampleIds.erase (sampleIds.begin() + sourceIndex);
-    files.insert (files.begin() + targetIndex, movedFile);
-    sampleIds.insert (sampleIds.begin() + targetIndex, movedId);
-    requestSampleLoad (files, LoadKindPreserveSlices, &sampleIds);
+    if (moved < target)
+        std::rotate (moved, moved + 1, target + 1);
+    else
+        std::rotate (target, moved, moved + 1);
+    requestSampleLoad (std::move (sources), LoadKindPreserveSlices);
 }
 
 void IntersectProcessor::setStemMeta (int sampleId, const StemMetadata& meta)
@@ -2105,17 +2028,8 @@ bool IntersectProcessor::applyCompletedLoad()
             // Decode again at the current rate; the message thread starts it (timerCallback).
             LoadRequest retry;
             retry.kind = currentLoadKind;
-            for (const auto& sample : decoded->sessionSamples)
-            {
-                if (retry.numSamples == SampleData::kMaxSessionSamples)
-                    break;
-                retry.paths[(size_t) retry.numSamples] = sample.filePath;
-                retry.sampleIds[(size_t) retry.numSamples] = sample.sampleId;
-                ++retry.numSamples;
-            }
-            for (const int id : decoded->importSliceSampleIds)
-                if (retry.numImportIds < SampleData::kMaxSessionSamples)
-                    retry.importIds[(size_t) retry.numImportIds++] = id;
+            for (const auto& source : decoded->loadedFrom)
+                retry.add (source);
             retry.token = beginSampleLoad (currentLoadKind);
             if (isStateRestoreLoad)
                 pendingStateRestoreToken.store (retry.token, std::memory_order_release);
@@ -2234,6 +2148,7 @@ bool IntersectProcessor::applyCompletedLoad()
             if (isStateRestoreLoad)
                 pendingStateRestoreToken.store (0, std::memory_order_release);
 
+            landedLoadToken.store (currentToken, std::memory_order_release);
             loadStateChanged = true;
             uiSnapshotDirty.store (true, std::memory_order_release);
         }
@@ -2263,6 +2178,7 @@ bool IntersectProcessor::applyFailedLoad()
             if (isStateRestoreLoad)
                 pendingStateRestoreToken.store (0, std::memory_order_release);
 
+            landedLoadToken.store (failed->token, std::memory_order_release);
             loadStateChanged = true;
             uiSnapshotDirty.store (true, std::memory_order_release);
         }
@@ -2337,14 +2253,36 @@ bool IntersectProcessor::takeSaveCopyFromAudioThread (SaveCopy& into)
     return true;
 }
 
+// A project's samples load after it opened, and its slices stay as saved until then.
+void IntersectProcessor::describeKitBeingLoaded (SessionState& state) const
+{
+    if (const auto& saved = pendingSliceTimelineRemap; saved.active.load (std::memory_order_acquire))
+    {
+        state.decodedNumFrames = saved.savedDecodedNumFrames.load (std::memory_order_acquire);
+        state.decodedSampleRate = saved.savedDecodedSampleRate.load (std::memory_order_acquire);
+        state.sourceNumFrames = saved.savedSourceNumFrames.load (std::memory_order_acquire);
+        state.sourceSampleRate = saved.savedSourceSampleRate.load (std::memory_order_acquire);
+    }
+    for (const auto& source : getKitBeingLoaded())
+    {
+        SampleData::SessionSample sample;
+        sample.sampleId = source.sampleId;
+        sample.filePath = source.file.getFullPathName();
+        sample.fileName = AppFiles::nameFromSavedPath (sample.filePath);
+        state.sessionSamples.push_back (std::move (sample));
+    }
+}
+
 SessionState IntersectProcessor::captureSessionState()
 {
     const juce::ScopedLock oneSaveAtATime (saveLock);
+    SessionState state;
+    describeKitBeingLoaded (state);   // before the copy: if the kit lands in between, the copy has it
+
     auto copy = std::make_unique<SaveCopy>();
     if (! takeSaveCopyFromAudioThread (*copy))
         copyEngineState (*copy, audioThreadId.load (std::memory_order_relaxed) == juce::Thread::getCurrentThreadId());
 
-    SessionState state;
     state.version = kCurrentStateVersion;
 
     std::unique_ptr<juce::XmlElement> xml (apvts.copyState().createXml());
@@ -2357,20 +2295,12 @@ SessionState IntersectProcessor::captureSessionState()
     state.rootNote = copy->rootNote;
     state.slices.assign (copy->slices.begin(), copy->slices.begin() + copy->numSlices);
 
-    // The first sample's file, kept for single-file states and older builds.
     const auto& sampleSnap = copy->sample;
     if (sampleSnap != nullptr)
     {
-        if (! sampleSnap->sessionSamples.empty())
-        {
-            state.filePath = sampleSnap->sessionSamples.front().filePath;
-            state.fileName = sampleSnap->sessionSamples.front().fileName;
-        }
-        else
-        {
-            state.filePath = sampleSnap->filePath;
-            state.fileName = sampleSnap->fileName;
-        }
+        state.sessionSamples = sampleSnap->sessionSamples;
+        state.filePath = sampleSnap->filePath;
+        state.fileName = sampleSnap->fileName;
 
         // The same values applyDecodedSample publishes for this sample.
         state.decodedNumFrames = sampleSnap->decodedNumFrames > 0 ? sampleSnap->decodedNumFrames
@@ -2379,10 +2309,12 @@ SessionState IntersectProcessor::captureSessionState()
         state.sourceNumFrames = sampleSnap->sourceNumFrames;
         state.sourceSampleRate = sampleSnap->sourceSampleRate;
     }
-    else if (const auto pendingFile = getPendingStateFile(); pendingFile != juce::File())
+
+    // The first sample's file, kept for single-file states and older builds.
+    if (! state.sessionSamples.empty())
     {
-        state.filePath = pendingFile.getFullPathName();
-        state.fileName = pendingFile.getFileName();
+        state.filePath = state.sessionSamples.front().filePath;
+        state.fileName = state.sessionSamples.front().fileName;
     }
 
     state.snapToZeroCrossing = snapToZeroCrossing.load();
@@ -2400,18 +2332,12 @@ SessionState IntersectProcessor::captureSessionState()
         return StemMetadata {};
     };
     SampleParamTable params;
-    if (sampleSnap != nullptr)
+    if (state.sessionSamples.size() > (size_t) SampleData::kMaxSessionSamples)
+        state.sessionSamples.resize ((size_t) SampleData::kMaxSessionSamples);
+    for (auto& sample : state.sessionSamples)
     {
-        const int numSessionSamples = juce::jmin ((int) sampleSnap->sessionSamples.size(),
-                                                  SampleData::kMaxSessionSamples);
-        state.sessionSamples.reserve ((size_t) numSessionSamples);
-        for (int i = 0; i < numSessionSamples; ++i)
-        {
-            auto sample = sampleSnap->sessionSamples[(size_t) i];
-            sample.stemMeta = stemMetaFor (sample.sampleId);
-            params.copyFrom (copy->sampleParams, sample.sampleId);
-            state.sessionSamples.push_back (std::move (sample));
-        }
+        sample.stemMeta = stemMetaFor (sample.sampleId);
+        params.copyFrom (copy->sampleParams, sample.sampleId);
     }
     state.sampleParams = params;
     state.sampleGroups = copy->sampleGroups;
@@ -2554,34 +2480,12 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
         return file != juce::File() ? file : juce::File::createFileWithoutCheckingPath (savedPath);
     };
 
-    std::vector<juce::File> restoreFiles;
-    std::vector<int> restoreSampleIds;
-    if (! state.sessionSamples.empty())
-    {
-        restoreFiles.reserve (state.sessionSamples.size());
-        restoreSampleIds.reserve (state.sessionSamples.size());
-        for (const auto& sample : state.sessionSamples)
-        {
-            if (sample.filePath.isEmpty())
-                continue;
-
-            const auto file = resolveSamplePath (sample.filePath);
-            if (file != juce::File())
-            {
-                restoreFiles.push_back (file);
-                restoreSampleIds.push_back (sample.sampleId);
-            }
-        }
-    }
-    else if (state.filePath.isNotEmpty())
-    {
-        const auto file = resolveSamplePath (state.filePath);
-        if (file != juce::File())
-        {
-            restoreFiles.push_back (file);
-            restoreSampleIds.push_back (generateSessionSampleId());
-        }
-    }
+    std::vector<SampleData::Source> restored;
+    for (const auto& sample : state.sessionSamples)
+        if (sample.filePath.isNotEmpty())
+            restored.push_back ({ resolveSamplePath (sample.filePath), sample.sampleId, false });
+    if (state.sessionSamples.empty() && state.filePath.isNotEmpty())
+        restored.push_back ({ resolveSamplePath (state.filePath), generateSessionSampleId(), false });
 
     // Sample-level parameters: saved per sample since extension v7. Older projects stored one
     // shared set in the legacy APVTS params, so every sample starts from those values and the
@@ -2590,8 +2494,9 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
         const bool hasPerSample = state.sampleParams.has_value();
         const auto legacy = SampleParams::fromLegacyApvts (apvts);
         sampleParams.clear();
-        for (int sampleId : restoreSampleIds)
+        for (const auto& source : restored)
         {
+            const int sampleId = source.sampleId;
             const auto* saved = hasPerSample ? state.sampleParams->find (sampleId) : nullptr;
             sampleParams.set (sampleId, saved != nullptr ? *saved
                                                          : (hasPerSample ? SampleParams::factoryDefaults() : legacy));
@@ -2602,17 +2507,16 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
 
     // Sample groups (extension v9): StateFormat already checked them against the state's samples.
     sampleGroups = state.sampleGroups;
-    sampleGroups.prune ([&restoreSampleIds] (int sampleId)
+    sampleGroups.prune ([&restored] (int sampleId)
     {
-        return std::find (restoreSampleIds.begin(), restoreSampleIds.end(), sampleId) != restoreSampleIds.end();
+        return std::any_of (restored.begin(), restored.end(), [sampleId] (const auto& source) { return source.sampleId == sampleId; });
     });
     assignAutomationNumbers();
     sampleAutomation.adopt (sampleParams);   // the DAW reads the parameters right after a restore
 
-    if (! restoreFiles.empty())
+    if (! restored.empty())
     {
         updateSampleMissingState();
-        setPendingStateFile (restoreFiles.front());
         primePendingSliceTimelineRemap (state.version,
                                         state.decodedNumFrames,
                                         state.decodedSampleRate,
@@ -2620,13 +2524,13 @@ void IntersectProcessor::applySessionState (const SessionState& state, const Res
                                         state.sourceSampleRate);
         // Preserve restored slices while loading; missing files come back as placeholders.
         selectedSessionSampleId.store (state.selectedSessionSampleId, std::memory_order_relaxed);
-        pendingStateRestoreToken.store (requestSampleLoad (restoreFiles, LoadKindPreserveSlices, &restoreSampleIds),
+        pendingStateRestoreToken.store (requestSampleLoad (std::move (restored), LoadKindPreserveSlices),
                                         std::memory_order_release);
     }
     else
     {
         updateSampleMissingState();
-        clearPendingStateFile();
+        requestSampleLoad ({}, LoadKindReplace);   // drops one that's still on its way
         clearPendingSliceTimelineRemap();
         selectedSessionSampleId.store (-1, std::memory_order_relaxed);
     }
@@ -2671,9 +2575,10 @@ juce::StringArray IntersectProcessor::getStateSampleFilePaths() const
         if (numSessionSamples == 0)
             paths.add (sampleSnap->filePath);
     }
-    else if (const auto pendingFile = getPendingStateFile(); pendingFile != juce::File())
+    else
     {
-        paths.add (pendingFile.getFullPathName());
+        for (const auto& source : getKitBeingLoaded())
+            paths.addIfNotAlreadyThere (source.file.getFullPathName());
     }
 
     paths.removeEmptyStrings();

@@ -64,18 +64,9 @@ void buildMipmapsForBuffer (const juce::AudioBuffer<float>& src,
 
 SampleData::SampleData() = default;
 
-std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFile (const juce::File& file,
-                                                                        double projectSampleRate)
+std::unique_ptr<SampleData::DecodedSample> SampleData::decode (const std::vector<Source>& sources, double projectSampleRate)
 {
-    return decodeFromFiles (std::vector<juce::File> { file }, projectSampleRate);
-}
-
-std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const std::vector<juce::File>& files,
-                                                                        double projectSampleRate,
-                                                                        const std::vector<int>* sampleIds,
-                                                                        const std::vector<int>* importSliceSampleIds)
-{
-    if (files.empty())
+    if (sources.empty())
         return nullptr;
 
     juce::AudioFormatManager fm;
@@ -95,29 +86,28 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
     };
 
     std::vector<DecodedRegion> regions;
-    regions.reserve (files.size());
+    regions.reserve (sources.size());
 
     // Placeholders are sized once every real file is decoded, so frame positions are
     // assigned in a second pass below.
-    auto addPlaceholder = [&regions] (const juce::File& file, int sampleId, SessionSample::Availability availability)
+    auto addPlaceholder = [&regions] (const Source& source, SessionSample::Availability availability)
     {
         DecodedRegion region;
-        region.meta.sampleId = sampleId;
-        region.meta.fileName = file.getFileName();
-        region.meta.filePath = file.getFullPathName();
+        region.meta.sampleId = source.sampleId;
+        region.meta.fileName = AppFiles::nameFromSavedPath (source.file.getFullPathName());
+        region.meta.filePath = source.file.getFullPathName();
         region.meta.availability = availability;
         regions.push_back (std::move (region));
     };
 
-    for (size_t i = 0; i < files.size(); ++i)
+    for (const auto& source : sources)
     {
-        const auto& file = files[i];
-
-        const int sampleId = sampleIds != nullptr && i < sampleIds->size() ? (*sampleIds)[i] : (int) i;
+        const auto& file = source.file;
+        const int sampleId = source.sampleId;
 
         if (! file.existsAsFile())
         {
-            addPlaceholder (file, sampleId, SessionSample::Availability::missing);
+            addPlaceholder (source, SessionSample::Availability::missing);
             continue;
         }
 
@@ -134,7 +124,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
                 || loop.stereo.getNumSamples() <= 0
                 || loop.slices.empty())
             {
-                addPlaceholder (file, sampleId, SessionSample::Availability::unreadable);
+                addPlaceholder (source, SessionSample::Availability::unreadable);
                 continue;
             }
 
@@ -158,10 +148,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
             for (const auto& span : loop.slices)
                 region.meta.beatAnchors.push_back ({ span.startSample, span.beat });
 
-            const bool importSlices = importSliceSampleIds != nullptr
-                && std::find (importSliceSampleIds->begin(), importSliceSampleIds->end(), sampleId)
-                       != importSliceSampleIds->end();
-            if (importSlices)
+            if (source.importSlices)
             {
                 for (const auto& span : loop.slices)
                     region.importedSlices.push_back ({ sampleId, span.startSample, span.endSample });
@@ -175,7 +162,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
         auto reader = AudioFileReader::create (fm, file);
         if (reader == nullptr || reader->lengthInSamples <= 0)
         {
-            addPlaceholder (file, sampleId, SessionSample::Availability::unreadable);
+            addPlaceholder (source, SessionSample::Availability::unreadable);
             continue;
         }
 
@@ -298,8 +285,7 @@ std::unique_ptr<SampleData::DecodedSample> SampleData::decodeFromFiles (const st
     decoded->decodedSampleRate = targetSampleRate;
     decoded->sourceNumFrames = totalSourceFrames;
     decoded->sourceSampleRate = firstSourceSampleRate;
-    if (importSliceSampleIds != nullptr)
-        decoded->importSliceSampleIds = *importSliceSampleIds;
+    decoded->loadedFrom = sources;
     buildMipmapsForBuffer (decoded->buffer, decoded->peakMipmaps);
     return decoded;
 }
@@ -308,6 +294,15 @@ bool SampleData::DecodedSample::hasPlaceholders() const
 {
     return std::any_of (sessionSamples.begin(), sessionSamples.end(),
                         [] (const SessionSample& sample) { return sample.isPlaceholder(); });
+}
+
+std::vector<SampleData::Source> SampleData::DecodedSample::sources() const
+{
+    std::vector<Source> result;
+    result.reserve (sessionSamples.size());
+    for (const auto& sample : sessionSamples)
+        result.push_back (sample.source());
+    return result;
 }
 
 std::unique_ptr<SampleData::DecodedSample> SampleData::rebuildWithSessionSamples (const DecodedSample& source,
