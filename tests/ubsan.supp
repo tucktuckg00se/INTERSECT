@@ -1,0 +1,3 @@
+# Known harmless reports in libraries we don't change; everything else fails the run.
+# libvorbis (in JUCE) shifts an int into its sign bit when it opens an OGG file.
+shift-base:*/codecs/vorbis/lib/sharedbook.c

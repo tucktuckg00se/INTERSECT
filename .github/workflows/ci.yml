@@ -39,5 +39,5 @@ jobs:
 
       - name: Run tests
         env:
-          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1:suppressions=${{ github.workspace }}/tests/ubsan.supp
         run: ctest --test-dir build --output-on-failure

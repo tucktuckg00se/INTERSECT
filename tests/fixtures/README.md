@@ -35,6 +35,7 @@ an iTunes comment or a VBRI header instead, a big tag (cover art), two tags, two
 
 `audio/pulse.wav`, `.aiff`, `.flac` and `.ogg` have the same clicks, made with ffmpeg.
 
-`audio/drum-hits.mp3` and `audio/intensity-stereo.mp3` are for the corrections in `cmake/FixJuceMp3Reader.cmake`.
-The WAVs of the same name are what mpg123 makes of them. The second one is an ordinary MP3 from LAME (which has no
-intensity stereo) with that mode switched on in its frame headers.
+`audio/drum-hits.mp3` and `audio/intensity-stereo*.mp3` are for the corrections in `cmake/FixJuceMp3Reader.cmake`.
+The WAVs of the same name are what mpg123 makes of them (1.34.1; versions before 1.33.8 get the 24 kHz one wrong).
+LAME has no intensity stereo, so `intensity-stereo.mp3` is an ordinary MP3 with that mode switched on in its frame
+headers, and `intensity-stereo-24khz.mp3` has a random position written for every band of its right channel.

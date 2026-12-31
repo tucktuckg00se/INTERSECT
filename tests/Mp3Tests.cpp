@@ -112,13 +112,13 @@ void otherFormatsAreInPlace()
     }
 }
 
-// Next to these two MP3s is what mpg123 makes of them. Without cmake/FixJuceMp3Reader.cmake, JUCE's reader is
+// Next to these MP3s is what mpg123 makes of them. Without cmake/FixJuceMp3Reader.cmake, JUCE's reader is
 // off by more than a quarter of full level at some of the hits.
 void soundsLikeAnotherDecoder()
 {
     juce::AudioFormatManager formats;
     formats.registerBasicFormats();
-    for (const auto* name : { "drum-hits", "intensity-stereo" })
+    for (const auto* name : { "drum-hits", "intensity-stereo", "intensity-stereo-24khz" })
     {
         const auto mp3 = AudioFileReader::create (formats, fixture (name));
         const auto wav = AudioFileReader::create (formats, fixture (name).withFileExtension ("wav"));
